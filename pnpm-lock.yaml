@@ -127,7 +127,7 @@ importers:
         specifier: ^19
         version: 19.3.0(@types/react@19.3.0)
       api:
-        specifier: workspace:*
+        specifier: workspace:iinone-api@*
         version: link:../api
       eslint:
         specifier: ^9
