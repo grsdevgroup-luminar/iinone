@@ -4,6 +4,8 @@ import { currentActor } from "@/lib/session";
 import { logout } from "@/app/auth-actions";
 import { PlatformNav } from "@/components/platform/PlatformNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { StatusRail } from "@/components/platform/StatusRail";
+import { ConsolePalette } from "@/components/platform/ConsolePalette";
 
 export const metadata = { title: { template: "%s · Platform console", default: "Platform console" } };
 
@@ -33,6 +35,10 @@ export default async function PlatformLayout({ children }: { children: React.Rea
           </span>
         </Link>
 
+        <div className="mx-3 mt-5">
+          <ConsolePalette hotkey />
+        </div>
+
         <div className="mt-6 flex-1">
           <PlatformNav />
         </div>
@@ -56,6 +62,9 @@ export default async function PlatformLayout({ children }: { children: React.Rea
       <header className="sticky top-0 z-20 border-b border-spine-line bg-spine lg:hidden">
         <div className="flex h-14 items-center gap-3 px-4">
           <span className="font-display text-[0.9375rem] font-semibold tracking-tight text-white">Platform console</span>
+          <div className="hidden sm:block sm:w-64">
+            <ConsolePalette />
+          </div>
           <form action={logout} className="ml-auto">
             <button className="btn btn-sm btn-quiet" type="submit">
               Sign out
@@ -69,7 +78,10 @@ export default async function PlatformLayout({ children }: { children: React.Rea
       </header>
 
       <main id="main" tabIndex={-1} className="min-h-dvh px-4 py-8 outline-none sm:px-6 lg:pl-66 lg:pr-10 xl:pl-70">
-        <div className="mx-auto max-w-7xl">{children}</div>
+        <div className="mx-auto max-w-7xl space-y-8">
+          <StatusRail />
+          <div className="pc-page">{children}</div>
+        </div>
       </main>
     </div>
   );

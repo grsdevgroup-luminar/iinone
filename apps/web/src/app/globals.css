@@ -3426,7 +3426,10 @@ html {
   .pc-nav-link[aria-current="page"] {
     background: var(--color-spine-raised);
     color: #fff;
-    box-shadow: inset 2px 0 0 var(--color-mint-300);
+    box-shadow: inset 2px 0 0 var(--color-iris-400);
+  }
+  .pc-nav-link[aria-current="page"] svg {
+    color: var(--color-iris-400);
   }
 
   .pc-trend {
@@ -3625,6 +3628,330 @@ html {
   }
   .pc-kpi:hover {
     background: rgb(255 255 255 / 0.03);
+  }
+}
+
+/*
+  The console's own voice. Iris on the spine, never the app's mint, so an
+  operator always knows they are above the tenants rather than inside one.
+  Headings are Archivo stretched to its widest — control-room signage. The
+  status rail is the one memorable thing: lamps light in order on arrival,
+  then hold still. Everything else stays quiet.
+*/
+@layer components {
+  .pc-page .page-title {
+    font-stretch: 125%;
+    font-variation-settings: "wdth" 125;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.375rem);
+  }
+  .pc-page .panel-title {
+    font-variation-settings: "wdth" 112;
+  }
+
+  .pc-nav-group {
+    margin: 0 0 0.375rem 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: color-mix(in oklab, var(--color-spine-muted) 75%, transparent);
+  }
+
+  /* ---- status rail ---- */
+  .pc-rail {
+    border-radius: var(--radius-xl, 1rem);
+    background: var(--color-spine);
+    color: var(--color-spine-ink);
+    box-shadow: inset 0 0 0 1px var(--color-spine-line);
+    overflow: hidden;
+  }
+  .pc-rail ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  }
+  .pc-rail li + li {
+    box-shadow: inset 1px 0 0 var(--color-spine-line);
+  }
+  .pc-signal {
+    --lamp: #4bebc0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.625rem;
+    row-gap: 0.125rem;
+    padding: 1rem 1.25rem;
+    height: 100%;
+    outline-offset: -3px;
+    transition: background-color 180ms var(--ease-standard);
+  }
+  .pc-signal:hover {
+    background: var(--color-spine-raised);
+  }
+  .pc-signal[data-lamp="warn"] {
+    --lamp: #e0a33a;
+  }
+  .pc-signal[data-lamp="fail"] {
+    --lamp: #ff7a90;
+  }
+  .pc-signal[data-lamp="idle"] {
+    --lamp: var(--color-spine-muted);
+  }
+  .pc-lamp {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--lamp);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--lamp) 22%, transparent), 0 0 12px color-mix(in oklab, var(--lamp) 55%, transparent);
+  }
+  .pc-signal[data-lamp="idle"] .pc-lamp {
+    box-shadow: none;
+    opacity: 0.6;
+  }
+  .pc-signal-value {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 125;
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #fff;
+  }
+  .pc-signal[data-lamp="fail"] .pc-signal-value {
+    color: #ff9fae;
+  }
+  .pc-signal-label {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-spine-ink);
+  }
+  .pc-signal-note {
+    font-size: 0.6875rem;
+    font-weight: 400;
+    color: var(--color-spine-muted);
+  }
+
+  /* ---- ⌘K ---- */
+  .pc-palette-trigger {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-md);
+    background: var(--color-spine-raised);
+    box-shadow: inset 0 0 0 1px var(--color-spine-line);
+    padding: 0.5rem 0.625rem;
+    font-size: 0.8125rem;
+    color: var(--color-spine-muted);
+    transition: color 150ms var(--ease-standard), box-shadow 150ms var(--ease-standard);
+  }
+  .pc-palette-trigger:hover {
+    color: var(--color-spine-ink);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-iris-400) 60%, transparent);
+  }
+  .pc-palette-trigger kbd {
+    border-radius: 4px;
+    padding: 0 0.3rem;
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    box-shadow: inset 0 0 0 1px var(--color-spine-line);
+  }
+  .pc-palette {
+    width: min(40rem, calc(100vw - 2rem));
+    margin: 12vh auto auto;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-xl, 1rem);
+    background: var(--color-surface-container);
+    color: var(--color-on-surface);
+    padding: 0;
+    box-shadow: 0 24px 64px -24px rgb(12 17 29 / 0.55);
+  }
+  .pc-palette::backdrop {
+    background: rgb(12 17 29 / 0.5);
+    backdrop-filter: blur(3px);
+  }
+  .pc-palette-hit {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: var(--radius-md);
+    padding: 0.625rem 0.75rem;
+    cursor: pointer;
+  }
+  .pc-palette-hit[aria-selected="true"] {
+    background: var(--color-iris-100);
+    box-shadow: inset 2px 0 0 var(--color-iris-500);
+  }
+
+  /* ---- segmented filters ---- */
+  .pc-filters {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    border-radius: 999px;
+    background: var(--color-surface-container-low);
+    box-shadow: inset 0 0 0 1px var(--color-outline-variant);
+    padding: 0.25rem;
+  }
+  .pc-filters a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    transition: background-color 150ms var(--ease-standard), color 150ms var(--ease-standard);
+  }
+  .pc-filters a:hover {
+    color: var(--color-ink);
+  }
+  .pc-filters a[aria-current="page"] {
+    background: var(--color-surface-container);
+    color: var(--color-ink);
+    box-shadow: 0 1px 2px rgb(12 17 29 / 0.12), inset 0 0 0 1px var(--color-outline-variant);
+  }
+  .pc-filters .num {
+    font-size: 0.75rem;
+    color: var(--color-charcoal-500);
+  }
+
+  /* ---- activity timeline: operator actions carry the iris rule ---- */
+  .pc-timeline > li {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    border-top: 1px solid var(--color-outline-variant);
+  }
+  .pc-timeline > li:first-child {
+    border-top: 0;
+  }
+  .pc-timeline > li[data-op] {
+    box-shadow: inset 3px 0 0 var(--color-iris-500);
+    background: color-mix(in oklab, var(--color-iris-100) 45%, transparent);
+  }
+  .pc-timeline time {
+    font-size: 0.75rem;
+    color: var(--color-charcoal-500);
+    padding-top: 0.125rem;
+  }
+  @media (max-width: 40rem) {
+    .pc-timeline > li {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+
+  /* ---- disclosures: profile editor, inline role editor ---- */
+  .pc-disclosure > summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  .pc-disclosure > summary::-webkit-details-marker,
+  .pc-inline-edit > summary::-webkit-details-marker {
+    display: none;
+  }
+  .pc-disclosure[open] > summary {
+    border-bottom: 1px solid var(--color-outline-variant);
+  }
+  .pc-disclosure[open] > summary .btn {
+    visibility: hidden;
+  }
+  .pc-inline-edit > summary {
+    cursor: pointer;
+    list-style: none;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+  .pc-inline-edit > summary:hover {
+    color: var(--color-ink);
+  }
+  .pc-roles {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    justify-items: start;
+  }
+  .pc-roles fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .pc-role {
+    cursor: pointer;
+  }
+  .pc-role input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pc-role span {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    box-shadow: inset 0 0 0 1px var(--color-outline-variant);
+    color: var(--color-muted);
+    transition: background-color 150ms var(--ease-standard), color 150ms var(--ease-standard);
+  }
+  .pc-role input:checked + span {
+    background: var(--color-iris-100);
+    color: var(--color-iris-900);
+    box-shadow: inset 0 0 0 1px var(--color-iris-500);
+  }
+  .pc-role input:focus-visible + span {
+    outline: 2px solid var(--color-iris-500);
+    outline-offset: 2px;
+  }
+
+  .pc-created {
+    box-shadow: inset 0 3px 0 var(--color-iris-500);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The one orchestrated moment: the lamps light in order, left to right. */
+  .pc-rail li {
+    animation: pc-light 520ms calc(var(--i, 0) * 70ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .pc-rail .pc-lamp {
+    animation: pc-lamp-on 600ms calc(180ms + var(--i, 0) * 70ms) ease-out both;
+  }
+  .pc-signal[data-lamp="fail"] .pc-lamp {
+    animation:
+      pc-lamp-on 600ms calc(180ms + var(--i, 0) * 70ms) ease-out both,
+      pc-ping 2.4s 1.2s ease-out infinite;
+  }
+  .pc-palette[open] {
+    animation: pc-drop 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pc-disclosure[open] > form,
+  .pc-inline-edit[open] > form {
+    animation: pc-drop 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes pc-light {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pc-lamp-on {
+  from {
+    opacity: 0.15;
+    box-shadow: none;
+  }
+}
+@keyframes pc-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
   }
 }
 

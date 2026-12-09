@@ -16,6 +16,9 @@ const inter = Inter({
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
+  // The width axis: the platform console sets its headings expanded, like
+  // control-room signage, while the app keeps Archivo at its normal width.
+  axes: ["wdth"],
 });
 
 const plexMono = IBM_Plex_Mono({

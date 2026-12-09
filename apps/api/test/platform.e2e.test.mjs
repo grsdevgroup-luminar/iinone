@@ -117,3 +117,58 @@ test("an operator can sign in as a tenant user", async () => {
   assert.equal(me.email, "boss@tenant.example");
 
 });
+
+const patch = (path, body, cookie = "") =>
+  fetch(`${base}${path}`, { method: "PATCH", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
+
+test("an operator creates a tenant whose founder is invited, not given a password", async () => {
+  const boss = cookieOf(await post("/auth/login", { email: "boss@tenant.example", password: "password1" }));
+  assert.equal((await post("/platform/bodies", { bodyName: "Made By Ops", name: "Founder", email: "f@ops-made.example" }, boss)).status, 403);
+  const res = await post("/platform/bodies", { bodyName: "Made By Ops", name: "Founder", email: "f@ops-made.example" }, ops);
+  assert.equal(res.status, 201);
+  const { id, url } = await res.json();
+  assert.match(url, /\/set-password\//);
+  const founder = await db.user.findUniqueOrThrow({ where: { email: "f@ops-made.example" } });
+  assert.equal(founder.bodyId, id);
+  assert.equal(founder.passwordHash, null);
+  // Same rules as signup: the address is unique and reserved slugs stay reserved.
+  assert.equal((await post("/platform/bodies", { bodyName: "Again", name: "F", email: "f@ops-made.example" }, ops)).status, 400);
+  assert.equal((await post("/platform/bodies", { bodyName: "X", name: "F", email: "x@x.example", slug: "platform" }, ops)).status, 400);
+});
+
+test("profile edits and role changes are validated and land in the tenant's trail", async () => {
+  const { id } = await db.certificationBody.findUniqueOrThrow({ where: { slug: "tenant-cert" } });
+  assert.equal((await patch(`/platform/bodies/${id}`, { timeZone: "Mars/Olympus" }, ops)).status, 400);
+  assert.equal((await patch(`/platform/bodies/${id}`, { tradingName: "  " }, ops)).status, 400);
+  assert.equal((await patch(`/platform/bodies/${id}`, { tradingName: "Renamed Cert", timeZone: "Europe/London", dayRate: 1 }, ops)).status, 204);
+  const b = await db.certificationBody.findUniqueOrThrow({ where: { id } });
+  assert.equal(b.tradingName, "Renamed Cert");
+  assert.equal(b.dayRate, 550, "the fee book is not the operator's to change");
+
+  const user = await db.user.findUniqueOrThrow({ where: { email: "boss@tenant.example" } });
+  assert.equal((await patch(`/platform/users/${user.id}/roles`, { roles: ["CLIENT"] }, ops)).status, 400);
+  assert.equal((await patch(`/platform/users/${user.id}/roles`, { roles: ["AUDITOR", "ADMIN", "BOGUS"] }, ops)).status, 204);
+  assert.equal((await db.user.findUniqueOrThrow({ where: { id: user.id } })).roles, "AUDITOR,ADMIN");
+
+  const trail = await (await get(`/platform/audit?body=${id}&platform=1`, ops)).json();
+  assert.ok(trail.some((l) => l.action === "Platform: profile edited" && l.detail.includes("Renamed Cert")));
+  assert.ok(trail.some((l) => l.action === "Platform: roles changed"));
+});
+
+test("pulse, sessions and outbox see across tenants; ending a session signs that device out", async () => {
+  const pulse = await (await get("/platform/pulse", ops)).json();
+  assert.equal(pulse.bodies, 2);
+  assert.ok(pulse.pendingInvites >= 1);
+
+  const login = await post("/auth/login", { email: "boss@tenant.example", password: "password1" });
+  const cookie = cookieOf(login);
+  const live = await (await get("/platform/sessions", ops)).json();
+  const mine = live.filter((s) => s.user.email === "boss@tenant.example");
+  assert.ok(mine.length >= 1);
+  for (const s of mine) assert.equal((await fetch(`${base}/platform/sessions/${s.id}`, { method: "DELETE", headers: { cookie: ops } })).status, 204);
+  assert.equal((await get("/auth/me", cookie)).status, 401);
+
+  const emails = await (await get("/platform/emails", ops)).json();
+  assert.ok(emails.some((m) => m.to === "f@ops-made.example" && m.kind === "AUTH"));
+  assert.ok(!("bodyHtml" in emails[0]));
+});

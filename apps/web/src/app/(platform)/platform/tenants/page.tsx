@@ -3,26 +3,63 @@ import { api, type Data } from "@/lib/api";
 import type { PlatformService } from "api/platform/platform.service";
 import { Sparkline } from "@/components/platform/Charts";
 import { Empty, PageHeader, Tag, fmtDateIn } from "@/components/ui";
-import { MagnifyingGlass } from "@/components/icons";
+import { MagnifyingGlass, Plus } from "@/components/icons";
 import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Tenants" };
 
-export default async function TenantsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q = "" } = await searchParams;
+const FILTERS = [
+  { key: "", label: "All" },
+  { key: "active", label: "Active" },
+  { key: "suspended", label: "Suspended" },
+  { key: "quiet", label: "Quiet 30+ days" },
+] as const;
+
+const QUIET = 30 * 86_400_000;
+
+export default async function TenantsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
+  const { q = "", status = "" } = await searchParams;
   const { zone } = await currentActor();
-  const rows = await api<Data<PlatformService["bodies"]>>(`/platform/bodies?q=${encodeURIComponent(q)}`);
-  const suspended = rows.filter((r) => r.suspendedAt).length;
+  const all = await api<Data<PlatformService["bodies"]>>(`/platform/bodies?q=${encodeURIComponent(q)}`);
+  const suspended = all.filter((r) => r.suspendedAt).length;
+  // eslint-disable-next-line react-hooks/purity -- a server render; "now" is the request time
+  const now = Date.now();
+  const match = (b: (typeof all)[number], key: string) =>
+    key === "active"
+      ? !b.suspendedAt
+      : key === "suspended"
+        ? !!b.suspendedAt
+        : key === "quiet"
+          ? !b.lastActive || now - new Date(b.lastActive).getTime() > QUIET
+          : true;
+  const rows = all.filter((b) => match(b, status));
+  const href = (key: string) => `/platform/tenants?${new URLSearchParams({ ...(q && { q }), ...(key && { status: key }) })}`;
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Platform console"
         title="Tenants"
-        lead={`${rows.length} certification bod${rows.length === 1 ? "y" : "ies"}${q ? ` matching “${q}”` : ""}${suspended ? `, ${suspended} suspended` : ""}.`}
+        lead={`${all.length} certification bod${all.length === 1 ? "y" : "ies"}${q ? ` matching “${q}”` : ""}${suspended ? `, ${suspended} suspended` : ""}.`}
+        actions={
+          <Link href="/platform/tenants/new" className="btn">
+            <Plus size={16} aria-hidden />
+            Create tenant
+          </Link>
+        }
       />
 
-      <form className="flex max-w-md items-center gap-2" role="search">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+      <nav aria-label="Filter tenants" className="pc-filters">
+        {FILTERS.map((f) => (
+          <Link key={f.key} href={href(f.key)} aria-current={status === f.key ? "page" : undefined}>
+            {f.label}
+            <span className="num">{all.filter((b) => match(b, f.key)).length}</span>
+          </Link>
+        ))}
+      </nav>
+      <form className="flex w-full max-w-md items-center gap-2" role="search">
+        {status && <input type="hidden" name="status" value={status} />}
         <label htmlFor="q" className="sr-only">
           Search tenants
         </label>
@@ -34,10 +71,11 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
           Search
         </button>
       </form>
+      </div>
 
       <section className="reveal panel overflow-hidden">
         {rows.length === 0 ? (
-          <Empty>No tenant matches that search.</Empty>
+          <Empty>No tenant matches that search and filter.</Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="data">

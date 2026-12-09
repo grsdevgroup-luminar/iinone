@@ -66,6 +66,16 @@ export class AuthService {
   }
 
   async signup(input: SignupInput) {
+    if (input.password.length < MIN_PASSWORD)
+      throw new BadRequestException(`Use a password of at least ${MIN_PASSWORD} characters.`);
+    return this.createBody(input, await hashPassword(input.password));
+  }
+
+  /**
+   * A new body with its founder. Signup passes a password hash; the platform
+   * console passes null and sends the founder an invite instead.
+   */
+  async createBody(input: Omit<SignupInput, "password">, passwordHash: string | null, createdBy = "") {
     const bodyName = input.bodyName.trim();
     const name = input.name.trim();
     const email = input.email.trim().toLowerCase();
@@ -75,15 +85,12 @@ export class AuthService {
       throw new BadRequestException("The certification body's name, your name and an email address are required.");
     if (!slug) throw new BadRequestException("Choose a web address using letters and numbers.");
     if (RESERVED_SLUGS.has(slug)) throw new BadRequestException("That web address is reserved. Choose another.");
-    if (input.password.length < MIN_PASSWORD)
-      throw new BadRequestException(`Use a password of at least ${MIN_PASSWORD} characters.`);
     if (await this.prisma.user.findUnique({ where: { email } }))
       throw new BadRequestException("That email already has an account. Sign in instead.");
     refuseOperatorEmail(email);
     if (await this.prisma.certificationBody.findUnique({ where: { slug } }))
       throw new BadRequestException("That web address is taken. Choose another.");
 
-    const passwordHash = await hashPassword(input.password);
     return this.prisma.$transaction(async (tx) => {
       const body = await tx.certificationBody.create({
         data: {
@@ -101,7 +108,12 @@ export class AuthService {
       await tx.pipelineStage.createMany({ data: BOOTSTRAP_STAGES.map((s) => ({ ...s, bodyId: body.id })) });
       for (const t of BOOTSTRAP_TEMPLATES) await tx.formTemplate.create({ data: { ...t, bodyId: body.id } });
       await tx.auditLog.create({
-        data: { bodyId: body.id, actorId: user.id, action: "Certification body created", detail: bodyName },
+        data: {
+          bodyId: body.id,
+          actorId: passwordHash ? user.id : null,
+          action: "Certification body created",
+          detail: [bodyName, createdBy && `by ${createdBy}`].filter(Boolean).join(" — "),
+        },
       });
       return user;
     });

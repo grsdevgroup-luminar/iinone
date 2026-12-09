@@ -5,7 +5,9 @@ import { trend } from "@iinone/core/platform";
 import { AreaChart, CountUp } from "@/components/platform/Charts";
 import { fmtValue } from "@/components/platform/format";
 import { ShareBars, Trend } from "@/components/platform/Figures";
-import { SuspendControl, UserControls } from "@/components/platform/AccountControls";
+import Link from "next/link";
+import { EditTenantForm, RoleEditor, SuspendControl, UserControls } from "@/components/platform/AccountControls";
+import { CURRENCIES } from "@/lib/currencies";
 import { Breadcrumb, Callout, Empty, PageHeader, Tag, fmtDateTime, fmtDateIn } from "@/components/ui";
 import { currentActor } from "@/lib/session";
 
@@ -63,6 +65,34 @@ export default async function TenantPage({ params }: { params: Promise<{ id: str
         ))}
       </dl>
 
+      <details className="reveal panel pc-disclosure">
+        <summary className="panel-head">
+          <div>
+            <h2 className="panel-title">Profile</h2>
+            <p className="stamp mt-0.5">Name, contact details, time zone and currency. Changes are written to their audit trail.</p>
+          </div>
+          <span className="btn btn-sm btn-quiet" aria-hidden>
+            Edit
+          </span>
+        </summary>
+        <EditTenantForm
+          id={body.id}
+          currencies={CURRENCIES}
+          zones={Intl.supportedValuesOf("timeZone")}
+          values={{
+            tradingName: body.tradingName,
+            legalName: body.legalName,
+            email: body.email,
+            phone: body.phone,
+            website: body.website,
+            country: body.country,
+            timeZone: body.timeZone,
+            address: body.address,
+            baseCurrency: body.baseCurrency,
+          }}
+        />
+      </details>
+
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="reveal panel lg:col-span-2">
           <div className="panel-head flex-wrap gap-y-2">
@@ -116,10 +146,19 @@ export default async function TenantPage({ params }: { params: Promise<{ id: str
                     <div className="font-semibold text-ink">{u.name}</div>
                     <div className="stamp">{u.email}</div>
                   </td>
-                  <td className="max-w-xs text-xs text-muted">
-                    {parseRoles(u.roles)
-                      .map((r) => ROLES[r])
-                      .join(" · ") || "No role"}
+                  <td className="max-w-sm text-xs text-muted">
+                    {u.roles.includes("CLIENT") ? (
+                      "Client portal"
+                    ) : (
+                      <details className="pc-inline-edit">
+                        <summary>
+                          {parseRoles(u.roles)
+                            .map((r) => ROLES[r])
+                            .join(" · ") || "No role"}
+                        </summary>
+                        <RoleEditor id={u.id} roles={parseRoles(u.roles)} />
+                      </details>
+                    )}
                   </td>
                   <td className="num whitespace-nowrap text-muted">
                     {u.invited ? <Tag pen="amber">Invited</Tag> : u.lastSeen ? fmtDateTime(u.lastSeen, zone) : "—"}
@@ -137,7 +176,9 @@ export default async function TenantPage({ params }: { params: Promise<{ id: str
       <section className="reveal panel">
         <div className="panel-head flex-wrap gap-y-2">
           <h2 className="panel-title">Audit trail</h2>
-          <span className="stamp">Latest 25</span>
+          <Link href={`/platform/audit?body=${body.id}`} className="btn btn-sm btn-quiet">
+            Latest 25 · see all
+          </Link>
         </div>
         {logs.length === 0 ? (
           <Empty>Nothing recorded yet.</Empty>

@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import type { Response } from "express";
 import { bucket } from "@iinone/core/platform";
+import { parseRoles } from "@iinone/core/domain";
 import { AuthService } from "../auth/auth.service.js";
 import type { Actor } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -19,6 +20,19 @@ const DAY = 86_400_000;
 const monthsAgo = (n: number, now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - n, 1));
 
 const search = (q?: string) => q?.trim() || undefined;
+
+/** What an operator may change on a tenant's profile. Billing and fee book stay with the tenant. */
+export const EDITABLE = ["tradingName", "legalName", "email", "phone", "website", "country", "timeZone", "baseCurrency", "address"] as const;
+export type BodyPatch = Partial<Record<(typeof EDITABLE)[number], string>>;
+
+const validZone = (z: string) => {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: z });
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 /** Sums money per currency. Bodies bill in their own currencies and there is no platform FX table. */
 function byCurrency(rows: { amount: number; invoice: { currency: string } }[]) {
@@ -213,6 +227,128 @@ export class PlatformService {
         roles: true,
         body: { select: { id: true, tradingName: true, slug: true, suspendedAt: true } },
         sessions: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
+      },
+    });
+  }
+
+  /** The console's status rail: the handful of numbers that say whether anything needs the operator now. */
+  async pulse() {
+    const now = new Date();
+    const since7 = new Date(now.getTime() - 7 * DAY);
+    const db = this.prisma;
+    const [bodies, suspended, liveSessions, failedEmails, pendingEmails, pendingInvites] = await Promise.all([
+      db.certificationBody.count(),
+      db.certificationBody.count({ where: { suspendedAt: { not: null } } }),
+      db.session.count({ where: { expiresAt: { gt: now } } }),
+      db.emailMessage.count({ where: { status: "FAILED", createdAt: { gte: since7 } } }),
+      db.emailMessage.count({ where: { status: "PENDING" } }),
+      db.user.count({ where: { passwordHash: null } }),
+    ]);
+    return { bodies, suspended, liveSessions, failedEmails, pendingEmails, pendingInvites };
+  }
+
+  /** A tenant made by the operator: the founder gets an invite rather than a password. */
+  async createBody(input: { bodyName: string; name: string; email: string; slug?: string; country?: string; currency?: string }, op: Actor) {
+    const user = await this.auth.createBody(input, null, op.email);
+    const url = await this.auth.sendAuthLink(user.id, "INVITE");
+    return { id: user.bodyId, url };
+  }
+
+  async updateBody(id: string, patch: BodyPatch, op: Actor) {
+    const data: BodyPatch = {};
+    for (const k of EDITABLE) if (typeof patch[k] === "string") data[k] = patch[k]!.trim();
+    if (data.tradingName === "") throw new BadRequestException("A tenant needs a trading name.");
+    if (data.email && !data.email.includes("@")) throw new BadRequestException("That email address does not look right.");
+    if (data.timeZone !== undefined && !validZone(data.timeZone)) throw new BadRequestException("Choose a time zone like Europe/London.");
+    if (data.baseCurrency !== undefined && !/^[A-Z]{3}$/.test(data.baseCurrency))
+      throw new BadRequestException("Use a three-letter currency code like USD.");
+
+    const before = await this.prisma.certificationBody.findUniqueOrThrow({ where: { id } });
+    const changed = (Object.keys(data) as (keyof BodyPatch)[]).filter((k) => before[k] !== data[k]);
+    if (!changed.length) return;
+    await this.prisma.certificationBody.update({ where: { id }, data });
+    await this.log(id, op, "profile edited", changed.map((k) => `${k}: “${before[k]}” → “${data[k]}”`).join("; "));
+  }
+
+  /** Staff roles only: who is a client is decided by the portal invite, not here. */
+  async setRoles(userId: string, roles: string[], op: Actor) {
+    const u = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (u.roles.includes("CLIENT")) throw new BadRequestException("Client portal accounts have no staff roles.");
+    const next = parseRoles(roles.join(",")).filter((r) => r !== "CLIENT");
+    if (!next.length) throw new BadRequestException("Give this person at least one role.");
+    const value = next.join(",");
+    if (value === u.roles) return;
+    await this.prisma.user.update({ where: { id: userId }, data: { roles: value } });
+    await this.log(u.bodyId, op, "roles changed", `${u.email}: ${u.roles} → ${value}`);
+  }
+
+  /** Every tenant's trail in one stream, newest first. */
+  audit(opts: { q?: string; body?: string; platform?: boolean }) {
+    const term = search(opts.q);
+    return this.prisma.auditLog.findMany({
+      where: {
+        ...(opts.body ? { bodyId: opts.body } : {}),
+        ...(opts.platform ? { action: { startsWith: "Platform:" } } : {}),
+        ...(term
+          ? {
+              OR: [
+                { action: { contains: term, mode: "insensitive" as const } },
+                { detail: { contains: term, mode: "insensitive" as const } },
+                { body: { tradingName: { contains: term, mode: "insensitive" as const } } },
+              ],
+            }
+          : {}),
+      },
+      orderBy: { at: "desc" },
+      take: 150,
+      select: {
+        id: true,
+        action: true,
+        detail: true,
+        at: true,
+        actor: { select: { name: true } },
+        body: { select: { id: true, tradingName: true, slug: true } },
+      },
+    });
+  }
+
+  sessions() {
+    return this.prisma.session.findMany({
+      where: { expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: "desc" },
+      take: 200,
+      select: {
+        id: true,
+        createdAt: true,
+        expiresAt: true,
+        user: { select: { id: true, name: true, email: true, body: { select: { id: true, tradingName: true, slug: true } } } },
+      },
+    });
+  }
+
+  async revokeSession(id: string, op: Actor) {
+    const s = await this.prisma.session.findUniqueOrThrow({ where: { id }, include: { user: true } });
+    await this.prisma.session.delete({ where: { id } });
+    await this.log(s.user.bodyId, op, "session ended", s.user.email);
+  }
+
+  /** The outbox across tenants. The rendered HTML stays out: subject, recipient and outcome are what support needs. */
+  emails(status?: string) {
+    return this.prisma.emailMessage.findMany({
+      where: status ? { status } : {},
+      orderBy: { createdAt: "desc" },
+      take: 150,
+      select: {
+        id: true,
+        to: true,
+        subject: true,
+        kind: true,
+        status: true,
+        provider: true,
+        error: true,
+        createdAt: true,
+        sentAt: true,
+        body: { select: { id: true, tradingName: true, slug: true } },
       },
     });
   }
