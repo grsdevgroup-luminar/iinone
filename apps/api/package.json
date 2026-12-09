@@ -1,5 +1,5 @@
 {
-  "name": "api",
+  "name": "iinone-api",
   "private": true,
   "scripts": {
     "dev": "NODE_ENV=development nest start --watch --preserveWatchOutput",
