@@ -201,7 +201,7 @@ export const TABLES: Record<SchemeId, SchemeTable> = {
   ISO22000: {
     id: "ISO22000",
     name: "ISO 22000 Food Safety",
-    rule: "IAF MD 5:2019 Table FSMS",
+    rule: "ISO/TS 22003-1 audit time",
     verified: false,
     bands: FSMS,
     beyondCeiling: { per: 2200, days: 0.5 },
@@ -210,7 +210,7 @@ export const TABLES: Record<SchemeId, SchemeTable> = {
   ISO27001: {
     id: "ISO27001",
     name: "ISO/IEC 27001 Information Security",
-    rule: "IAF MD 5:2019 Table ISMS",
+    rule: "ISO/IEC 27006-1 audit time",
     verified: false,
     bands: ISMS,
     beyondCeiling: { per: 2200, days: 1 },
@@ -218,7 +218,7 @@ export const TABLES: Record<SchemeId, SchemeTable> = {
   ISO20000: {
     id: "ISO20000",
     name: "ISO/IEC 20000-1 IT Service Management",
-    rule: "IAF MD 5:2019 Table ITSMS",
+    rule: "ISO/IEC 20000-6 audit time",
     verified: false,
     bands: ITSMS,
     beyondCeiling: { per: 2200, days: 1 },

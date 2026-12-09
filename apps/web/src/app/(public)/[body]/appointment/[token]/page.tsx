@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CalendarCheck, Clock, MapPin, User } from "@/components/icons";
 
 import { api, type Data } from "@/lib/api";
@@ -19,8 +20,9 @@ export const metadata = { title: "Your appointment" };
  * lands and what the confirmation email links to, so it has to read as a
  * receipt first and a control panel second.
  */
-export default async function AppointmentPage({ params }: PageProps<"/[body]/appointment/[token]">) {
+export default async function AppointmentPage({ params, searchParams }: PageProps<"/[body]/appointment/[token]">) {
   const { body: bodySlug, token } = await params;
+  const { error } = await searchParams;
   const { appt, zone } = await api<Data<AppointmentsService["appointmentPage"]>>(`/public/${bodySlug}/appointment/${token}`);
 
   if (!appt)
@@ -32,13 +34,12 @@ export default async function AppointmentPage({ params }: PageProps<"/[body]/app
       </div>
     );
 
-  /* A form action must resolve to nothing; `cancelBooking` reports refusals to
-     callers that can render them, and here there are none to render. */
+  /* A refusal comes back on the URL so this server-rendered page can show it. */
   async function cancel(formData: FormData) {
     "use server";
-    await cancelBooking(bodySlug, token, null, formData);
+    const res = await cancelBooking(bodySlug, token, null, formData);
+    if (res.error) redirect(`/${bodySlug}/appointment/${token}?error=${encodeURIComponent(res.error)}`);
   }
-
 
   const cancelled = appt.status === "CANCELLED";
   const past = appt.start < new Date();
@@ -46,6 +47,7 @@ export default async function AppointmentPage({ params }: PageProps<"/[body]/app
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
+      {typeof error === "string" && <Callout tone="danger">{error}</Callout>}
       <div className="panel px-8 py-8">
         <div className="flex items-start gap-4">
           <span

@@ -131,8 +131,10 @@ export function PipelineBoard({
   users,
   canEdit,
   todayKey,
+  currency,
   actions,
 }: {
+  currency: string;
   stages: BoardStage[];
   leads: LeadView[];
   users: { id: string; name: string }[];
@@ -257,8 +259,8 @@ export function PipelineBoard({
         <div className="min-w-0 flex-1">
           <h1 className="page-title">Sales pipeline</h1>
           <p className="mt-1 text-sm text-on-surface-variant">
-            <span className="font-semibold text-ink tabular-nums">{fmtMoney(totals.forecast)}</span> forecast from{" "}
-            <span className="tabular-nums">{fmtMoney(totals.openValue)}</span> open
+            <span className="font-semibold text-ink tabular-nums">{fmtMoney(totals.forecast, currency)}</span> forecast from{" "}
+            <span className="tabular-nums">{fmtMoney(totals.openValue, currency)}</span> open
           </p>
         </div>
         <div className="flex flex-wrap gap-2">{actions}</div>

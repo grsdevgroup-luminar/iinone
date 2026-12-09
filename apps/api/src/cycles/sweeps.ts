@@ -54,11 +54,11 @@ export class Sweeps implements OnApplicationBootstrap, OnApplicationShutdown {
   }
 
   async run() {
-    const bodies = await this.prisma.certificationBody.findMany({ where: { suspendedAt: null }, select: { id: true, timeZone: true } });
-    for (const { id, timeZone } of bodies) {
+    const bodies = await this.prisma.certificationBody.findMany({ where: { suspendedAt: null }, select: { id: true, timeZone: true, baseCurrency: true } });
+    for (const { id, timeZone, baseCurrency } of bodies) {
       const zone = safeZone(timeZone);
       // An empty id logs as "the system" (actorId null), never as a person.
-      const actor: Actor = { id: "", name: "Scheduled sweep", email: "", roles: ["ADMIN"], bodyId: id, organizationId: null, timeZone: "", zone, bodyZone: zone, activitySeenAt: null, superAdmin: false };
+      const actor: Actor = { id: "", name: "Scheduled sweep", email: "", roles: ["ADMIN"], bodyId: id, organizationId: null, timeZone: "", zone, bodyZone: zone, currency: baseCurrency, activitySeenAt: null, superAdmin: false };
       // Each on its own: one bad invoice must not stop certificates expiring.
       for (const [name, sweep] of [
         ["dunning", () => this.invoices.runDunning(actor)],

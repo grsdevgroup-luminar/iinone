@@ -86,7 +86,7 @@ export default async function InvoicePage({
             </h2>
             <p className="help">
               Nothing is numbered or chased until this is issued. Issuing assigns the number, starts
-              the 30-day payment clock and freezes the exchange rate.
+              the payment clock and freezes the exchange rate.
             </p>
           </div>
           <div className="panel-body">

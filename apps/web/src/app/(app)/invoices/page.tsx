@@ -17,15 +17,13 @@ import {
 } from "@/components/ui";
 import { todayIn } from "@iinone/core/timezone";
 import { currentActor } from "@/lib/session";
+import { sums } from "@/lib/payouts-ui";
 
 export const metadata = { title: "Receivables" };
 
 /**
- * Receivables across every cycle.
- *
- * Figures are in each invoice's own currency converted at its frozen rate, so
- * the totals here are comparable even when clients are billed in different
- * currencies — that is what `baseTotal` is for.
+ * Receivables across every cycle. Clients are billed in different currencies,
+ * so every total is one figure per currency, never a sum across them.
  */
 export default async function ReceivablesPage() {
   const { bodyZone } = await currentActor();
@@ -36,29 +34,41 @@ export default async function ReceivablesPage() {
   const open = rows.filter((r) => r.totals.balance > 0.005 && r.invoice.kind === "INVOICE");
   const overdue = open.filter((r) => r.status === "OVERDUE");
 
-  const money = receivables(
-    rows.map((r) => ({
-      kind: r.invoice.kind,
-      total: r.totals.total,
-      paid: r.totals.paid,
-      balance: r.totals.balance,
-      overdue: r.status === "OVERDUE",
-    })),
-  );
-
-  const buckets = ageing(
-    open.map((r) => ({ balance: r.totals.balance, dueDate: r.invoice.dueDate })),
-    todayIn(bodyZone),
-  );
-
-  const cur = rows[0]?.invoice.currency ?? "USD";
+  const currencies = [...new Set(rows.map((r) => r.invoice.currency))];
+  const perCurrency = currencies.map((currency) => {
+    const mine = rows.filter((r) => r.invoice.currency === currency);
+    return {
+      currency,
+      money: receivables(
+        mine.map((r) => ({
+          kind: r.invoice.kind,
+          total: r.totals.total,
+          paid: r.totals.paid,
+          balance: r.totals.balance,
+          overdue: r.status === "OVERDUE",
+        })),
+      ),
+      buckets: ageing(
+        open.filter((r) => r.invoice.currency === currency).map((r) => ({ balance: r.totals.balance, dueDate: r.invoice.dueDate })),
+        todayIn(bodyZone),
+      ),
+    };
+  });
+  const total = (key: "billed" | "settled" | "outstanding" | "overdue") =>
+    sums(perCurrency.filter((c) => Math.abs(c.money[key]) > 0.005).map((c) => ({ currency: c.currency, amount: c.money[key] })));
+  const outstanding = perCurrency.some((c) => c.money.outstanding > 0.005);
+  const buckets = ageing([], todayIn(bodyZone)).map((b, i) => ({
+    ...b,
+    count: perCurrency.reduce((n, c) => n + c.buckets[i].count, 0),
+    amount: sums(perCurrency.filter((c) => c.buckets[i].amount > 0.005).map((c) => ({ currency: c.currency, amount: c.buckets[i].amount }))),
+  }));
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Receivables"
         title="Receivables"
-        lead={money.outstanding > 0 ? `${fmtMoneyExact(money.outstanding, cur)} outstanding` : "Nothing outstanding"}
+        lead={outstanding ? `${total("outstanding")} outstanding` : "Nothing outstanding"}
         actions={
           <>
             <Link href="/invoices/outbox" className="btn btn-quiet">
@@ -70,18 +80,18 @@ export default async function ReceivablesPage() {
       />
 
       <StatRow>
-        <Stat label="Billed" value={fmtMoneyExact(money.billed, cur)} note="Issued, excluding voided" />
+        <Stat label="Billed" value={total("billed")} note="Issued, excluding voided" />
         <Stat
           label="Settled"
-          value={fmtMoneyExact(money.settled, cur)}
+          value={total("settled")}
           note="Payments and credits applied"
         />
-        <Stat label="Outstanding" value={fmtMoneyExact(money.outstanding, cur)} note="Still to come in" />
+        <Stat label="Outstanding" value={total("outstanding")} note="Still to come in" />
         <Stat
           label="Overdue"
-          value={fmtMoneyExact(money.overdue, cur)}
+          value={total("overdue")}
           note={`${overdue.length} ${overdue.length === 1 ? "invoice" : "invoices"} past due`}
-          tone={money.overdue > 0 ? "alert" : undefined}
+          tone={overdue.length > 0 ? "alert" : undefined}
         />
       </StatRow>
 
@@ -111,7 +121,7 @@ export default async function ReceivablesPage() {
                 <tr key={b.key}>
                   <td className="font-sans">{b.label}</td>
                   <td className="num text-right">{b.count}</td>
-                  <td className="num text-right">{fmtMoneyExact(b.amount, cur)}</td>
+                  <td className="num text-right">{b.amount}</td>
                 </tr>
               ))}
             </tbody>

@@ -12,8 +12,7 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "11mb" },
   },
   // The browser only ever talks to this origin; /api/* goes on to Nest, so the
-  // session cookie stays first-party. An array means afterFiles: route handlers
-  // still under src/app/api/ win until they move.
+  // session cookie stays first-party.
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${process.env.API_URL}/api/:path*` }];
   },

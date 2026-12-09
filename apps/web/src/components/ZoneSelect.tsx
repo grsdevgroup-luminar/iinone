@@ -1,5 +1,5 @@
 import { Choice } from "@/components/SettingsUI";
-import { zoneLabel, zoneOffsetLabel, zoneOptions } from "@iinone/core/timezone";
+import { zoneOffsetLabel, zoneOptions } from "@iinone/core/timezone";
 
 /**
  * Every zone the platform knows, in a native select.
@@ -39,7 +39,3 @@ export function ZoneSelect({
     />
   );
 }
-
-/** The one-line "you are reading this in…" note that sits above a diary. */
-export const zoneNote = (zone: string, now: Date = new Date()) =>
-  `Times shown in ${zoneLabel(zone, now)}`;

@@ -1,3 +1,4 @@
+import { CERTIFICATE_STATUSES } from "@iinone/core/domain";
 import Link from "next/link";
 import { api, type Data } from "@/lib/api";
 import type { PortalService } from "api/portal/portal.service";
@@ -48,7 +49,11 @@ export default async function PortalOverview({ params }: PageProps<"/portal/[cyc
     {
       icon: Certificate,
       label: "Certificate",
-      value: cycle.certificate?.status === "ACTIVE" ? "Live" : "Not yet issued",
+      value: !cycle.certificate
+        ? "Not yet issued"
+        : cycle.certificate.status === "ACTIVE"
+          ? "Live"
+          : (CERTIFICATE_STATUSES[cycle.certificate.status as keyof typeof CERTIFICATE_STATUSES] ?? cycle.certificate.status),
       note: cycle.certificate
         ? `Expires ${fmtDate(cycle.certificate.expiryDate)}`
         : "Issued after the certification decision",

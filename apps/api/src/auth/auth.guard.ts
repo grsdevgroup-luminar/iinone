@@ -69,6 +69,7 @@ function operatorActor(token: string): Actor | null {
     timeZone: "",
     zone: "UTC",
     bodyZone: "UTC",
+    currency: "USD",
     activitySeenAt: null,
     superAdmin: true,
   };
@@ -88,6 +89,8 @@ export type Actor = {
   zone: string;
   /** The office's zone. What "today" means for every calendar date (todayIn(bodyZone)). */
   bodyZone: string;
+  /** The body's base currency, for figures not tied to one invoice. */
+  currency: string;
   activitySeenAt: Date | null;
   /** The platform operator (SUPER_ADMIN_EMAIL). Belongs to no body; sees every body through /platform. */
   superAdmin: boolean;
@@ -146,7 +149,7 @@ export class SessionGuard implements CanActivate {
 
     const s = await this.prisma.session.findUnique({
       where: { tokenHash: hashToken(token) },
-      include: { user: { include: { body: { select: { suspendedAt: true, timeZone: true } } } } },
+      include: { user: { include: { body: { select: { suspendedAt: true, timeZone: true, baseCurrency: true } } } } },
     });
     if (!s || s.expiresAt < new Date()) throw new UnauthorizedException();
 
@@ -163,6 +166,7 @@ export class SessionGuard implements CanActivate {
       timeZone: u.timeZone,
       zone: safeZone(u.timeZone, safeZone(u.body.timeZone)),
       bodyZone: safeZone(u.body.timeZone),
+      currency: u.body.baseCurrency,
       activitySeenAt: u.activitySeenAt,
       superAdmin: false,
     };

@@ -95,6 +95,11 @@ export class PortalController {
     return this.portal.invoiceList(a, id);
   }
 
+  @Post("portal/cycles/:id/invoices/:invoiceId/pay")
+  payLink(@CurrentActor() a: Actor, @Param("id") id: string, @Param("invoiceId") invoiceId: string) {
+    return this.portal.payLink(a, id, invoiceId);
+  }
+
   @Get("portal/cycles/:id/appointments")
   appointments(@CurrentActor() a: Actor, @Param("id") id: string, @Query("type") type?: string) {
     return this.portal.appointments(a, id, type);

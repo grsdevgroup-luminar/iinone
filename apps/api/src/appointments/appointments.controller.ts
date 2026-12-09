@@ -87,8 +87,8 @@ export class AppointmentsController {
   constructor(private readonly appts: AppointmentsService) {}
 
   @Get("appointments")
-  diary(@CurrentActor() a: Actor) {
-    return this.appts.diary(a);
+  diary(@CurrentActor() a: Actor, @Query("date") date?: string) {
+    return this.appts.diary(a, date);
   }
 
   @Post("appointments")

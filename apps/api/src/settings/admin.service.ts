@@ -343,6 +343,7 @@ export class SettingsAdminService {
         roles: roles.join(","),
         organizationId: await this.scope(db, roles, f.organizationId),
         competences: competences?.join(","),
+        timeZone: f.timeZone === undefined ? undefined : zoneOr(f.timeZone, ""),
       },
     });
     await this.log(db, actor, "User updated", `${user.name}: ${roles.join(", ") || "no roles"}`);
@@ -424,7 +425,7 @@ export class SettingsAdminService {
   async archiveTemplate(actor: Actor, key: string) {
     const db = this.tables(actor);
     const inUse = await db.formRecord.count({ where: { templateKey: key } });
-    if (inUse > 0) throw new BadRequestException(`${inUse} record(s) already use this template, so it cannot be removed. Archive it instead.`);
+    if (inUse > 0) throw new BadRequestException(`${inUse} record(s) already use this template, so it cannot be removed.`);
     const { id } = await db.formTemplate.findFirstOrThrow({ where: { key }, select: { id: true } });
     await db.formTemplate.update({ where: { id }, data: { archived: true } });
   }

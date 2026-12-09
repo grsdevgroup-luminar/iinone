@@ -313,6 +313,7 @@ export function ForgotForm() {
     );
   return (
     <form action={action} className="space-y-5">
+      {state?.error && <Callout tone="danger">{state.error}</Callout>}
       <Field id="email" label="Email" type="email" autoComplete="email" required autoFocus />
       <Submit pending={pending}>Send a reset link</Submit>
     </form>
@@ -326,7 +327,14 @@ export function SetPasswordForm({ token }: { token: string }) {
   );
   return (
     <form action={action} className="space-y-5">
-      {state?.error && <Callout tone="danger">{state.error}</Callout>}
+      {state?.error && (
+        <Callout tone="danger">
+          {state.error}{" "}
+          <Link href="/forgot" className="underline">
+            Request a new link
+          </Link>
+        </Callout>
+      )}
       <Field
         id="password"
         label="New password"

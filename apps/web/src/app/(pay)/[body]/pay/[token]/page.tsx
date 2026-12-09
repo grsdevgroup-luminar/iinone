@@ -19,8 +19,10 @@ export const metadata = { title: "Pay invoice" };
  * Intents expire after 30 days, and a settled or expired token renders a dead
  * page rather than a payable one.
  */
-export default async function PayPage({ params }: PageProps<"/[body]/pay/[token]">) {
+export default async function PayPage({ params, searchParams }: PageProps<"/[body]/pay/[token]">) {
   const { body: bodySlug, token } = await params;
+  // Back from a hosted checkout: the provider's webhook may land a moment after the payer does.
+  const returned = (await searchParams).paid === "1";
   const { issuer, intent } = await api<Data<InvoicesService["payPage"]>>(`/pay/${bodySlug}/${token}`);
 
   if (!intent) {
@@ -72,6 +74,10 @@ export default async function PayPage({ params }: PageProps<"/[body]/pay/[token]
           {settled ? (
             <Callout tone="success" title="This invoice has been paid">
               Thank you. Nothing further is outstanding.
+            </Callout>
+          ) : returned ? (
+            <Callout tone="success" title="Payment received">
+              Thank you. It is being confirmed and will show against this invoice within a few minutes.
             </Callout>
           ) : expired ? (
             <Callout tone="warn" title="This payment link has expired">

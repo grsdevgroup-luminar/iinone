@@ -76,11 +76,6 @@ export class CasesController {
     return this.cases.create(a, dto);
   }
 
-  @Get("cycle/:cycleId")
-  forCycle(@CurrentActor() a: Actor, @Param("cycleId") cycleId: string) {
-    return this.cases.forCycle(a, cycleId);
-  }
-
   @Get(":id")
   one(@CurrentActor() a: Actor, @Param("id") id: string) {
     return this.cases.one(a, id);

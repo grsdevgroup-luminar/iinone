@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "NODE_ENV=development nest start --watch --preserveWatchOutput",
     "build": "prisma generate && nest build",
-    "start": "node dist/main.js",
+    "start": "NODE_ENV=production node dist/main.js",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "postinstall": "prisma generate",

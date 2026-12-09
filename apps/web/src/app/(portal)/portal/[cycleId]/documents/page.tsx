@@ -122,19 +122,39 @@ export default async function PortalDocuments({
                 </Link>
               </li>
             ))}
-            {cycle.documents.map((d) => (
-              <li key={d.id} className="flex items-center gap-3 px-6 py-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-variant text-muted">
-                  <FileText size={17} aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{d.title}</span>
-                  <span className="block text-xs text-muted">
-                    Version {d.version}, issued {fmtDateIn(d.createdAt, actor.zone)}
-                  </span>
-                </span>
-              </li>
-            ))}
+            {/* Submitted forms are listed above with their own pages; these are the other records we sent. */}
+            {cycle.documents
+              .filter((d) => !d.type.startsWith("FORM:"))
+              .map((d) => {
+                const row = (
+                  <>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-variant text-muted">
+                      <FileText size={17} aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{d.title}</span>
+                      <span className="block text-xs text-muted">
+                        Version {d.version}, issued {fmtDateIn(d.createdAt, actor.zone)}
+                      </span>
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={d.id}>
+                    {d.type === "CERTIFICATE" && cert ? (
+                      <Link
+                        href={`/portal/${cycle.id}/documents/certificate`}
+                        className="flex items-center gap-3 px-6 py-3.5 transition-colors hover:bg-surface-container-low"
+                      >
+                        {row}
+                        <span className="text-sm font-semibold text-primary">Read</span>
+                      </Link>
+                    ) : (
+                      <div className="flex items-center gap-3 px-6 py-3.5">{row}</div>
+                    )}
+                  </li>
+                );
+              })}
           </ul>
         )}
       </section>

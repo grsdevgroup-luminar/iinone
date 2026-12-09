@@ -193,15 +193,6 @@ export class CasesService {
     return { case: row, history, staff, involved, cycles };
   }
 
-  /** The cases on one certification, for its overview and the decision maker. */
-  forCycle(actor: Actor, cycleId: string) {
-    return this.db(actor).case.findMany({
-      where: { cycleId },
-      select: { id: true, reference: true, kind: true, status: true, subject: true, outcome: true, receivedAt: true },
-      orderBy: { receivedAt: "desc" },
-    });
-  }
-
   async create(actor: Actor, input: NewCase) {
     if (!isStaff(actor.roles)) throw new ForbiddenException();
     const row = await this.open(this.db(actor), actor.bodyId, actor.id, {

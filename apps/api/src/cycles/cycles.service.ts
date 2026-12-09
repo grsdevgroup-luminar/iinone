@@ -293,14 +293,15 @@ export class CyclesService {
             orderBy: { createdAt: "desc" },
           },
           documents: {
-            select: { id: true, type: true, title: true, version: true, hash: true, createdAt: true },
+            select: { id: true, type: true, title: true, version: true, hash: true, snapshot: true, createdAt: true },
             orderBy: { createdAt: "desc" },
           },
         },
       }),
       db.formTemplate.findMany({ where: { archived: false }, orderBy: { name: "asc" } }),
     ]);
-    return { cycle, templates };
+    const documents = cycle.documents.map(({ snapshot, ...d }) => ({ ...d, verified: sha256(snapshot) === d.hash }));
+    return { cycle: { ...cycle, documents }, templates };
   }
 
   async document(actor: Actor, id: string, key: string, scope: string) {

@@ -451,7 +451,8 @@ function Engine() {
         <p className="site-clause mt-4 flex items-start gap-2 leading-relaxed text-forest-300">
           <ShieldCheck size={18} className="shrink-0 text-mint-300" aria-hidden />
           <span>
-            Tables transcribed from IAF MD 5:2019, MD 1:2018, MD 11:2019 and MD 22:2019. Unverified
+            Tables transcribed from IAF MD 5:2019, MD 1:2018, MD 11:2019 and MD 22:2019, ISO/TS
+            22003-1, ISO/IEC 27006-1 and ISO/IEC 20000-6. Unverified
             tables say so, in the derivation and on the proposal, until someone signs them off
             against a controlled copy.
           </span>

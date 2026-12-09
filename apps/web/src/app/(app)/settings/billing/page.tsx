@@ -58,7 +58,7 @@ export default async function BillingPage() {
           <Text
             name="invoicePrefix"
             label="Document number prefix"
-            help="Starts every invoice and certificate number. Changing it restarts numbering."
+            help="Starts every invoice and certificate number. Changing it restarts invoice numbering."
             defaultValue={body.invoicePrefix}
           />
           <Text

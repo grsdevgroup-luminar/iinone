@@ -1,10 +1,9 @@
 /**
  * The gateway boundary.
  *
- * One interface, two adapters. `manual` works today with no secrets and is what
- * the tests exercise; `stripe` is a real file with the right shape and a single
- * guard explaining what it needs. Swapping one for the other is an env var, and
- * nothing outside this directory knows which is in use.
+ * One interface, two adapters. `manual` needs no secrets and runs only in
+ * development and test; `stripe` is Stripe Checkout. Swapping one for the other
+ * is an env var, and nothing outside this directory knows which is in use.
  */
 
 export type IntentArgs = {
@@ -22,9 +21,13 @@ export type CreatedIntent = {
   redirectUrl?: string;
 };
 
+/** Opening a hosted checkout for an intent already on file. */
+export type CheckoutArgs = IntentArgs & { externalId: string };
+
 export type WebhookResult = {
   externalId: string;
-  status: "SUCCEEDED" | "FAILED";
+  /** IGNORED: authentic, but nothing to act on. Acknowledged so the provider stops retrying. */
+  status: "SUCCEEDED" | "FAILED" | "IGNORED";
   amount: number;
 };
 
@@ -33,6 +36,8 @@ export type Provider = {
   /** Whether this adapter has what it needs to run. */
   ready(): boolean;
   createIntent(args: IntentArgs): Promise<CreatedIntent>;
+  /** A hosted payment page for the payer, opened at the moment they click Pay. Absent: this app hosts it. */
+  checkout?(args: CheckoutArgs): Promise<string>;
   /**
    * Parse and authenticate a webhook body. Returns null for anything it cannot
    * vouch for — malformed, unsigned, or an event we do not care about. Never

@@ -9,6 +9,14 @@ try {
   process.loadEnvFile("../../.env");
 } catch {}
 
+// Production refuses to start without the address every emailed link is built
+// from, and says loudly when mail will be recorded but never delivered.
+if (process.env.NODE_ENV === "production") {
+  if (!process.env.APP_URL) throw new Error("APP_URL must be set in production: emailed links are built from it.");
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)
+    console.warn("RESEND_API_KEY or EMAIL_FROM is not set: emails will be recorded in the outbox but not sent.");
+}
+
 // rawBody: payment webhooks verify signatures over the exact bytes sent.
 const app = setup(await NestFactory.create(AppModule, { rawBody: true }));
 app.enableShutdownHooks();

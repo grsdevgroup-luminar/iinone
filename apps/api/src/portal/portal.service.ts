@@ -1,3 +1,4 @@
+import { provider } from "@iinone/core/payments";
 import { BadRequestException, ConflictException, ForbiddenException, Injectable } from "@nestjs/common";
 import {
   acceptanceSignature,
@@ -158,6 +159,15 @@ export class PortalService {
     });
   }
 
+  /** A pay link on demand, so paying online never waits for staff or a reminder to mint one. */
+  async payLink(actor: Actor, cycleId: string, invoiceId: string) {
+    const db = await this.own(actor, cycleId);
+    await db.invoice.findFirstOrThrow({ where: { id: invoiceId, cycleId }, select: { id: true } });
+    const link = await this.invoices.ensureIntent(db, invoiceId).catch(() => null);
+    if (!link) throw new BadRequestException("This invoice cannot be paid online. Please contact us to arrange payment.");
+    return link;
+  }
+
   async invoiceList(actor: Actor, cycleId: string) {
     const db = await this.own(actor, cycleId);
     const [rows, body] = await Promise.all([
@@ -167,13 +177,14 @@ export class PortalService {
           lines: { orderBy: { order: "asc" } },
           payments: true,
           // A live payment link, if one has been sent: the same token as the email.
-          intents: { where: { status: "PENDING" }, orderBy: { createdAt: "desc" }, take: 1, select: { token: true, expiresAt: true } },
+          // Only links under the provider in force: anything older can no longer be paid.
+          intents: { where: { status: "PENDING", provider: provider()?.key ?? "" }, orderBy: { createdAt: "desc" }, take: 1, select: { token: true, expiresAt: true } },
         },
         orderBy: { issueDate: "desc" },
       }),
       db.certificationBody.findFirstOrThrow({ select: { slug: true } }),
     ]);
-    return { rows, slug: body.slug };
+    return { rows, slug: body.slug, payOnline: Boolean(provider()) };
   }
 
   /** Bookable links, the offer on the chosen one, and a reschedule offer per upcoming meeting. */

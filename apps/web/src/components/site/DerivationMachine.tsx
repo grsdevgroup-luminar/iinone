@@ -17,7 +17,7 @@ import { SCHEME_NAMES } from "@iinone/core/domain";
   The same engine the product quotes from, wired to a set of dials.
 
   Nothing here is a mock-up of a calculation: this imports `computeAudit` from
-  `src/lib/manday` and renders the `Derivation.steps` it returns. The point of
+  `@iinone/core/manday` and renders the `Derivation.steps` it returns. The point of
   showing the working on a marketing page is that showing the working is the
   product — an accreditation assessor asks why a quote said nine days, and this
   is the answer, with the clause beside every line.

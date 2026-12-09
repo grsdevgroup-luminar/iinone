@@ -184,6 +184,36 @@ export default async function DocumentsPage({ params }: PageProps<"/cycles/[id]"
 
       <section className="panel">
         <div className="panel-head">
+          <h2 className="panel-title">Issued records</h2>
+          <span className="stamp">Frozen as sent · hash-checked</span>
+        </div>
+        {cycle.documents.length === 0 ? (
+          <Empty>Nothing issued yet. Proposals and certificates are frozen here when they go out.</Empty>
+        ) : (
+          <ul className="divide-y divide-outline-variant">
+            {cycle.documents.map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-6 py-3.5">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline gap-2.5">
+                    <span className="text-sm font-medium">{d.title}</span>
+                    <span className="stamp">v{d.version}</span>
+                    {d.verified ? <Tag pen="green">Intact</Tag> : <Tag pen="red">Altered</Tag>}
+                  </div>
+                  <span className="stamp">
+                    {fmtDateIn(d.createdAt, zone)} · {d.hash.slice(0, 12)}
+                  </span>
+                </div>
+                <a href={`/api/cycles/${cycle.id}/snapshots/${d.id}`} className="btn btn-quiet btn-sm">
+                  Frozen copy
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="panel">
+        <div className="panel-head">
           <h2 className="panel-title">From the client</h2>
         </div>
         {cycle.files.length === 0 ? (

@@ -158,7 +158,7 @@ export default async function PortalAppointments({
         </section>
       ) : (
         <Callout tone="info" title="Online booking is not open yet">
-          Email us and we will find a time. Once we open booking it appears on this page.
+          Contact us using the details at the foot of this page and we will find a time. Once we open booking it appears here.
         </Callout>
       )}
 

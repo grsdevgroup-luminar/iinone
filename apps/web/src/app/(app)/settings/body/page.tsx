@@ -60,7 +60,7 @@ export default async function BodyPage() {
           <ZoneSelect
             value={body.timeZone}
             label="Office timezone"
-            help="Staff elsewhere can set their own on their profile."
+            help="Staff elsewhere get their own under Settings → People."
           />
         </Group>
 

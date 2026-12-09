@@ -65,14 +65,32 @@ test("a non-numeric amount is refused", () => {
   assert.equal(manual.verifyWebhook('{"externalId":"x","amount":"1200"}', null), null);
 });
 
-test("the stripe stub is not ready and refuses webhooks rather than throwing", () => {
+test("stripe is not ready without its keys, and verifies webhook signatures", async () => {
+  const { createHmac } = await import("node:crypto");
   const saved = [process.env.STRIPE_SECRET_KEY, process.env.STRIPE_WEBHOOK_SECRET];
   delete process.env.STRIPE_SECRET_KEY;
   delete process.env.STRIPE_WEBHOOK_SECRET;
-
   assert.equal(stripe.ready(), false);
-  assert.equal(stripe.verifyWebhook("{}", "sig"), null);
 
+  process.env.STRIPE_WEBHOOK_SECRET = "whsec_test";
+  const event = (type: string, status: string, currency = "usd", amount = 120000) =>
+    JSON.stringify({ type, data: { object: { metadata: { ref: "ref_1" }, amount_total: amount, currency, payment_status: status } } });
+  const sign = (body: string, t = Math.floor(Date.now() / 1000), secret = "whsec_test") =>
+    `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${body}`).digest("hex")}`;
+
+  const paid = event("checkout.session.completed", "paid");
+  assert.deepEqual(stripe.verifyWebhook(paid, sign(paid)), { externalId: "ref_1", status: "SUCCEEDED", amount: 1200 });
+  assert.equal(stripe.verifyWebhook(paid, sign(paid, undefined, "wrong")), null, "bad secret");
+  assert.equal(stripe.verifyWebhook(paid, sign(paid, Math.floor(Date.now() / 1000) - 3600)), null, "stale timestamp");
+  assert.equal(stripe.verifyWebhook(paid, null), null, "unsigned");
+  assert.equal(stripe.verifyWebhook(`${paid} `, sign(paid)), null, "body altered");
+
+  const unpaid = event("checkout.session.completed", "unpaid");
+  assert.equal(stripe.verifyWebhook(unpaid, sign(unpaid))?.status, "IGNORED");
+  const yen = event("checkout.session.completed", "paid", "jpy", 5000);
+  assert.equal(stripe.verifyWebhook(yen, sign(yen))?.amount, 5000, "zero-decimal currency");
+
+  delete process.env.STRIPE_WEBHOOK_SECRET;
   if (saved[0]) process.env.STRIPE_SECRET_KEY = saved[0];
   if (saved[1]) process.env.STRIPE_WEBHOOK_SECRET = saved[1];
 });

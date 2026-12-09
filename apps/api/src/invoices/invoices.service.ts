@@ -14,7 +14,7 @@ import {
   type LineInput,
 } from "@iinone/core/invoice";
 import { computeFees } from "@iinone/core/manday/fees";
-import { manual, mintToken, provider, providerByKey } from "@iinone/core/payments";
+import { mintToken, provider, providerByKey } from "@iinone/core/payments";
 import { isStaff, ownsCycle } from "@iinone/core/portal";
 import { payUrl } from "@iinone/core/routes";
 import { safeZone, todayIn } from "@iinone/core/timezone";
@@ -565,7 +565,7 @@ export class InvoicesService {
    * A live pay link, reusing an unexpired one rather than minting a fresh token
    * on every reminder — otherwise last week's email stops working.
    */
-  private async ensureIntent(db: ScopedPrisma, invoiceId: string): Promise<{ url: string } | null> {
+  async ensureIntent(db: ScopedPrisma, invoiceId: string): Promise<{ url: string } | null> {
     const invoice = await this.load(db, invoiceId);
     if (invoice.kind !== "INVOICE" || invoice.status !== "ISSUED") return null;
     const t = totals(linesOf(invoice), invoice.payments, invoice.fxRate);
@@ -646,8 +646,23 @@ export class InvoicesService {
     if (intent.status !== "PENDING") throw new BadRequestException("This payment link is no longer active.");
     if (intent.expiresAt && intent.expiresAt < new Date())
       throw new BadRequestException("This payment link has expired. Please contact us for a new one.");
-    if (intent.provider !== "manual" || !manual.ready())
-      throw new BadRequestException("This invoice is collected through an external payment provider.");
+    const active = provider();
+    if (active?.key !== intent.provider) throw new BadRequestException("This payment link is no longer active. Please contact us for a new one.");
+    if (active.checkout) {
+      const redirectUrl = await active
+        .checkout({
+          invoiceId: intent.invoiceId,
+          externalId: intent.externalId,
+          amount: intent.amount,
+          currency: intent.currency,
+          reference: intent.invoice.number ?? intent.invoiceId,
+          returnUrl: payUrl(slug, token),
+        })
+        .catch((e: Error) => {
+          throw new BadRequestException(`The payment provider is unavailable: ${e.message}`);
+        });
+      return { cycleId: intent.invoice.cycleId, already: false, redirectUrl };
+    }
     const settled = await this.settleIntent(db, intent.externalId);
     if ("error" in settled) throw new BadRequestException(settled.error);
     return { cycleId: intent.invoice.cycleId, already: false };

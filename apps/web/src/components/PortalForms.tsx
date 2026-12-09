@@ -640,12 +640,20 @@ export function FileUpload({
     const kind = String(data.get("kind") ?? "");
     if (kind.startsWith("finding:")) data.set("findingId", kind.slice(8));
     else data.set("category", kind);
+    // One request per file: a request body is capped just above one 10 MB file.
+    const files = data.getAll("file");
+    data.delete("file");
     run(async () => {
-      const result = await clientUploadFile(cycleId, data);
-      if (!failure(result)) {
-        form.reset();
-        setNames([]);
+      let result: Awaited<ReturnType<typeof clientUploadFile>> = { ok: true };
+      for (const file of files) {
+        const one = new FormData();
+        for (const [k, v] of data) one.append(k, v);
+        one.append("file", file);
+        result = await clientUploadFile(cycleId, one);
+        if (failure(result)) return result;
       }
+      form.reset();
+      setNames([]);
       return result;
     }, names.length > 1 ? `${names.length} files uploaded.` : "File uploaded.");
   };

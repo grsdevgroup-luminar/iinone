@@ -12,8 +12,16 @@ import { ActionForm, Submit } from "@/components/ActionForm";
  * it. Same drawer the board uses for editing a lead, so creating and editing
  * land on the same surface instead of the page reflowing around a form.
  */
-export function NewCycleForm({ returnTo, trigger = "btn" }: { returnTo?: string; trigger?: string }) {
-  const [open, setOpen] = useState(false);
+export function NewCycleForm({
+  returnTo,
+  trigger = "btn",
+  defaultOpen = false,
+}: {
+  returnTo?: string;
+  trigger?: string;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {

@@ -27,6 +27,8 @@ const FEES: FeeInput = {
 };
 
 async function reset() {
+  // The seed empties every table first. Never against a production database.
+  if (process.env.NODE_ENV === "production") throw new Error("Refusing to seed: NODE_ENV is production and seeding deletes every row.");
   // Order matters: children first. Unscoped: there is no tenant yet.
   const prisma = rawPrisma;
   await prisma.session.deleteMany();

@@ -48,9 +48,7 @@ export default async function EnquirePage({ params, searchParams }: PageProps<"/
       <form action={submitEnquiry.bind(null, body.slug)} className="panel">
         <div className="space-y-5 px-6 py-6">
           {e && (
-            <Callout tone="danger">
-              We need your organisation&apos;s name and an email address to reply to.
-            </Callout>
+            <Callout tone="danger">{String(e)}</Callout>
           )}
 
           {source && <input type="hidden" name="src" value={source} />}

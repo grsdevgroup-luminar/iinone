@@ -197,7 +197,7 @@ export async function submitEnquiry(body: string, fd: FormData): Promise<void> {
     message: str(fd, "message"),
     src: str(fd, "src"),
   });
-  if ("error" in res) redirect(`/${body}/enquire?e=1`);
+  if ("error" in res) redirect(`/${body}/enquire?e=${encodeURIComponent(res.error)}`);
   revalidatePath("/pipeline");
   revalidatePath("/clients");
   redirect(thanks);

@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
+import { sums } from "@/lib/payouts-ui";
+import { clientPayInvoice } from "@/app/portal-actions";
 import { api, type Data } from "@/lib/api";
 import type { PortalService } from "api/portal/portal.service";
 import { DownloadSimple } from "@/components/icons";
 
 import { requireClientCycle } from "@/lib/portal-server";
 import { daysOverdue, isLive, statusOf, totals } from "@iinone/core/invoice";
-import { Empty, fmtDate, fmtMoneyExact, Stat, StatRow, Tag, type Pen } from "@/components/ui";
+import { Callout, Empty, fmtDate, fmtMoneyExact, Stat, StatRow, Tag, type Pen } from "@/components/ui";
 import { todayIn } from "@iinone/core/timezone";
 
 export const metadata = { title: "Invoices" };
@@ -30,12 +32,13 @@ const STATUS_TONE: Record<string, Pen> = {
  * A client sees issued documents only. Drafts are the certification body's
  * internal working and must never appear here.
  */
-export default async function PortalInvoices({ params }: PageProps<"/portal/[cycleId]/invoices"> ) {
+export default async function PortalInvoices({ params, searchParams }: PageProps<"/portal/[cycleId]/invoices">) {
   const { cycleId } = await params;
+  const { error } = await searchParams;
   const loaded = await requireClientCycle(cycleId).catch(() => null);
   if (!loaded) notFound();
 
-  const { rows, slug } = await api<Data<PortalService["invoiceList"]>>(`/portal/cycles/${cycleId}/invoices`);
+  const { rows, slug, payOnline } = await api<Data<PortalService["invoiceList"]>>(`/portal/cycles/${cycleId}/invoices`);
 
   const now = new Date();
   // Overdue is a calendar question, settled at the office's midnight.
@@ -49,21 +52,28 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
       return { inv, t, status: statusOf(inv, t, today), payToken };
     })
     .filter((d) => isLive(d.status));
-  const payable = documents.some((d) => d.payToken);
+  const canPay = (d: (typeof documents)[number]) => d.inv.kind === "INVOICE" && d.t.balance > 0.005 && d.status !== "PAID";
+  const payable = documents.some((d) => d.payToken || (payOnline && canPay(d)));
 
-  const outstanding = documents.reduce((sum, d) => sum + (d.status === "PAID" ? 0 : d.t.balance), 0);
+  const owed = [...new Set(documents.map((d) => d.inv.currency))]
+    .map((currency) => ({
+      currency,
+      amount: documents.filter((d) => d.inv.currency === currency && d.status !== "PAID").reduce((n, d) => n + d.t.balance, 0),
+    }))
+    .filter((c) => c.amount > 0.005);
+  const outstanding = owed.length > 0;
   const overdue = documents.filter((d) => d.status === "OVERDUE");
-  const currency = documents[0]?.inv.currency ?? "USD";
 
   return (
     <div className="space-y-6">
+      {typeof error === "string" && error && <Callout tone="danger">{error}</Callout>}
       {documents.length > 0 && (
       <StatRow>
         <Stat
           label="Outstanding"
-          value={fmtMoneyExact(outstanding, currency)}
-          tone={outstanding > 0 ? "alert" : undefined}
-          note={outstanding > 0 ? "Across all open documents" : "Nothing owed"}
+          value={outstanding ? sums(owed) : fmtMoneyExact(0, documents[0]?.inv.currency ?? "USD")}
+          tone={outstanding ? "alert" : undefined}
+          note={outstanding ? "Across all open documents" : "Nothing owed"}
         />
         <Stat
           label="Overdue"
@@ -107,11 +117,21 @@ export default async function PortalInvoices({ params }: PageProps<"/portal/[cyc
                     <DownloadSimple size={14} aria-hidden />
                     PDF
                   </a>
-                  {payToken && (
+                  {payToken ? (
                     <a href={`/${slug}/pay/${payToken}`} className="btn btn-sm">
                       Pay {fmtMoneyExact(t.balance, inv.currency)}
                       <span className="sr-only"> for invoice {inv.number}</span>
                     </a>
+                  ) : (
+                    payOnline &&
+                    canPay({ inv, t, status, payToken }) && (
+                      <form action={clientPayInvoice.bind(null, cycleId, inv.id)}>
+                        <button type="submit" className="btn btn-sm">
+                          Pay {fmtMoneyExact(t.balance, inv.currency)}
+                          <span className="sr-only"> for invoice {inv.number}</span>
+                        </button>
+                      </form>
+                    )
                   )}
                 </div>
 

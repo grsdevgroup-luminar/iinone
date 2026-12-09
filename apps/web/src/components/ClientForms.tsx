@@ -150,8 +150,8 @@ function IdentityFields({ client }: { client?: ClientRecord }) {
 }
 
 /** Adding a client. A modal errand — you are not reading the register while you do it. */
-export function ClientSheet() {
-  const [open, setOpen] = useState(false);
+export function ClientSheet({ defaultOpen = false }: { defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   const ref = useRef<HTMLDialogElement>(null);
   const [state, action, pending] = useActionState(createClient, null as Result);
 
@@ -218,6 +218,13 @@ export function ClientSheet() {
                 </span>
               </span>
             </label>
+
+            <div>
+              <label className="label" htmlFor="newClientSource">
+                Lead source
+              </label>
+              <input id="newClientSource" name="source" className="input" placeholder="Referral, trade fair…" />
+            </div>
 
             <fieldset>
               <legend className="label">Standards of interest</legend>
@@ -401,7 +408,7 @@ export function ClientSites({
       )}
 
       {!locked && (
-        <form action={action} className="grid gap-3 border-t border-outline-variant px-6 py-5 sm:grid-cols-[1fr_1fr_9rem_8rem_auto]">
+        <form action={action} className="grid gap-3 border-t border-outline-variant px-6 py-5 sm:grid-cols-[1fr_1fr_1fr_9rem_8rem_auto]">
           <div>
             <label className="label" htmlFor="siteName">
               Add a site
@@ -413,6 +420,12 @@ export function ClientSites({
               Address
             </label>
             <input id="siteAddress" name="address" className="input input-dense" />
+          </div>
+          <div>
+            <label className="label" htmlFor="siteProcesses">
+              Processes
+            </label>
+            <input id="siteProcesses" name="processes" className="input input-dense" />
           </div>
           <div>
             <label className="label" htmlFor="siteKind">

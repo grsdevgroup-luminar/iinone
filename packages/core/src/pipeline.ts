@@ -10,8 +10,6 @@ export const STAGE_KINDS = {
   LOST: "Lost",
 } as const;
 
-export type StageKind = keyof typeof STAGE_KINDS;
-
 export type BoardStage = {
   id: string;
   name: string;

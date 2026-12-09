@@ -17,7 +17,8 @@ export const metadata = { title: "Clients" };
  * client between their first certificate expiring and the next one being sold —
  * a client with no live cycle still has contacts, sites, invoices and a history.
  */
-export default async function ClientsPage() {
+export default async function ClientsPage({ searchParams }: PageProps<"/clients">) {
+  const { new: create } = await searchParams;
   const { zone } = await currentActor();
   const rows = await api<Data<ClientsService["list"]>>("/clients");
   const certified = rows.filter((r) => r.certified).length;
@@ -29,7 +30,7 @@ export default async function ClientsPage() {
         eyebrow="Client register"
         title="Clients"
         lead={`${rows.length} organisation${rows.length === 1 ? "" : "s"}`}
-        actions={<ClientSheet />}
+        actions={<ClientSheet defaultOpen={create === "1"} />}
       />
 
       <StatRow>

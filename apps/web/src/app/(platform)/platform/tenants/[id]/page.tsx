@@ -42,7 +42,7 @@ export default async function TenantPage({ params }: { params: Promise<{ id: str
             {body.suspendedAt ? <Tag pen="red">Suspended</Tag> : <Tag pen="green">Active</Tag>}
           </span>
         }
-        lead={[`/${body.slug}`, body.country, `joined ${fmtDateIn(body.createdAt, zone)}`, body.legalName !== name && body.legalName, body.email, body.accreditationBody && `Accredited by ${body.accreditationBody}`]
+        lead={[body.legalName !== name && body.legalName, body.email, body.accreditationBody && `Accredited by ${body.accreditationBody}`]
           .filter(Boolean)
           .join(" · ")}
         actions={<SuspendControl id={body.id} name={name} suspended={!!body.suspendedAt} />}
@@ -161,7 +161,7 @@ export default async function TenantPage({ params }: { params: Promise<{ id: str
                     )}
                   </td>
                   <td className="num whitespace-nowrap text-muted">
-                    {u.invited ? <Tag pen="amber">Invited</Tag> : u.lastSeen ? fmtDateTime(u.lastSeen, zone) : "—"}
+                    {u.invited ? <Tag pen="amber">Invited</Tag> : u.lastLoginAt ? fmtDateTime(u.lastLoginAt, zone) : "—"}
                   </td>
                   <td>
                     <UserControls id={u.id} name={u.name} canImpersonate={!body.suspendedAt} />

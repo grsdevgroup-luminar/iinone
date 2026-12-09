@@ -34,7 +34,7 @@ export async function StatusRail() {
       href: "/platform/outbox?status=PENDING",
       note: "Waiting to send",
     },
-    { label: "Open invites", value: p.pendingInvites, lamp: p.pendingInvites ? "warn" : "ok", href: "/platform/users", note: "No password set yet" },
+    { label: "Open invites", value: p.pendingInvites, lamp: p.pendingInvites ? "warn" : "ok", href: "/platform/users?status=invited", note: "No password set yet" },
   ];
 
   return (

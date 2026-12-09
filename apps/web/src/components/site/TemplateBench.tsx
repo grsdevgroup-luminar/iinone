@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { DotsSixVertical, Plus, X } from "@/components/icons";
 
-import { FIELD_TYPES, type Field } from "@iinone/core/forms";
+import { FIELD_TYPES, visible, type Field } from "@iinone/core/forms";
 
 /*
   The user's own stated worry, answered on the page.
@@ -13,9 +13,9 @@ import { FIELD_TYPES, type Field } from "@iinone/core/forms";
   schema, rendered by one renderer. So editing the template on the left
   redraws the form on the right, and that is the entire deployment process.
 
-  The left pane below is a toy of the real builder — enough to show the
-  causality. The conditional field is the part worth watching: it belongs to
-  the schema, not to a component, so nobody wrote an `if` to make it appear.
+  The left pane below is a cut-down builder — enough to show the causality.
+  The conditional field is the part worth watching: it belongs to the schema
+  and is shown by the product's own `visible()` rule, not by an `if` here.
 */
 
 const CORE: Field[] = [
@@ -65,7 +65,7 @@ export function TemplateBench() {
   const [shifts, setShifts] = useState(false);
 
   const fields = [...CORE, ...OPTIONAL.filter((f) => chosen.includes(f.id))];
-  const shown = fields.filter((f) => !f.visibleWhen || shifts);
+  const shown = fields.filter((f) => visible(f, { shifts }));
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
@@ -73,7 +73,6 @@ export function TemplateBench() {
       <div className="panel">
         <div className="panel-head !pb-3">
           <h3 className="panel-title">Template</h3>
-          <span className="site-clause text-muted">version 3</span>
         </div>
 
         <ul className="space-y-1.5 px-4 pb-3">

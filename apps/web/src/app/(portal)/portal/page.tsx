@@ -3,6 +3,7 @@ import { api, type Data } from "@/lib/api";
 import type { PortalService } from "api/portal/portal.service";
 import { redirect } from "next/navigation";
 import { CaretRight } from "@/components/icons";
+import { logout } from "@/app/auth-actions";
 
 import { clientTodos } from "@iinone/core/portal";
 import { SCHEME_NAMES, STATES } from "@iinone/core/domain";
@@ -23,7 +24,14 @@ export default async function PortalHome() {
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-6 py-14 outline-none">
       <header className="mb-8">
-        <span className="portal-mark">IIN</span>
+        <div className="flex items-center justify-between">
+          <span className="portal-mark">IIN</span>
+          <form action={logout}>
+            <button className="btn btn-sm btn-quiet" type="submit">
+              Sign out
+            </button>
+          </form>
+        </div>
         <h1 className="page-title mt-5">Your certifications</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Choose a certification to see where it stands and what we need from you.

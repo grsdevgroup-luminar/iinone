@@ -17,7 +17,6 @@ export const CASE_KINDS = {
   APPEAL: "Appeal",
   COMPLAINT: "Complaint",
 } as const;
-export type CaseKind = keyof typeof CASE_KINDS;
 
 export const CASE_STATES = {
   RECEIVED: "Received",
@@ -25,7 +24,6 @@ export const CASE_STATES = {
   DECIDED: "Decided",
   CLOSED: "Closed",
 } as const;
-export type CaseState = keyof typeof CASE_STATES;
 
 export const CASE_OUTCOMES = {
   UPHELD: "Upheld",
@@ -33,7 +31,6 @@ export const CASE_OUTCOMES = {
   NOT_UPHELD: "Not upheld",
   NOT_VALID: "Not valid",
 } as const;
-export type CaseOutcome = keyof typeof CASE_OUTCOMES;
 
 export const CASE_CHANNELS = {
   STAFF: "Recorded by staff",

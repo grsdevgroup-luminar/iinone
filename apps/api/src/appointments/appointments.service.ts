@@ -1,11 +1,11 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { isOffered, linkSlug, overlaps, minutesOf, normaliseWindows, openSlots, type Busy } from "@iinone/core/booking";
 import { APPOINTMENT_KINDS } from "@iinone/core/domain";
-import { renderAppointmentEmail } from "@iinone/core/email-render";
+import { renderAppointmentEmail, renderHandoffEmail } from "@iinone/core/email-render";
 import { issuerOf } from "@iinone/core/issuer";
 import { mintToken } from "@iinone/core/payments";
 import { isClient, ownsCycle } from "@iinone/core/portal";
-import { appointmentUrl } from "@iinone/core/routes";
+import { appointmentUrl, signInUrl } from "@iinone/core/routes";
 import { DAY_MS, DEFAULT_ZONE, dateTimeIn, instantOf, isValidZone, safeZone, todayIn, zoneOffsetLabel } from "@iinone/core/timezone";
 import type { Actor } from "../auth/auth.guard.js";
 import { EmailService } from "../email/email.service.js";
@@ -170,12 +170,17 @@ export class AppointmentsService {
     return db.auditLog.create({ data: { cycleId, actorId, action, detail } });
   }
 
-  async diary(actor: Actor) {
+  /** `date` (YYYY-MM-DD) is the day in view; the diary loads a year either side of it. */
+  async diary(actor: Actor, date?: string) {
     const db = this.prisma.scoped(actor.bodyId);
+    const centre = /^\d{4}-\d{2}-\d{2}$/.test(date ?? "") ? new Date(`${date}T00:00:00Z`) : new Date();
+    const YEAR = 366 * 86_400_000;
     const [appointments, users, zones, organizations, cycles] = await Promise.all([
+      // ponytail: a two-year window, capped; fetch per visible range if one body books more than this.
       db.appointment.findMany({
+        where: { start: { gte: new Date(centre.getTime() - YEAR), lt: new Date(centre.getTime() + YEAR) } },
         orderBy: { start: "asc" },
-        take: 300,
+        take: 2000,
         include: {
           owner: { select: { id: true, name: true } },
           organization: { select: { id: true, name: true } },
@@ -522,7 +527,7 @@ export class AppointmentsService {
    * opening a duplicate organisation the sales team would have to merge.
    */
   async enquire(bodySlug: string, f: EnquiryInput) {
-    const { db } = await this.bySlug(bodySlug);
+    const { body, db } = await this.bySlug(bodySlug);
     const name = cut(f.name, 160);
     const contactEmail = cut(f.contactEmail, 160);
     if (!name || !contactEmail.includes("@")) throw new BadRequestException("A name and an email address are required.");
@@ -534,7 +539,7 @@ export class AppointmentsService {
       });
       return;
     }
-    await this.leads.createLead(db, {
+    const { cycle } = await this.leads.createLead(db, {
       name,
       country: cut(f.country, 80),
       sector: cut(f.sector, 120),
@@ -550,6 +555,40 @@ export class AppointmentsService {
       nextActionAt: new Date(todayIn(await this.bodyZone(db)).getTime() + DAY_MS),
       via: "via the public enquiry form",
     });
+    await this.notifySales(body, name, cycle).catch(() => {
+      /* the lead is saved; a failed notice is in the outbox as FAILED */
+    });
+  }
+
+  /** The page promises a reply within a working day, so the people who sell hear about it now. */
+  private async notifySales(body: { id: string; notifyStaff: boolean } & Parameters<typeof issuerOf>[0], clientName: string, cycle: { id: string; reference: string }) {
+    if (!body.notifyStaff) return;
+    const db = this.prisma.scoped(body.id);
+    const sales = (await db.user.findMany({ where: { organizationId: null }, select: { name: true, email: true, roles: true } })).filter((u) =>
+      u.roles.split(",").some((r) => ["SALES", "ADMIN"].includes(r.trim())),
+    );
+    const issuer = issuerOf(body);
+    await Promise.all(
+      sales.map((u) =>
+        this.email.send(body.id, {
+          to: u.email,
+          kind: "HANDOFF",
+          message: renderHandoffEmail(
+            {
+              recipientName: u.name,
+              clientName,
+              cycleReference: cycle.reference,
+              stage: "a new website enquiry",
+              actions: ["Acknowledge the enquiry"],
+              movedBy: "",
+              issuerName: issuer.name,
+              issuerFooter: issuer.footer,
+            },
+            signInUrl(`/cycles/${cycle.id}`),
+          ),
+        }),
+      ),
+    );
   }
 
   /** The signed-in client's own appointment, or a refusal. */

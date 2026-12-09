@@ -33,7 +33,7 @@ export default async function OutboxPage() {
       {!configured && (
         <Callout tone="info" title="No email transport is configured">
           Messages are recorded here but not delivered. Set <code className="num">RESEND_API_KEY</code>{" "}
-          and <code className="num">INVOICE_FROM_EMAIL</code> to start sending.
+          and <code className="num">EMAIL_FROM</code> to start sending.
         </Callout>
       )}
 

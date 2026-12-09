@@ -9,17 +9,18 @@ import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "People" };
 
-export default async function PlatformUsersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q = "" } = await searchParams;
+export default async function PlatformUsersPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
+  const { q = "", status = "" } = await searchParams;
+  const invited = status === "invited";
   const { zone } = await currentActor();
-  const rows = await api<Data<PlatformService["users"]>>(`/platform/users?q=${encodeURIComponent(q)}`);
+  const rows = await api<Data<PlatformService["users"]>>(`/platform/users?q=${encodeURIComponent(q)}${invited ? "&status=invited" : ""}`);
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Platform console"
         title="People"
-        lead="Everyone with a sign-in, across every tenant."
+        lead={invited ? "Invited but no password set yet, across every tenant." : "Everyone with a sign-in, across every tenant."}
       />
 
       <form className="flex max-w-md items-center gap-2" role="search">
@@ -30,6 +31,7 @@ export default async function PlatformUsersPage({ searchParams }: { searchParams
           <MagnifyingGlass size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
           <input id="q" name="q" defaultValue={q} className="input pl-9" placeholder="Name, email or tenant" />
         </div>
+        {invited && <input type="hidden" name="status" value="invited" />}
         <button className="btn" type="submit">
           Search
         </button>
@@ -74,9 +76,9 @@ export default async function PlatformUsersPage({ searchParams }: { searchParams
                         .map((r) => ROLES[r])
                         .join(" · ") || "No role"}
                     </td>
-                    <td className="num whitespace-nowrap text-muted">{u.sessions[0] ? fmtDateTime(u.sessions[0].createdAt, zone) : "—"}</td>
+                    <td className="num whitespace-nowrap text-muted">{u.invited ? <Tag pen="amber">Invited</Tag> : u.lastLoginAt ? fmtDateTime(u.lastLoginAt, zone) : "—"}</td>
                     <td>
-                      {/* The API refuses operators and suspended bodies anyway; hiding the button saves the round trip. */}
+                      {/* The API refuses suspended bodies anyway; hiding the button saves the round trip. */}
                       <UserControls id={u.id} name={u.name} canImpersonate={!u.body.suspendedAt} />
                     </td>
                   </tr>

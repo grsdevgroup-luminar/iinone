@@ -109,8 +109,8 @@ export class PlatformController {
   }
 
   @Get("users")
-  users(@Query("q") q?: string) {
-    return this.platform.users(q);
+  users(@Query("q") q?: string, @Query("status") status?: string) {
+    return this.platform.users(q, status === "invited");
   }
 
   @Post("users/:id/reset")

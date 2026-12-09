@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { send } from "@/lib/api";
 import { refreshCycle } from "@/lib/refresh";
@@ -117,8 +118,10 @@ export async function createPaymentIntent(invoiceId: string) {
  * authorisation, and the API checks it.
  */
 export async function settleByToken(slug: string, token: string) {
-  const res = await send<{ cycleId: string; already: boolean }>("POST", `/pay/${slug}/${token}/settle`);
+  const res = await send<{ cycleId: string; already: boolean; redirectUrl?: string }>("POST", `/pay/${slug}/${token}/settle`);
   if ("error" in res) return res;
+  // A hosted provider takes the card on its own page and settles by webhook.
+  if (res.data.redirectUrl) redirect(res.data.redirectUrl);
   revalidatePath(`/${slug}/pay/${token}`);
   refresh(res.data.cycleId);
   return { ok: true, already: res.data.already };

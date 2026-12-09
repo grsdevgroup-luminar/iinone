@@ -48,7 +48,7 @@ export default async function PortalCertificate({ params }: PageProps<"/portal/[
         <BackLink href={`/portal/${cycle.id}/documents`}>All documents</BackLink>
       </div>
 
-      <CertificateSummary cert={cert} verifyUrl={verifyUrl} printLabel="Download PDF" now={todayIn(bodyZone)} />
+      <CertificateSummary cert={cert} verifyUrl={verifyUrl} printLabel="Print / save as PDF" now={todayIn(bodyZone)} />
 
       <CertificateDoc
         issuer={issuer}

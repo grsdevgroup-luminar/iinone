@@ -27,7 +27,7 @@ export const slugify = (s: string) =>
 
 /** The web app's top-level routes: a body at one of these would never be reached at /<slug>. */
 export const RESERVED_SLUGS = new Set(
-  "api activity appointments audits cases clients cycles findings forms invoices pipeline register reviews schedule settings work forgot login set-password signup platform portal pay book".split(" "),
+  "api activity appointments audits cases clients cycles findings forms invoices pipeline register reviews schedule settings work competence payouts forgot login set-password signup platform portal pay book".split(" "),
 );
 
 export const setSessionCookie = (res: Response, token: string, expires: Date) =>
@@ -58,10 +58,12 @@ export class AuthService {
     private readonly email: EmailService,
   ) {}
 
-  async startSession(res: Response, userId: string) {
+  /** `support`: an operator signing in as this person, which is not this person's own visit. */
+  async startSession(res: Response, userId: string, support = false) {
     const { token, hash } = mintToken();
     const expires = tokenExpiry("SESSION");
     await this.prisma.session.create({ data: { tokenHash: hash, userId, expiresAt: expires } });
+    if (!support) await this.prisma.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } });
     setSessionCookie(res, token, expires);
   }
 

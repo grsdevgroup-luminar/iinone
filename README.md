@@ -11,7 +11,7 @@ Full requirements live in [docs/SRS.html](docs/SRS.html).
 ## Getting started
 
 ```bash
-cp .env.example .env
+cat apps/api/.env.example apps/web/.env.example > .env   # then fill it in
 pnpm install
 pnpm db        # apply migrations to DATABASE_URL (Railway dev DB), seed demo data
 pnpm dev       # web http://localhost:3000, API http://localhost:4000/api
@@ -91,9 +91,12 @@ page until it is claimed, so the whole flow works on an empty `.env`.
 
 Public pages live under the body's slug: `/grs/enquire`, `/grs/book/<link>`.
 
-Environment (`.env.example`): `DATABASE_URL`, `APP_URL` (what public links are
-built from), `API_URL` (where the web app reaches the API), `RESEND_API_KEY`
-and `INVOICE_FROM_EMAIL` (email transport, optional), `PAYMENT_PROVIDER`.
+Environment (`apps/api/.env.example`, `apps/web/.env.example`): `DATABASE_URL`,
+`APP_URL` (what public links are built from; required in production), `API_URL`
+(where the web app reaches the API), `RESEND_API_KEY` and `EMAIL_FROM` (email
+transport), `PAYMENT_PROVIDER` with `STRIPE_SECRET_KEY` and
+`STRIPE_WEBHOOK_SECRET` (card payments via Stripe Checkout; the webhook goes to
+`/api/webhooks/stripe`).
 
 ## Where things live
 

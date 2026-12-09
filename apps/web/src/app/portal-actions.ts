@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { send, sendForm } from "@/lib/api";
 import { refreshCycle, refreshOrganizationCycles } from "@/lib/refresh";
@@ -124,4 +125,11 @@ export async function clientRaiseCase(cycleId: string, _prev: unknown, formData:
   revalidatePath(`/portal/${cycleId}/cases`);
   refreshCycle(cycleId);
   return { ok: true, created: res.data.reference };
+}
+
+/** Opens (or reuses) a pay link for one invoice and sends the client to it. */
+export async function clientPayInvoice(cycleId: string, invoiceId: string) {
+  const res = await send<{ url: string }>("POST", `/portal/cycles/${cycleId}/invoices/${invoiceId}/pay`);
+  if ("error" in res) redirect(`/portal/${cycleId}/invoices?error=${encodeURIComponent(res.error ?? "")}`);
+  redirect(res.data.url);
 }

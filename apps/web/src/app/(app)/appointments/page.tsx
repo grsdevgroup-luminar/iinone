@@ -17,8 +17,9 @@ export const metadata = { title: "Diary" };
  * ends up double-booking an auditor. The links that fill it live one click away.
  */
 export default async function AppointmentsPage({ searchParams }: PageProps<"/appointments">) {
+  const params = diaryParams(await searchParams);
   const { appointments, users, zone, organizations, cycles } = await api<Data<AppointmentsService["diary"]>>(
-    "/appointments",
+    `/appointments${params.initialDate ? `?date=${params.initialDate}` : ""}`,
   );
 
   const now = new Date();
@@ -85,7 +86,7 @@ export default async function AppointmentsPage({ searchParams }: PageProps<"/app
         </Callout>
       )}
 
-      <Diary rows={rows} owners={owners} now={now} zone={zone} booking={booking} {...diaryParams(await searchParams)} />
+      <Diary rows={rows} owners={owners} now={now} zone={zone} booking={booking} {...params} />
     </div>
   );
 }

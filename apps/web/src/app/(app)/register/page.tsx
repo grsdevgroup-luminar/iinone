@@ -10,8 +10,9 @@ import { currentActor } from "@/lib/session";
 
 export const metadata = { title: "Certifications" };
 
-export default async function RegisterPage() {
-  const { bodyZone } = await currentActor();
+export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
+  const { new: create } = await searchParams;
+  const { bodyZone, currency } = await currentActor();
   const cycles = await api<Data<WorkService["register"]>>("/register");
 
   const rows = cycles.map((c) => ({
@@ -38,7 +39,7 @@ export default async function RegisterPage() {
     { label: "On the books", value: String(cycles.length), note: "Cycles at any stage" },
     { label: "Certified", value: String(certified), note: "Live certificates" },
     { label: "Majors open", value: String(majors), note: "Block the decision", alert: majors > 0 },
-    { label: "Portfolio", value: fmtMoney(value), note: "Estimated contract value" },
+    { label: "Portfolio", value: fmtMoney(value, currency), note: "Estimated contract value" },
   ] as const;
 
   return (
@@ -46,7 +47,7 @@ export default async function RegisterPage() {
       <PageHeader
         eyebrow="Certification body register"
         title="Certifications"
-        actions={<NewCycleForm trigger="btn" />}
+        actions={<NewCycleForm trigger="btn" defaultOpen={create === "1"} />}
       />
 
       <StatRow>
@@ -180,7 +181,7 @@ export default async function RegisterPage() {
                     >
                       {openMajors || "—"}
                     </td>
-                    <td className="text-right">{fmtMoney(c.estimatedValue)}</td>
+                    <td className="text-right">{fmtMoney(c.estimatedValue, currency)}</td>
                   </tr>
                 );
               })}

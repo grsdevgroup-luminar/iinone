@@ -65,8 +65,8 @@ export default async function PipelinePage() {
     <div className="board-page">
       {!canEdit && (
         <Callout tone="warn" title="Read-only board">
-          You are signed in without a Business Development or administrator role. Switch role in the
-          sidebar to move leads.
+          You are signed in without a Business Development or administrator role. Ask an administrator
+          for one to move leads.
         </Callout>
       )}
 
@@ -75,7 +75,7 @@ export default async function PipelinePage() {
           <PageHeader
             eyebrow="Business development"
             title="Sales pipeline"
-            actions={<StageManager stages={stageRowsWithCounts} />}
+            actions={canEdit && <StageManager stages={stageRowsWithCounts} />}
           />
           <section className="panel">
             <Empty>
@@ -90,10 +90,11 @@ export default async function PipelinePage() {
           leads={leads}
           users={users.map((u) => ({ id: u.id, name: u.name }))}
           canEdit={canEdit}
+          currency={actor.currency}
           todayKey={today.toISOString().slice(0, 10)}
           actions={
             <>
-              <StageManager stages={stageRowsWithCounts} />
+              {canEdit && <StageManager stages={stageRowsWithCounts} />}
               {canEdit && <NewCycleForm returnTo="/pipeline" />}
             </>
           }

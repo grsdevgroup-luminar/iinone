@@ -2,7 +2,8 @@ import Link from "next/link";
 import { api, type Data } from "@/lib/api";
 import type { SettingsAdminService } from "api/settings/admin.service";
 import type { FormSchema } from "@iinone/core/forms";
-import { createTemplate } from "@/app/actions";
+import { archiveTemplate, createTemplate, duplicateTemplate } from "@/app/actions";
+import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { Empty, PageHeader, Req, Tag, fmtDateIn } from "@/components/ui";
 import { ActionForm, Submit } from "@/components/ActionForm";
 import { TEMPLATE_CATEGORIES } from "@iinone/core/domain";
@@ -55,9 +56,23 @@ export default async function TemplatesPage() {
                       {fmtDateIn(t.updatedAt, zone)}
                     </div>
                   </div>
-                  <Link href={`/forms/${t.key}`} className="btn btn-quiet">
-                    Open builder
-                  </Link>
+                  <div className="flex flex-wrap gap-2">
+                    <Link href={`/forms/${t.key}`} className="btn btn-quiet">
+                      Open builder
+                    </Link>
+                    <ActionForm action={duplicateTemplate.bind(null, t.key)}>
+                      <Submit busyText="Copying…" className="btn btn-quiet">
+                        Duplicate
+                      </Submit>
+                    </ActionForm>
+                    {!used.get(t.key) && (
+                      <ActionForm action={archiveTemplate.bind(null, t.key)} success="Template removed">
+                        <ConfirmSubmit message={`Remove “${t.name}”? No record uses it yet.`} className="btn-quiet">
+                          Remove
+                        </ConfirmSubmit>
+                      </ActionForm>
+                    )}
+                  </div>
                 </li>
               );
             })}

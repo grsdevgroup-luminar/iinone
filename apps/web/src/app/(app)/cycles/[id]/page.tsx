@@ -132,10 +132,11 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
           <ActionForm
             action={addSite.bind(null, cycle.id)}
             success="Site added"
-            className="grid gap-2 border-t border-outline-variant bg-ground p-4 sm:grid-cols-[1fr_1fr_90px_140px_auto]"
+            className="grid gap-2 border-t border-outline-variant bg-ground p-4 sm:grid-cols-[1fr_1fr_1fr_90px_140px_auto]"
           >
             <input name="name" className="input" placeholder="Site name" aria-label="Site name" required />
             <input name="address" className="input" placeholder="Address" aria-label="Site address" />
+            <input name="processes" className="input" placeholder="Processes" aria-label="Processes at this site" />
             <input
               name="employees"
               type="number"
@@ -328,9 +329,13 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
                 Outcome
               </label>
               <select id="outcome" name="outcome" className="input">
-                <option value="APPROVED">Approved</option>
-                <option value="RETURNED">Returned for more work</option>
-                <option value="REJECTED">Rejected</option>
+                {Object.entries(REVIEW_OUTCOMES)
+                  .filter(([k]) => k !== "PENDING")
+                  .map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
               </select>
             </div>
             <div>

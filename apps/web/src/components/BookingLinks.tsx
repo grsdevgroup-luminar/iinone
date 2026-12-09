@@ -121,7 +121,7 @@ export function BookingLinks({
                       if (
                         l.active &&
                         !(await confirm(
-                          `Stop “${l.name}” taking bookings? Anyone holding /book/${l.slug} will see a closed page until you switch it back on.`,
+                          `Stop “${l.name}” taking bookings? Anyone holding ${l.url} will see a closed page until you switch it back on.`,
                           { tone: "danger", confirmLabel: "Stop" },
                         ))
                       )
@@ -459,7 +459,7 @@ function LinkEditor({
           {link && (
             <span className="stamp ml-auto inline-flex items-center gap-1.5">
               <LinkSimple size={13} aria-hidden />
-              /book/{link.slug}
+              {link.url}
             </span>
           )}
         </footer>

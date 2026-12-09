@@ -13,7 +13,7 @@ export const metadata = { title: "Client certifications" };
 /** Every file this client has ever had, live or closed. */
 export default async function ClientCycles({ params }: PageProps<"/clients/[id]/cycles">) {
   const { id } = await params;
-  const { bodyZone } = await currentActor();
+  const { bodyZone, currency } = await currentActor();
 
   const today = todayIn(bodyZone);
   const cycles = await api<Data<ClientsService["cycles"]>>(`/clients/${id}/cycles`);
@@ -83,7 +83,7 @@ export default async function ClientCycles({ params }: PageProps<"/clients/[id]/
                     <td className={`text-right font-medium ${majors ? "text-error" : "text-outline"}`}>
                       {majors || "—"}
                     </td>
-                    <td className="text-right">{fmtMoney(c.estimatedValue)}</td>
+                    <td className="text-right">{fmtMoney(c.estimatedValue, currency)}</td>
                   </tr>
                 );
               })}

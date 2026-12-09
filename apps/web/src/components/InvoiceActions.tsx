@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Copy, Envelope, LinkSimple, PaperPlaneTilt, Printer, Trash } from "@/components/icons";
+import { Copy, DownloadSimple, Envelope, LinkSimple, PaperPlaneTilt, Printer, Trash } from "@/components/icons";
 import { useAction } from "@/components/ActionForm";
 import { useToast } from "@/components/Toast";
 import { Req, Spinner } from "@/components/ui";
@@ -113,6 +113,12 @@ export function InvoiceActions({
         <button type="button" className="btn btn-quiet" onClick={() => window.print()}>
           <Printer size={14} aria-hidden /> Print
         </button>
+
+        {live && (
+          <a href={`/api/invoices/${invoiceId}/pdf`} className="btn btn-quiet">
+            <DownloadSimple size={14} aria-hidden /> PDF
+          </a>
+        )}
 
         {status !== "VOID" && !hasPayments && (
           <button className="btn btn-danger" disabled={pending} onClick={() => setVoiding((v) => !v)}>

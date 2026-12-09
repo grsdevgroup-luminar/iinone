@@ -136,8 +136,7 @@ export default async function ProposalPage({ params }: PageProps<"/cycles/[id]">
             </tbody>
           </table>
           <p className="help mt-2">
-            Fees are exclusive of tax. Travel and subsistence are charged at cost where they exceed
-            the allowance shown. Durations follow the IAF mandatory documents and may be revised if
+            Fees are exclusive of tax. Travel and subsistence are charged at cost. Durations follow the IAF mandatory documents and may be revised if
             the information supplied in the application changes.
           </p>
         </section>

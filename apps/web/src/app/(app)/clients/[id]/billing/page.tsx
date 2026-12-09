@@ -30,9 +30,9 @@ export default async function ClientBilling({ params }: PageProps<"/clients/[id]
 
   const outstanding = rows
     .filter((r) => ["ISSUED", "OVERDUE", "PART_PAID"].includes(r.status))
-    .reduce((n, r) => n + r.t.balance, 0);
+    .reduce((n, r) => n + r.t.balance * r.inv.fxRate, 0);
   const overdue = rows.filter((r) => r.status === "OVERDUE");
-  const paid = rows.filter((r) => r.status === "PAID").reduce((n, r) => n + r.t.total, 0);
+  const paid = rows.filter((r) => r.status === "PAID").reduce((n, r) => n + r.t.baseTotal, 0);
 
   return (
     <div className="space-y-6">
@@ -41,7 +41,7 @@ export default async function ClientBilling({ params }: PageProps<"/clients/[id]
         <Stat
           label="Overdue"
           value={String(overdue.length)}
-          note={fmtMoneyExact(overdue.reduce((n, r) => n + r.t.balance, 0), currency)}
+          note={fmtMoneyExact(overdue.reduce((n, r) => n + r.t.balance * r.inv.fxRate, 0), currency)}
           tone={overdue.length > 0 ? "alert" : undefined}
         />
         <Stat label="Settled" value={fmtMoneyExact(paid, currency)} note="Paid in full" />

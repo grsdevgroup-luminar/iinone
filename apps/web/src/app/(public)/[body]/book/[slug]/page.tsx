@@ -41,7 +41,7 @@ export default async function BookPage({ params }: PageProps<"/[body]/book/[slug
         <p className="mt-2.5 text-sm leading-relaxed text-muted">
           Choose a time that suits you — the times below are shown in your own timezone, and you can
           change it if we have guessed wrong. You will get a confirmation by email with a link to
-          move or cancel it: no account, no password.
+          cancel it: no account, no password.
         </p>
       </header>
 

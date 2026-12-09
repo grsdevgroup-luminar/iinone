@@ -50,8 +50,6 @@ export const IAF_CODES: Record<number, string> = {
   39: "Other social services",
 };
 
-export const iafLabel = (code: number) => `IAF ${code}${IAF_CODES[code] ? ` · ${IAF_CODES[code]}` : ""}`;
-
 /** "3, 22,x,99" → [3, 22]. Unknown codes are dropped, duplicates collapsed, order kept ascending. */
 export const parseIafCodes = (s: string | null | undefined): number[] =>
   [...new Set(String(s ?? "").split(/[\s,;]+/).map(Number).filter((n) => Number.isInteger(n) && n in IAF_CODES))].sort((a, b) => a - b);

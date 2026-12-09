@@ -72,7 +72,7 @@ export class PlatformService {
           where: { receivedAt: { gte: since12m } },
           select: { amount: true, receivedAt: true, invoice: { select: { currency: true } } },
         }),
-        db.session.findMany({ where: { createdAt: { gte: since30 } }, distinct: ["userId"], select: { userId: true } }),
+        db.user.findMany({ where: { lastLoginAt: { gte: since30 } }, select: { id: true } }),
         db.certificationBody.findMany({
           orderBy: { createdAt: "desc" },
           take: 6,
@@ -172,7 +172,7 @@ export class PlatformService {
           email: true,
           roles: true,
           passwordHash: true,
-          sessions: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
+          lastLoginAt: true,
         },
       }),
       db.auditLog.findMany({
@@ -193,11 +193,7 @@ export class PlatformService {
     return {
       body,
       // The hash itself never leaves; only whether one has been set.
-      users: users.map(({ passwordHash, sessions, ...u }) => ({
-        ...u,
-        invited: !passwordHash,
-        lastSeen: sessions[0]?.createdAt ?? null,
-      })),
+      users: users.map(({ passwordHash, ...u }) => ({ ...u, invited: !passwordHash })),
       logs,
       activity: bucket(activity.map((a) => ({ at: a.at })), "day", 90, now),
       states: states.map((s) => ({ state: s.state, count: s._count._all })).sort((a, b) => b.count - a.count),
@@ -206,18 +202,21 @@ export class PlatformService {
     };
   }
 
-  users(q?: string) {
+  async users(q?: string, invited = false) {
     const term = search(q);
-    return this.prisma.user.findMany({
-      where: term
-        ? {
-            OR: [
-              { name: { contains: term, mode: "insensitive" } },
-              { email: { contains: term, mode: "insensitive" } },
-              { body: { tradingName: { contains: term, mode: "insensitive" } } },
-            ],
-          }
-        : {},
+    const rows = await this.prisma.user.findMany({
+      where: {
+        ...(invited ? { passwordHash: null } : {}),
+        ...(term
+          ? {
+              OR: [
+                { name: { contains: term, mode: "insensitive" } },
+                { email: { contains: term, mode: "insensitive" } },
+                { body: { tradingName: { contains: term, mode: "insensitive" } } },
+              ],
+            }
+          : {}),
+      },
       orderBy: { name: "asc" },
       take: 60,
       select: {
@@ -226,9 +225,12 @@ export class PlatformService {
         email: true,
         roles: true,
         body: { select: { id: true, tradingName: true, slug: true, suspendedAt: true } },
-        sessions: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
+        lastLoginAt: true,
+        passwordHash: true,
       },
     });
+    // The hash itself never leaves; only whether one has been set.
+    return rows.map(({ passwordHash, ...u }) => ({ ...u, invited: !passwordHash }));
   }
 
   /** The console's status rail: the handful of numbers that say whether anything needs the operator now. */
@@ -397,7 +399,7 @@ export class PlatformService {
     });
     if (u.body.suspendedAt) throw new BadRequestException("This account is suspended. Reactivate it first.");
     await this.log(u.bodyId, op, "support signed in as", u.email);
-    await this.auth.startSession(res, u.id);
+    await this.auth.startSession(res, u.id, true);
     return { home: u.roles.includes("CLIENT") ? "/portal" : "/work" };
   }
 }

@@ -18,6 +18,8 @@ export type Actor = {
   zone: string;
   /** The office's zone. "Today" for every calendar date is todayIn(bodyZone). */
   bodyZone: string;
+  /** The body's base currency, for figures not tied to one invoice. */
+  currency: string;
   /** When this person last opened the activity feed. Unread is derived from it. */
   activitySeenAt: Date | null;
   /** A platform operator. Opens /platform, which sees every body. */

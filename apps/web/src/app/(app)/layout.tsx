@@ -80,10 +80,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </button>
           </form>
           <DevReset className="" />
-          <p className="px-1 text-[0.6875rem] leading-relaxed text-spine-muted/80">
-            Durations require verification against controlled copies of the IAF
-            mandatory documents.
-          </p>
         </div>
       </aside>
 
