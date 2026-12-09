@@ -36,6 +36,14 @@ export const metadata: Metadata = {
   },
   description:
     "Certification lifecycle management for ISO 17021 certification bodies. Enter the client once; the application, audit programme, proposal, audit reports and certificate all derive from it.",
+  openGraph: {
+    type: "website",
+    siteName: "IINONE",
+    title: "IINONE — one record, the whole certification cycle",
+    description:
+      "Lead to certificate for ISO/IEC 17021-1 certification bodies: audit programme, IAF manday engine, proposals, audits, decision and certificate from one client record.",
+  },
+  twitter: { card: "summary" },
 };
 
 /*

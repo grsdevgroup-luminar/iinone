@@ -2550,6 +2550,12 @@ html {
     background: var(--color-spine);
     color: var(--color-spine-muted);
   }
+  /* A phone has no ⌘K; the hint only costs the strip its room. */
+  @media (width < 40rem) {
+    .command-trigger kbd {
+      display: none;
+    }
+  }
 }
 
 /*

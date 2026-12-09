@@ -662,18 +662,23 @@ function Closing() {
             <Stamp size={36} className="site-live-stamp text-brass-300" aria-hidden />
           </span>
 
-          <p className="site-eyebrow site-foil mt-6">Your own register, in a minute</p>
-
-          <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-cream-100 sm:text-[2.5rem] sm:leading-[1.1]">
-            Create a register and run a full cycle, lead to certificate.
+          <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight text-cream-100 sm:text-[2.5rem] sm:leading-[1.1]">
+            Run your next certification cycle from one record.
           </h2>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-forest-300">
-            Invite your colleagues, hand out the roles, and watch the impartiality rules bite.
+            Create your register, invite your team and assign roles. The impartiality rules apply
+            from the first enquiry.
           </p>
           <Link href="/signup" className="btn btn-lg btn-invert mt-8">
             Start your register
             <ArrowRight size={20} aria-hidden />
           </Link>
+          <p className="mt-4 text-sm text-forest-300">
+            Already have a register?{" "}
+            <Link href="/login" className="font-semibold text-cream-100 underline underline-offset-4">
+              Sign in
+            </Link>
+          </p>
         </div>
       </div>
     </section>
@@ -683,15 +688,21 @@ function Closing() {
 function SiteFooter() {
   return (
     <footer className="border-t border-outline-variant px-6 py-10">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3">
-        <span className="font-display text-sm font-semibold text-ink">IINONE</span>
-        <span className="site-clause text-muted">
-          Certification lifecycle management · ISO/IEC 17021-1
-        </span>
-        <span className="site-clause ml-auto flex items-center gap-1.5 rounded-xs bg-warning-container px-2 py-1 font-semibold text-on-warning-container">
-          <Warning size={16} aria-hidden />
-          Prototype — no authentication
-        </span>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-4">
+        <div>
+          <span className="font-display text-sm font-semibold text-ink">IINONE</span>
+          <p className="site-clause mt-1 text-muted">
+            Certification lifecycle management for ISO/IEC 17021-1 bodies
+          </p>
+        </div>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-muted sm:ml-auto">
+          <a href="#spine" className="hover:text-ink">The cycle</a>
+          <a href="#engine" className="hover:text-ink">Manday engine</a>
+          <a href="#bench" className="hover:text-ink">Templates</a>
+          <Link href="/login" className="hover:text-ink">Sign in</Link>
+          <Link href="/signup" className="hover:text-ink">Create a register</Link>
+        </nav>
+        <p className="site-clause w-full text-muted">© {new Date().getFullYear()} IINONE</p>
       </div>
     </footer>
   );

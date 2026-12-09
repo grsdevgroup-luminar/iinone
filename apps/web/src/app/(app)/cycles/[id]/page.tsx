@@ -188,6 +188,9 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
             </ul>
           )}
 
+          {/* Collapsed until wanted: the register reads first, the blank form does not crowd it. */}
+          <details className="border-t border-outline-variant">
+            <summary className="cursor-pointer list-none px-6 py-4 text-sm font-medium text-primary">+ Record a risk</summary>
           <ActionForm action={addRisk.bind(null, cycle.id)} success="Risk recorded" className="grid gap-3 bg-ground p-6 sm:grid-cols-2">
             <div>
               <label className="label" htmlFor="category">
@@ -234,6 +237,7 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
               <Submit busyText="Recording…">Record risk</Submit>
             </div>
           </ActionForm>
+          </details>
         </section>
       </div>
 
@@ -295,6 +299,9 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
             </ul>
           )}
 
+          {/* Opens itself when a link arrives asking for a particular review. */}
+          <details className="border-t border-outline-variant" open={typeof review === "string" || undefined}>
+            <summary className="cursor-pointer list-none px-6 py-4 text-sm font-medium text-primary">+ Record a review</summary>
           <ActionForm action={recordReview.bind(null, cycle.id)} success="Review recorded" className="space-y-3 bg-ground p-6">
             <div>
               <label className="label" htmlFor="type">
@@ -334,6 +341,7 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
             </div>
             <Submit busyText="Recording…">Record review</Submit>
           </ActionForm>
+          </details>
         </section>
 
         <section className="panel">
