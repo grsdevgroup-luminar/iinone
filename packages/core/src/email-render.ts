@@ -40,33 +40,84 @@ type Sender = { name: string; footer: string };
 
 const senderOf = (inv: RenderInvoice): Sender => ({ name: inv.issuerName, footer: inv.issuerFooter });
 
+/** Up to two initials for the badge: "GRS Certification" → "GC". */
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter((w) => /^[A-Za-z0-9]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("") || "•";
+
+/**
+ * Inline styles carry the whole look, so Gmail and Outlook (which strip
+ * @keyframes) still get a finished static email; Apple Mail, iOS Mail and
+ * Outlook for Mac also get the motion. Reduced-motion readers get none.
+ */
+const MOTION = `
+@keyframes ii-aurora{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes ii-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ii-shine{0%,60%{left:-60%}100%{left:130%}}
+@keyframes ii-pulse{0%{box-shadow:0 0 0 0 rgba(165,180,252,.6)}70%{box-shadow:0 0 0 14px rgba(165,180,252,0)}100%{box-shadow:0 0 0 0 rgba(165,180,252,0)}}
+.ii-hero{background-size:220% 220%!important;animation:ii-aurora 9s ease infinite}
+.ii-badge{animation:ii-pulse 2.6s ease-out infinite}
+.ii-card{animation:ii-rise .7s cubic-bezier(.2,.7,.2,1) both}
+.ii-body{animation:ii-rise .7s .15s cubic-bezier(.2,.7,.2,1) both}
+.ii-cta{position:relative;overflow:hidden}
+.ii-cta:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:ii-shine 3.2s ease-in-out infinite}
+.ii-row:hover td{background:#f1f2ff}
+@media (max-width:600px){.ii-pad{padding-left:22px!important;padding-right:22px!important}.ii-title{font-size:22px!important}}
+@media (prefers-reduced-motion:reduce){.ii-hero,.ii-badge,.ii-card,.ii-body,.ii-cta:after{animation:none!important}}`;
+
+const FONT = `-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif`;
+
 /** `cta` is the one button an email is allowed: pay, or manage a booking. */
 const shell = (
   title: string,
   body: string,
   cta: { label: string; url: string } | undefined,
   from: Sender,
-) => `
-<div style="font-family:ui-sans-serif,system-ui,sans-serif;max-width:560px;margin:0 auto;color:#1c1b1f">
-  <div style="font-family:ui-monospace,monospace;font-size:18px;letter-spacing:.2em;padding-bottom:16px;border-bottom:2px solid #1c1b1f">${esc(from.name)}</div>
-  <h1 style="font-size:18px;margin:24px 0 12px">${esc(title)}</h1>
-  ${body}
-  ${
-    cta
-      ? `<p style="margin:28px 0"><a href="${esc(cta.url)}" style="background:#1c1b1f;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">${esc(cta.label)}</a></p>`
-      : ""
-  }
-  <p style="font-size:12px;color:#6b6b6b;margin-top:32px;border-top:1px solid #e0e0e0;padding-top:16px">
-    ${esc(from.footer)}
-  </p>
-</div>`.trim();
+) => `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only"><title>${esc(title)}</title><style>${MOTION}</style></head>
+<body style="margin:0;padding:0;background:#eef0f7">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef0f7;font-family:${FONT}">
+<tr><td align="center" style="padding:36px 12px">
+  <table role="presentation" class="ii-card" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px -20px rgba(30,27,75,.35)">
+    <tr><td class="ii-hero ii-pad" bgcolor="#1e1b4b" style="background:#1e1b4b;background-image:linear-gradient(120deg,#1e1b4b 0%,#4338ca 35%,#7c3aed 65%,#0e7490 100%);padding:34px 40px 30px">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td class="ii-badge" width="44" height="44" align="center" style="width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#ffffff;font-weight:700;font-size:16px;letter-spacing:.04em">${esc(initials(from.name))}</td>
+        <td style="padding-left:14px;color:#e0e7ff;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase">${esc(from.name)}</td>
+      </tr></table>
+      <h1 class="ii-title" style="margin:26px 0 0;color:#ffffff;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.01em">${esc(title)}</h1>
+      <div style="margin-top:14px;height:3px;width:56px;border-radius:3px;background:#a5b4fc;background-image:linear-gradient(90deg,#a5b4fc,#67e8f9)"></div>
+    </td></tr>
+    <tr><td class="ii-body ii-pad" style="padding:32px 40px 8px;color:#1f2937;font-size:15px;line-height:1.65">
+      ${body}
+      ${
+        cta
+          ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:30px 0 8px"><tr><td style="border-radius:12px;background:#4f46e5;background-image:linear-gradient(120deg,#4f46e5,#7c3aed);box-shadow:0 10px 24px -8px rgba(79,70,229,.6)">
+  <a class="ii-cta" href="${esc(cta.url)}" style="display:inline-block;padding:15px 30px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;border-radius:12px">${esc(cta.label)} &rarr;</a>
+</td></tr></table>
+<p style="margin:10px 0 0;font-size:12px;color:#9ca3af;line-height:1.5;word-break:break-all">Button not working? Paste this link into your browser:<br><a href="${esc(cta.url)}" style="color:#6366f1">${esc(cta.url)}</a></p>`
+          : ""
+      }
+    </td></tr>
+    <tr><td class="ii-pad" style="padding:28px 40px 34px">
+      <div style="border-top:1px solid #eceef5;padding-top:20px;font-size:12px;line-height:1.6;color:#9ca3af">
+        <strong style="color:#6b7280">${esc(from.name)}</strong><br>${esc(from.footer)}
+      </div>
+    </td></tr>
+  </table>
+</td></tr></table>
+</body></html>`;
 
 const table = (rows: [string, string][]) => `
-<table style="width:100%;border-collapse:collapse;font-size:14px;margin:16px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-spacing:0;font-size:14px;margin:22px 0;background:#f8f9fc;border:1px solid #eceef5;border-radius:14px;overflow:hidden">
   ${rows
     .map(
-      ([k, v]) =>
-        `<tr><td style="padding:6px 0;color:#6b6b6b">${k}</td><td style="padding:6px 0;text-align:right;font-variant-numeric:tabular-nums">${v}</td></tr>`,
+      ([k, v], i) =>
+        `<tr class="ii-row"><td style="padding:12px 18px;color:#6b7280;${i ? "border-top:1px solid #eceef5;" : ""}">${k}</td><td style="padding:12px 18px;text-align:right;font-weight:600;color:#111827;font-variant-numeric:tabular-nums;${i ? "border-top:1px solid #eceef5;" : ""}">${v}</td></tr>`,
     )
     .join("")}
 </table>`;
@@ -422,7 +473,7 @@ const noun = (c: RenderCase) => (c.kind === "APPEAL" ? "appeal" : "complaint");
 export function renderCaseEmail(c: RenderCase, step: CaseStep, portalUrl?: string): Rendered {
   const copy = CASE_COPY[step];
   const message = c.message?.trim()
-    ? `<div style="font-size:14px;line-height:1.6;border-left:3px solid #1c1b1f;padding:4px 0 4px 12px;margin:16px 0;white-space:pre-wrap">${esc(c.message.trim())}</div>`
+    ? `<div style="font-size:14px;line-height:1.6;border-left:3px solid #6366f1;background:#f5f6ff;border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0;white-space:pre-wrap">${esc(c.message.trim())}</div>`
     : "";
   const body = `
     <p style="font-size:14px;line-height:1.6">Dear ${esc(c.recipientName || "Sir or Madam")},</p>
