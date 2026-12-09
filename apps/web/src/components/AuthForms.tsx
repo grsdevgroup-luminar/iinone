@@ -272,7 +272,7 @@ export function SignupForm({ currencies }: { currencies: [code: string, name: st
           }}
         />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="country" label="Country" autoComplete="country-name" placeholder="Bangladesh" />
+          <Field id="country" label="Country" autoComplete="country-name" placeholder="Australia" />
           <div>
             <label className="label" htmlFor="currency">
               Currency

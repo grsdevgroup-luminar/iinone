@@ -178,7 +178,7 @@ export type DraftInvoice = {
  * once issued, an invoice is the record of what was billed, and must not
  * silently restate itself if someone later revises the APR behind it.
  */
-export function draftsFromSchedule(fees: FeeSchedule, defaultTaxRate = 0, taxLabel = "VAT"): DraftInvoice[] {
+export function draftsFromSchedule(fees: FeeSchedule, defaultTaxRate = 0, taxLabel = "GST"): DraftInvoice[] {
   return fees.years.map((y) => ({
     title: `Year ${y.year} — ${y.label}`,
     currency: fees.currency,

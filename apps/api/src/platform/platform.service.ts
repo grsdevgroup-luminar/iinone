@@ -83,7 +83,7 @@ export class PlatformService {
 
     const revenue = byCurrency(payments);
     // The chart plots one currency honestly rather than adding dollars to taka.
-    const lead = revenue[0]?.currency ?? "USD";
+    const lead = revenue[0]?.currency ?? "AUD";
 
     const perBody = new Map<string, number>();
     for (const l of logs) perBody.set(l.bodyId, (perBody.get(l.bodyId) ?? 0) + 1);
@@ -261,9 +261,9 @@ export class PlatformService {
     for (const k of EDITABLE) if (typeof patch[k] === "string") data[k] = patch[k]!.trim();
     if (data.tradingName === "") throw new BadRequestException("A tenant needs a trading name.");
     if (data.email && !data.email.includes("@")) throw new BadRequestException("That email address does not look right.");
-    if (data.timeZone !== undefined && !validZone(data.timeZone)) throw new BadRequestException("Choose a time zone like Europe/London.");
+    if (data.timeZone !== undefined && !validZone(data.timeZone)) throw new BadRequestException("Choose a time zone like Australia/Sydney.");
     if (data.baseCurrency !== undefined && !/^[A-Z]{3}$/.test(data.baseCurrency))
-      throw new BadRequestException("Use a three-letter currency code like USD.");
+      throw new BadRequestException("Use a three-letter currency code like AUD.");
 
     const before = await this.prisma.certificationBody.findUniqueOrThrow({ where: { id } });
     const changed = (Object.keys(data) as (keyof BodyPatch)[]).filter((k) => before[k] !== data[k]);

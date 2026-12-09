@@ -27,7 +27,7 @@ export default async function CycleInvoicesPage({ params }: PageProps<"/cycles/[
       overdue: r.status === "OVERDUE",
     })),
   );
-  const currency = rows[0]?.invoice.currency ?? "USD";
+  const currency = rows[0]?.invoice.currency ?? "AUD";
 
   return (
     <div className="space-y-5">

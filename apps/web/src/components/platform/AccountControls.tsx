@@ -157,10 +157,10 @@ export function CreateTenantForm({ currencies }: { currencies: [string, string][
         <input name="email" type="email" required className="input" autoComplete="off" />
       </L>
       <L label="Country">
-        <input name="country" className="input" placeholder="United Kingdom" />
+        <input name="country" className="input" placeholder="Australia" />
       </L>
       <L label="Billing currency">
-        <CurrencySelect options={currencies} defaultValue="USD" />
+        <CurrencySelect options={currencies} />
       </L>
       <div className="flex justify-end gap-2 sm:col-span-2">
         <Link href="/platform/tenants" className="btn btn-quiet">

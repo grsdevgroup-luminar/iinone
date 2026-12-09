@@ -274,8 +274,8 @@ export class InvoicesService {
       data: {
         cycleId,
         title: "Ad-hoc charge",
-        currency: cycle.proposals[0]?.currency ?? cycle.organization.baseCurrency ?? "USD",
-        fxBase: cycle.organization.baseCurrency || "USD",
+        currency: cycle.proposals[0]?.currency ?? cycle.organization.baseCurrency ?? "AUD",
+        fxBase: cycle.organization.baseCurrency || "AUD",
         lines: { create: [{ order: 0, label: "", qty: 1, unit: 0, taxRate: 0 }] },
       },
     });
@@ -326,7 +326,7 @@ export class InvoicesService {
     try {
       new Intl.NumberFormat("en", { style: "currency", currency });
     } catch {
-      throw new BadRequestException("Use a three-letter ISO 4217 currency code, such as USD or EUR.");
+      throw new BadRequestException("Use a three-letter ISO 4217 currency code, such as AUD or USD.");
     }
     await db.$transaction(async (tx) => {
       // Re-checked under the lock: an issue landing since the read above must win.
@@ -340,7 +340,7 @@ export class InvoicesService {
           currency,
           fxRate: fxRate > 0 ? fxRate : 1,
           defaultTaxRate: edit.defaultTaxRate ?? 0,
-          defaultTaxLabel: edit.defaultTaxLabel ?? "VAT",
+          defaultTaxLabel: edit.defaultTaxLabel ?? "GST",
           lines: { create: lines },
         },
       });

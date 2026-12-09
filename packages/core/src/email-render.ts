@@ -10,7 +10,7 @@ import type { NoticeKey } from "./audit-reminders.ts";
 import type { Tone } from "./dunning.ts";
 
 const fmtMoney = (n: number, currency: string) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
+  new Intl.NumberFormat("en-AU", { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
 
 const fmtDate = (d: Date | null) =>
   d ? d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }) : "—";

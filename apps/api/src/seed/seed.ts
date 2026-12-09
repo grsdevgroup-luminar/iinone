@@ -12,10 +12,10 @@ import { creditNoteFrom, draftsFromSchedule, dueDateFrom, totals } from "@iinone
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
 
 /** Where this certification body keeps its office, and therefore its clock. */
-const BODY_ZONE = "Asia/Dhaka";
+const BODY_ZONE = "Australia/Sydney";
 
 const FEES: FeeInput = {
-  currency: "USD",
+  currency: "AUD",
   dayRate: 550,
   travelDaysPerVisit: 1,
   travelDayRate: 275,
@@ -83,7 +83,7 @@ async function seedInvoices(
   fees: FeeSchedule,
   plan: { issuedDaysAgo: number; paidFraction: number; credit?: boolean }[],
 ) {
-  const drafts = draftsFromSchedule(fees, 15, "VAT");
+  const drafts = draftsFromSchedule(fees, 10, "GST");
   const today = Date.now();
   let seq = (await prisma.invoice.count({ where: { kind: "INVOICE" } })) + 1;
   let creditSeq = (await prisma.invoice.count({ where: { kind: "CREDIT_NOTE" } })) + 1;
@@ -191,20 +191,20 @@ async function main() {
       slug: "grs",
       legalName: "Global Registrar Services Ltd",
       tradingName: "GRS Certification",
-      address: "Level 8, Bay Tower\n72 Gulshan Avenue\nDhaka 1212",
-      country: "Bangladesh",
+      address: "Level 8, 1 Market Street\nSydney NSW 2000",
+      country: "Australia",
       timeZone: BODY_ZONE,
       website: "https://grs.example",
       email: "certification@grs.example",
-      phone: "+880 2 5566 7788",
-      companyRegNo: "C-118842/2014",
-      taxRegNo: "BIN 004471829-0203",
-      accreditationBody: "UKAS",
+      phone: "+61 2 5566 7788",
+      companyRegNo: "ACN 118 842 014",
+      taxRegNo: "ABN 51 118 842 014",
+      accreditationBody: "JAS-ANZ",
       accreditationNo: "0142",
-      baseCurrency: "USD",
+      baseCurrency: "AUD",
       invoicePrefix: "GRS-",
       paymentTermsDays: 30,
-      remitTo: "Standard Chartered Bank, Dhaka\nAccount 01-2277431-01\nSWIFT SCBLBDDX",
+      remitTo: "Commonwealth Bank of Australia\nBSB 062-000\nAccount 1227 7431\nSWIFT CTBAAU2S",
       dayRate: 550,
       travelDayRate: 275,
       travelDaysPerVisit: 1,
@@ -264,20 +264,20 @@ async function seedDemo(bodyId: string) {
 
   const meghna = await prisma.organization.create({
     data: {
-      name: "Meghna Textiles Ltd",
-      country: "Bangladesh",
-      address: "Plot 42, Savar EPZ, Dhaka",
+      name: "Murray Textiles Pty Ltd",
+      country: "Australia",
+      address: "42 Ballarat Road, Footscray VIC 3011",
       sector: "Textile manufacturing",
       naceCode: "13.20",
       iafCodes: "4",
       contactName: "Anwar Kabir",
-      contactEmail: "anwar@meghnatex.example",
-      contactPhone: "+880 2 555 0140",
+      contactEmail: "anwar@murraytex.example",
+      contactPhone: "+61 3 5550 0140",
       sites: {
         create: [
-          { name: "Savar head office & mill", employees: 640, isHeadOffice: true },
-          { name: "Gazipur dyeing unit", employees: 180 },
-          { name: "Narayanganj finishing unit", employees: 95 },
+          { name: "Footscray head office & mill", employees: 640, isHeadOffice: true },
+          { name: "Geelong dyeing unit", employees: 180 },
+          { name: "Dandenong finishing unit", employees: 95 },
         ],
       },
     },
@@ -293,7 +293,7 @@ async function seedDemo(bodyId: string) {
       estimatedValue: 24000,
       stageId: stageId("Quote discussed"),
       stageEnteredAt: d("2026-08-14"),
-      nextAction: "Call Anwar to confirm the Gazipur headcount before quoting",
+      nextAction: "Call Anwar to confirm the Geelong headcount before quoting",
       nextActionAt: d("2026-08-26"),
       schemes: JSON.stringify([{ scheme: "ISO9001" }, { scheme: "ISO14001" }]),
       scopeStatement: "Manufacture of knitted fabric and garments.",
@@ -305,19 +305,19 @@ async function seedDemo(bodyId: string) {
 
   const bengal = await prisma.organization.create({
     data: {
-      name: "Bengal Agro Foods Ltd",
-      country: "Bangladesh",
-      address: "Bhaluka Industrial Area, Mymensingh",
+      name: "Darling Downs Foods Pty Ltd",
+      country: "Australia",
+      address: "18 Industry Drive, Toowoomba QLD 4350",
       sector: "Food processing",
       naceCode: "10.39",
       iafCodes: "3",
       contactName: "Shirin Akter",
-      contactEmail: "shirin@bengalagro.example",
-      contactPhone: "+880 2 555 0188",
+      contactEmail: "shirin@ddfoods.example",
+      contactPhone: "+61 7 5550 0188",
       sites: {
         create: [
           { name: "Bhaluka processing plant", employees: 210, isHeadOffice: true },
-          { name: "Cold store, Mymensingh", employees: 24 },
+          { name: "Cold store, Toowoomba", employees: 24 },
         ],
       },
     },
@@ -361,15 +361,15 @@ async function seedDemo(bodyId: string) {
           submittedBy: "Shirin Akter",
           schemaSnapshot: JSON.stringify(APPLICATION_FORM),
           data: JSON.stringify({
-            legalName: "Bengal Agro Foods Ltd",
-            registrationNo: "C-99183/2011",
+            legalName: "Darling Downs Foods Pty Ltd",
+            registrationNo: "ACN 099 183 011",
             legalStatus: "Limited company",
-            address: "Bhaluka Industrial Area, Mymensingh",
-            country: "Bangladesh",
+            address: "18 Industry Drive, Toowoomba QLD 4350",
+            country: "Australia",
             contactName: "Shirin Akter",
             contactPosition: "Head of Quality",
-            contactEmail: "shirin@bengalagro.example",
-            contactPhone: "+880 2 555 0188",
+            contactEmail: "shirin@ddfoods.example",
+            contactPhone: "+61 7 5550 0188",
             standards: ["ISO9001", "ISO22000"],
             integrated: "Yes",
             scopeStatement:
@@ -390,15 +390,15 @@ async function seedDemo(bodyId: string) {
             managementReviewDone: "Yes",
             previouslyCertified: "No",
             consultancyUsed: "Yes",
-            consultantName: "SafeFood Consulting BD",
+            consultantName: "SafeFood Consulting Australia",
             haccpStudies: 3,
             foodCategories: "C-I Processing of perishable plant products",
-            legislation: "Bangladesh Food Safety Act 2013; BSTI mandatory standards",
+            legislation: "Food Act 2006 (Qld); Australia New Zealand Food Standards Code",
             enforcementAction: "No",
             hasOutsourced: "Yes",
-            outsourcedList: "Pest control — Prime Hygiene Ltd; laboratory testing — BCSIR",
+            outsourcedList: "Pest control — Prime Hygiene Ltd; laboratory testing — NATA-accredited lab",
             outsourcedControl: "Approved supplier list, annual performance review, contract KPIs",
-            workingLanguage: "Bangla",
+            workingLanguage: "English",
             interpreterNeeded: "No",
             remotePossible: "Yes",
             preferredStart: "2026-05-01",
@@ -426,7 +426,7 @@ async function seedDemo(bodyId: string) {
           {
             category: "IMPARTIALITY",
             description:
-              "Applicant used SafeFood Consulting BD to build the system. No GRS personnel are connected to that consultancy.",
+              "Applicant used SafeFood Consulting Australia to build the system. No GRS personnel are connected to that consultancy.",
             likelihood: 2,
             impact: 4,
             treatment:
@@ -622,7 +622,7 @@ async function seedDemo(bodyId: string) {
         standards: "ISO 9001:2015 and ISO 22000:2018 (combined)",
         sitesVisited: [
           { site: "Bhaluka processing plant", date: "2026-08-10", employees: 210 },
-          { site: "Cold store, Mymensingh", date: "2026-08-13", employees: 24 },
+          { site: "Cold store, Toowoomba", date: "2026-08-13", employees: 24 },
         ],
         team: [
           { name: "Kamal Uddin", role: "Team leader", areas: "HACCP, production, management system" },
@@ -677,16 +677,16 @@ async function seedDemo(bodyId: string) {
 
   const delta = await prisma.organization.create({
     data: {
-      name: "Delta Systems Ltd",
-      country: "Bangladesh",
-      address: "Level 8, Bashundhara Tower, Dhaka",
+      name: "Delta Systems Pty Ltd",
+      country: "Australia",
+      address: "Level 8, 200 Adelaide Street, Brisbane QLD 4000",
       sector: "Software and managed services",
       naceCode: "62.01",
       iafCodes: "33",
       contactName: "Rifat Zaman",
       contactEmail: "rifat@deltasystems.example",
-      contactPhone: "+880 2 555 0202",
-      sites: { create: [{ name: "Dhaka head office", employees: 145, isHeadOffice: true }] },
+      contactPhone: "+61 7 5550 0202",
+      sites: { create: [{ name: "Brisbane head office", employees: 145, isHeadOffice: true }] },
     },
   });
   const deltaSites = await prisma.site.findMany({ where: { organizationId: delta.id } });
@@ -839,9 +839,9 @@ async function seedDemo(bodyId: string) {
   // every stage that asks something of a client.
   const clients = await Promise.all(
     [
-      { name: "Anwar Kabir", email: "anwar@meghnatex.example", roles: "CLIENT", organizationId: meghna.id },
+      { name: "Anwar Kabir", email: "anwar@murraytex.example", roles: "CLIENT", organizationId: meghna.id },
       { name: "Rifat Zaman", email: "rifat@deltasystems.example", roles: "CLIENT", organizationId: delta.id },
-      { name: "Shirin Akter", email: "shirin@bengalagro.example", roles: "CLIENT", organizationId: bengal.id },
+      { name: "Shirin Akter", email: "shirin@ddfoods.example", roles: "CLIENT", organizationId: bengal.id },
     ].map((data) => prisma.user.create({ data: { ...data, passwordHash: PW } })),
   );
 
@@ -900,7 +900,7 @@ async function seedDemo(bodyId: string) {
 
   /*
     A wall-clock hour in the body's own zone, not the seeding machine's — the
-    same seed has to produce the same working day whether it is run in Dhaka or
+    same seed has to produce the same working day whether it is run in Sydney or
     on a build box in UTC.
   */
   const at = (days: number, hour: number) => {
@@ -921,8 +921,8 @@ async function seedDemo(bodyId: string) {
         status: "CONFIRMED",
         location: "Video call — we send the joining link",
         contactName: "Anwar Kabir",
-        contactEmail: "anwar@meghnatex.example",
-        contactPhone: "+880 2 555 0140",
+        contactEmail: "anwar@murraytex.example",
+        contactPhone: "+61 3 5550 0140",
         timeZone: BODY_ZONE,
         notes: "Wants ISO 9001 and 14001 together; three sites, one of them dyeing.",
       },
@@ -938,7 +938,7 @@ async function seedDemo(bodyId: string) {
         status: "CONFIRMED",
         location: "Bhaluka processing plant",
         contactName: "Shirin Akter",
-        contactEmail: "shirin@bengalagro.example",
+        contactEmail: "shirin@ddfoods.example",
       },
       {
         organizationId: delta.id,
@@ -954,7 +954,7 @@ async function seedDemo(bodyId: string) {
         contactEmail: "rifat@deltasystems.example",
         // Booked from their Singapore office — their confirmation reads SGT.
         timeZone: "Asia/Singapore",
-        notes: "Asked whether the new Chattogram office needs to be in the sample.",
+        notes: "Asked whether the new Perth office needs to be in the sample.",
       },
       {
         organizationId: bengal.id,
@@ -967,7 +967,7 @@ async function seedDemo(bodyId: string) {
         status: "COMPLETED",
         location: "Client office",
         contactName: "Shirin Akter",
-        contactEmail: "shirin@bengalagro.example",
+        contactEmail: "shirin@ddfoods.example",
       },
       {
         organizationId: meghna.id,
@@ -979,9 +979,9 @@ async function seedDemo(bodyId: string) {
         durationMins: 30,
         status: "CANCELLED",
         cancelledAt: at(-8, 9),
-        cancelReason: "Client asked to move it until the Gazipur headcount is confirmed",
+        cancelReason: "Client asked to move it until the Geelong headcount is confirmed",
         contactName: "Anwar Kabir",
-        contactEmail: "anwar@meghnatex.example",
+        contactEmail: "anwar@murraytex.example",
       },
     ].map((data, i) =>
       // The token is the booker's own link to the meeting. Predictable here
@@ -1002,12 +1002,12 @@ async function seedDemo(bodyId: string) {
       cycleId: deltaCycle.id,
       subject: "Certificate shown for a site outside scope",
       description:
-        "Delta Systems' website shows the ISO/IEC 27001 mark on the page for its Chattogram data centre, which I understand is not certified.",
+        "Delta Systems' website shows the ISO/IEC 27001 mark on the page for its Perth data centre, which I understand is not certified.",
       raisedByName: "Tahmid Rahman",
       raisedByEmail: "tahmid@example.com",
       aboutClient: true,
       handlerId: farhana.id,
-      investigation: "Website checked 12 Sep: mark shown on the Chattogram page. The certificate scope covers Dhaka only.",
+      investigation: "Website checked 12 Sep: mark shown on the Perth page. The certificate scope covers Brisbane only.",
       outcome: "UPHELD",
       decision: "The mark was used on a page for a site outside the certified scope, contrary to the certification agreement.",
       correctiveAction: "Client removed the mark from the page on 18 Sep. Use of marks to be checked at the next surveillance.",
@@ -1024,7 +1024,7 @@ async function seedDemo(bodyId: string) {
     data: [
       { at: d("2026-09-10"), action: "Complaint CMP-2026-001 received", detail: complaint.subject },
       { at: d("2026-09-11"), actorId: farhana.id, action: "Validated; assigned to Farhana Rahman" },
-      { at: d("2026-09-13"), actorId: farhana.id, action: "Referred to Delta Systems Ltd" },
+      { at: d("2026-09-13"), actorId: farhana.id, action: "Referred to Delta Systems Pty Ltd" },
       { at: d("2026-09-16"), actorId: rashed.id, action: "Decided: Upheld", detail: complaint.decision },
       { at: d("2026-09-20"), actorId: farhana.id, action: "Closed; formal notice sent" },
     ].map((l) => ({ ...l, caseId: complaint.id, cycleId: deltaCycle.id, organizationId: delta.id })),
@@ -1042,7 +1042,7 @@ async function seedDemo(bodyId: string) {
   };
   console.log("Seeded", counts);
   console.log(
-    `Bengal Agro combined programme: ${bengalDerivation.initial} mandays, ${bengalFees.currency} ${bengalFees.total}`,
+    `Darling Downs combined programme: ${bengalDerivation.initial} mandays, ${bengalFees.currency} ${bengalFees.total}`,
   );
   console.log(
     `Delta Systems programme: ${deltaDerivation.initial} mandays, ${deltaFees.currency} ${deltaFees.total}`,
@@ -1075,7 +1075,7 @@ async function seedCompetence(p: Record<"farhana" | "kamal" | "nadia" | "tanvir"
   await prisma.competenceRecord.createMany({
     data: [
       { userId: p.kamal.id, kind: "INDUCTION", title: "GRS induction: procedures, impartiality, confidentiality", date: d("2016-03-01"), hours: 16 },
-      { userId: p.kamal.id, kind: "TRAINING", title: "ISO 9001:2015 lead auditor (CQI/IRCA)", date: d("2016-05-20"), provider: "Bureau Training BD", hours: 40, scheme: "ISO9001" },
+      { userId: p.kamal.id, kind: "TRAINING", title: "ISO 9001:2015 lead auditor (CQI/IRCA)", date: d("2016-05-20"), provider: "Bureau Training Australia", hours: 40, scheme: "ISO9001" },
       { userId: p.kamal.id, kind: "TRAINING", title: "Annual auditor calibration", date: d("2026-02-10"), hours: 6, expiresAt: d("2027-02-10") },
       { userId: p.kamal.id, kind: "WITNESS", title: "Stage 2 witness, ISO 9001", date: d("2025-04-14"), outcome: "SATISFACTORY", assessorId: p.farhana.id, scheme: "ISO9001", iafCode: 4, notes: "Sound sampling, clear NC wording." },
       { userId: p.kamal.id, kind: "EVALUATION", title: "Annual review 2026", date: d("2026-05-30"), rating: 4, assessorId: p.farhana.id, notes: "6 audits, two TR comments, no complaints." },

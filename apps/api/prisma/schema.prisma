@@ -87,7 +87,7 @@ model Organization {
   contactPhone String            @default("")
   /// Currency the organisation is reported in. Invoices may be raised in
   /// another currency and carry the rate they were converted at.
-  baseCurrency String            @default("USD")
+  baseCurrency String            @default("AUD")
   billingEmail String            @default("")
   createdAt    DateTime          @default(now())
 
@@ -275,7 +275,7 @@ model Proposal {
   aprId      String
   version    Int
   status     String    @default("DRAFT")
-  currency   String    @default("USD")
+  currency   String    @default("AUD")
   total      Float     @default(0)
   validUntil DateTime?
   notes      String    @default("")
@@ -512,7 +512,7 @@ model Invoice {
   voidReason       String            @default("")
 
   // --- money
-  currency        String @default("USD")
+  currency        String @default("AUD")
   /// Rate to the organisation's base currency, frozen at issue. 1 when same.
   fxRate          Float  @default(1)
   fxBase          String @default("")
@@ -707,12 +707,12 @@ model CertificationBody {
   /// The body's own clock: an IANA zone. Office hours, the diary and every
   /// appointment are read in it unless something more specific applies, so it
   /// is the one place an international deployment has to be told where it is.
-  timeZone String @default("UTC")
+  timeZone String @default("Australia/Sydney")
 
   /// Billing. The source of truth for the invoice issuer block, and for the
   /// payment terms and reminder offsets that invoice.ts and dunning.ts export
   /// only as fallback defaults.
-  baseCurrency     String @default("USD")
+  baseCurrency     String @default("AUD")
   invoicePrefix    String @default("INV-")
   paymentTermsDays Int    @default(30)
   remitTo          String @default("")

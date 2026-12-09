@@ -41,7 +41,7 @@ const OFFERED: [code: string, short: string][] = [
 const DAY_RATE = 1100;
 
 const money = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  n.toLocaleString("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 });
 
 export function DerivationMachine() {
   const [employees, setEmployees] = useState(240);
@@ -68,7 +68,7 @@ export function DerivationMachine() {
     });
 
     const fees = computeFees(derivation, {
-      currency: "USD",
+      currency: "AUD",
       dayRate: DAY_RATE,
       travelDaysPerVisit: 0.5,
       travelDayRate: DAY_RATE / 2,
