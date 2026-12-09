@@ -124,7 +124,11 @@ export class AuthService {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { body: true } });
     const issuer = issuerOf(user.body);
     const { token, hash } = mintToken();
-    await this.prisma.authToken.create({ data: { tokenHash: hash, userId, kind, expiresAt: tokenExpiry(kind) } });
+    // Only the newest link works: an older one sitting in an inbox is retired.
+    await this.prisma.$transaction([
+      this.prisma.authToken.updateMany({ where: { userId, usedAt: null }, data: { usedAt: new Date() } }),
+      this.prisma.authToken.create({ data: { tokenHash: hash, userId, kind, expiresAt: tokenExpiry(kind) } }),
+    ]);
 
     const url = `${appUrl()}/set-password/${token}`;
     await this.email.send(user.bodyId, {
@@ -150,12 +154,14 @@ export class AuthService {
       throw new BadRequestException(`Use a password of at least ${MIN_PASSWORD} characters.`);
 
     const passwordHash = await hashPassword(password);
-    await this.prisma.$transaction([
-      this.prisma.user.update({ where: { id: row.userId }, data: { passwordHash } }),
-      this.prisma.authToken.update({ where: { id: row.id }, data: { usedAt: new Date() } }),
+    await this.prisma.$transaction(async (tx) => {
+      // Claimed, not read-then-written: the same link submitted twice at once sets one password.
+      const { count } = await tx.authToken.updateMany({ where: { id: row.id, usedAt: null }, data: { usedAt: new Date() } });
+      if (!count) throw new BadRequestException("This link has expired or was already used. Ask for a new one.");
+      await tx.user.update({ where: { id: row.userId }, data: { passwordHash } });
       // A new password signs every other device out.
-      this.prisma.session.deleteMany({ where: { userId: row.userId } }),
-    ]);
+      await tx.session.deleteMany({ where: { userId: row.userId } });
+    });
     return row.user;
   }
 }

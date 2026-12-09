@@ -14,8 +14,21 @@ const args = {
   returnUrl: "https://x.test/pay/tok",
 };
 
-test("the manual adapter is always ready and hosts its own pay page", async () => {
-  assert.equal(manual.ready(), true);
+test("the manual adapter is ready only in development or test: anywhere else it fails closed", () => {
+  const env = process.env.NODE_ENV;
+  try {
+    for (const [value, ready] of [["development", true], ["test", true], ["production", false], ["staging", false], [undefined, false]] as const) {
+      if (value === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = value;
+      assert.equal(manual.ready(), ready, `NODE_ENV=${value}`);
+    }
+  } finally {
+    if (env === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = env;
+  }
+});
+
+test("the manual adapter hosts its own pay page", async () => {
   const intent = await manual.createIntent(args);
   assert.match(intent.externalId, /^man_[0-9a-f]{24}$/);
   assert.equal(intent.redirectUrl, undefined, "no redirect: this app renders the page");

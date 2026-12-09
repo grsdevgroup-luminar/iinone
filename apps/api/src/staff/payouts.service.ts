@@ -240,7 +240,9 @@ export class PayoutsService {
     const qty = f.qty === undefined ? line.qty : Number(f.qty);
     const rate = f.rate === undefined ? line.rate : Number(f.rate);
     if (!Number.isFinite(qty) || !Number.isFinite(rate)) throw new BadRequestException("Quantity and rate must be numbers.");
-    await db.earning.update({ where: { id }, data: { qty, rate, description: cut(f.description) || line.description } });
+    // Conditional, so an approval landing since the read above wins.
+    const { count } = await db.earning.updateMany({ where: { id, status: "PENDING" }, data: { qty, rate, description: cut(f.description) || line.description } });
+    if (!count) throw new BadRequestException("Only a pending line can be changed. Move it back to pending first.");
   }
 
   /** Move lines along PENDING → APPROVED → PAID (or VOID). `ids` limits it; otherwise every line of the person in `from`. */
@@ -248,7 +250,7 @@ export class PayoutsService {
     const db = this.admin(actor);
     const from = f.from as EarningStatus;
     const to = f.to as EarningStatus;
-    if (!(from in NEXT_STATUS) || !NEXT_STATUS[from].includes(to)) throw new BadRequestException(`A ${from.toLowerCase()} line cannot be moved to ${String(to).toLowerCase()}.`);
+    if (!Object.hasOwn(NEXT_STATUS, from) || !NEXT_STATUS[from].includes(to)) throw new BadRequestException(`A ${from.toLowerCase()} line cannot be moved to ${String(to).toLowerCase()}.`);
     if (userId === actor.id && to === "APPROVED") throw new ForbiddenException("Your own payout lines need another administrator to approve them.");
     const reference = cut(f.reference, 120);
     if (to === "PAID" && !reference) throw new BadRequestException("Give the payment reference: the bank transfer or cheque number.");

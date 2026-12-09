@@ -21,7 +21,7 @@ import { safeZone, todayIn } from "@iinone/core/timezone";
 import type { Actor } from "../auth/auth.guard.js";
 import { EmailService } from "../email/email.service.js";
 import type { Prisma } from "../generated/prisma/client.js";
-import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
+import { PrismaService, type ScopedPrisma, type ScopedTx } from "../prisma/prisma.service.js";
 import { SettingsService } from "../settings/settings.service.js";
 import { InvoiceDoc } from "./pdf/InvoiceDoc.js";
 
@@ -35,6 +35,16 @@ import { InvoiceDoc } from "./pdf/InvoiceDoc.js";
 
 const WITH_MONEY = { lines: { orderBy: { order: "asc" } }, payments: true } as const;
 const linesOf = (inv: { lines: LineInput[] }) => inv.lines as LineInput[];
+const isUniqueViolation = (e: unknown) => (e as { code?: string }).code === "P2002";
+
+/**
+ * Locks the invoice row for the rest of the transaction, if it is in `status`.
+ * Every money check and the write it guards run after this, so two payments,
+ * a payment and a void, or an edit and an issue cannot interleave. A same-value
+ * update is Postgres's row lock without raw SQL, and it stays tenant-scoped.
+ */
+const lockInvoice = async (tx: ScopedTx, id: string, status: string) =>
+  (await tx.invoice.updateMany({ where: { id, status }, data: { status } })).count > 0;
 
 const shapeOf = (
   invoice: { number: string | null; kind: string; currency: string; dueDate: Date | null; cycle: { reference: string; organization: { name: string } } },
@@ -91,7 +101,7 @@ export class InvoicesService {
    * unique constraint on `number` turns it into a failed write, never a
    * duplicated document.
    */
-  private async nextNumber(db: ScopedPrisma, kind: string, prefix: string, year: number) {
+  private async nextNumber(db: ScopedTx, kind: string, prefix: string, year: number) {
     const tag = kind === "CREDIT_NOTE" ? "CN" : "INV";
     const head = numberHead(prefix, "INV");
     const used = await db.invoice.count({ where: { kind, number: { not: null, startsWith: `${head}/${tag}/${year}/` } } });
@@ -318,9 +328,11 @@ export class InvoicesService {
     } catch {
       throw new BadRequestException("Use a three-letter ISO 4217 currency code, such as USD or EUR.");
     }
-    await db.$transaction([
-      db.invoiceLine.deleteMany({ where: { invoiceId } }),
-      db.invoice.update({
+    await db.$transaction(async (tx) => {
+      // Re-checked under the lock: an issue landing since the read above must win.
+      if (!(await lockInvoice(tx, invoiceId, "DRAFT"))) throw new BadRequestException("An issued document cannot be edited.");
+      await tx.invoiceLine.deleteMany({ where: { invoiceId } });
+      await tx.invoice.update({
         where: { id: invoiceId },
         data: {
           title: edit.title ?? "",
@@ -331,8 +343,8 @@ export class InvoicesService {
           defaultTaxLabel: edit.defaultTaxLabel ?? "VAT",
           lines: { create: lines },
         },
-      }),
-    ]);
+      });
+    });
     return { cycleId: invoice.cycleId };
   }
 
@@ -348,54 +360,58 @@ export class InvoicesService {
     if (invoice.kind === "CREDIT_NOTE" && t.total >= 0)
       throw new BadRequestException("A credit note must be for a negative amount.");
 
-    if (invoice.kind === "CREDIT_NOTE" && invoice.creditsInvoiceId) {
-      // Never more credit than the invoice was for, and never against a voided one.
-      const parent = await db.invoice.findUniqueOrThrow({
-        where: { id: invoice.creditsInvoiceId },
-        include: { lines: true, creditNotes: { where: { status: "ISSUED" }, include: { lines: true } } },
-      });
-      if (parent.status !== "ISSUED") throw new BadRequestException("The invoice this credits is no longer issued.");
-      const credited = parent.creditNotes.reduce((n, c) => n - totals(linesOf(c), [], c.fxRate).total, 0);
-      if (credited - t.total > totals(linesOf(parent), [], parent.fxRate).total + 0.005)
-        throw new BadRequestException("This would credit more than the invoice was for.");
-    }
-
     const issueDate = todayIn(actor.bodyZone);
     const billing = await this.settings.billing(db);
-    let number = "";
-    // Two issues at once can count the same next number; the unique index
-    // refuses the second, which takes the one after.
-    for (let attempt = 0; ; attempt++) {
-      number = await this.nextNumber(db, invoice.kind, billing.prefix, issueDate.getUTCFullYear());
-      try {
-        const { count } = await db.invoice.updateMany({
-          where: { id: invoiceId, status: "DRAFT" },
-          data: {
-            status: "ISSUED",
-            number,
-            issueDate,
-            // A credit note is not chased, so it carries no due date.
-            dueDate: invoice.kind === "CREDIT_NOTE" ? null : dueDateFrom(issueDate, billing.paymentTermsDays),
-          },
+    const parentId = invoice.kind === "CREDIT_NOTE" ? invoice.creditsInvoiceId : null;
+
+    // A credit note's cap check, its number and the parent's offset payment
+    // land together or not at all, under the parent's lock so two credit notes
+    // (or a credit note and a payment) cannot both pass the cap.
+    const issueOnce = (tx: ScopedTx) => async () => {
+      if (parentId) {
+        if (!(await lockInvoice(tx, parentId, "ISSUED")))
+          throw new BadRequestException("The invoice this credits is no longer issued.");
+        const parent = await tx.invoice.findUniqueOrThrow({
+          where: { id: parentId },
+          include: { ...WITH_MONEY, creditNotes: { where: { status: "ISSUED" }, include: { lines: true } } },
         });
-        if (!count) throw new BadRequestException("This document has already been issued.");
+        // Never more credit than the invoice was for.
+        const credited = parent.creditNotes.reduce((n, c) => n - totals(linesOf(c), [], c.fxRate).total, 0);
+        if (credited - t.total > totals(linesOf(parent), [], parent.fxRate).total + 0.005)
+          throw new BadRequestException("This would credit more than the invoice was for.");
+      }
+      const number = await this.nextNumber(tx, invoice.kind, billing.prefix, issueDate.getUTCFullYear());
+      const { count } = await tx.invoice.updateMany({
+        where: { id: invoiceId, status: "DRAFT" },
+        data: {
+          status: "ISSUED",
+          number,
+          issueDate,
+          // A credit note is not chased, so it carries no due date.
+          dueDate: invoice.kind === "CREDIT_NOTE" ? null : dueDateFrom(issueDate, billing.paymentTermsDays),
+        },
+      });
+      if (!count) throw new BadRequestException("This document has already been issued.");
+      // Issuing a credit note settles the parent by that much, recorded as a
+      // payment so the balance falls, dunning stops and reconciliation sees it.
+      // Capped at what is outstanding, so it never pushes a balance negative.
+      if (parentId) {
+        const parent = await tx.invoice.findUniqueOrThrow({ where: { id: parentId }, include: WITH_MONEY });
+        const offset = Math.min(Math.abs(t.total), totals(linesOf(parent), parent.payments, parent.fxRate).balance);
+        if (offset > 0)
+          await tx.payment.create({ data: { invoiceId: parentId, amount: offset, method: "OFFSET", reference: number, receivedAt: issueDate } });
+      }
+    };
+
+    // Two issues at once can count the same next number; the unique index
+    // refuses the second, which rolls back and takes the one after.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await db.$transaction((tx) => issueOnce(tx)());
         break;
       } catch (e) {
-        if ((e as { code?: string }).code !== "P2002" || attempt >= 9) throw e;
+        if (!isUniqueViolation(e) || attempt >= 9) throw e;
       }
-    }
-
-    // Issuing a credit note settles the parent by that much, recorded as a
-    // payment so the balance falls, dunning stops and reconciliation sees it.
-    // Capped at what is outstanding, so it never pushes a balance negative.
-    if (invoice.kind === "CREDIT_NOTE" && invoice.creditsInvoiceId) {
-      const parent = await this.load(db, invoice.creditsInvoiceId);
-      const outstanding = totals(linesOf(parent), parent.payments, parent.fxRate).balance;
-      const offset = Math.min(Math.abs(t.total), outstanding);
-      if (offset > 0)
-        await db.payment.create({
-          data: { invoiceId: parent.id, amount: offset, method: "OFFSET", reference: number, receivedAt: issueDate },
-        });
     }
 
     await this.log(db, actor, invoice.cycleId, `${invoice.kind === "CREDIT_NOTE" ? "Credit note" : "Invoice"} issued`, `${t.total.toFixed(2)} ${invoice.currency}`);
@@ -407,34 +423,42 @@ export class InvoicesService {
     const db = this.billing(actor);
     const invoice = await this.load(db, invoiceId);
     if (invoice.status === "VOID") return { cycleId: invoice.cycleId };
-    if (invoice.payments.length > 0)
-      throw new BadRequestException("Payments have been recorded against this invoice. Raise a credit note instead.");
-    await db.invoice.update({ where: { id: invoiceId }, data: { status: "VOID", voidReason: reason.trim() || "No reason given" } });
-    // A pay link already sent must stop working.
-    await db.paymentIntent.updateMany({ where: { invoiceId, status: "PENDING" }, data: { status: "EXPIRED" } });
+    await db.$transaction(async (tx) => {
+      // Payments are counted under the lock, so one landing meanwhile is seen.
+      if (!(await lockInvoice(tx, invoiceId, invoice.status))) throw new BadRequestException("This invoice changed just now. Refresh and try again.");
+      if (await tx.payment.count({ where: { invoiceId } }))
+        throw new BadRequestException("Payments have been recorded against this invoice. Raise a credit note instead.");
+      await tx.invoice.update({ where: { id: invoiceId }, data: { status: "VOID", voidReason: reason.trim() || "No reason given" } });
+      // A pay link already sent must stop working.
+      await tx.paymentIntent.updateMany({ where: { invoiceId, status: "PENDING" }, data: { status: "EXPIRED" } });
+    });
     await this.log(db, actor, invoice.cycleId, `${invoice.number ?? "Draft invoice"} voided`, reason);
     return { cycleId: invoice.cycleId };
   }
 
   async recordPayment(actor: Actor, invoiceId: string, p: { amount: number; method?: string; reference?: string; receivedAt?: string }) {
     const db = this.billing(actor);
-    const invoice = await this.load(db, invoiceId);
-    if (invoice.status !== "ISSUED") throw new BadRequestException("Only an issued invoice can take a payment.");
     if (!Number.isFinite(p.amount) || p.amount <= 0) throw new BadRequestException("Enter a positive amount.");
-    const t = totals(linesOf(invoice), invoice.payments, invoice.fxRate);
-    // Half a cent of slack for a client paying the exact rounded balance.
-    if (p.amount > t.balance + 0.005)
-      throw new BadRequestException(
-        `That is more than the ${t.balance.toFixed(2)} ${invoice.currency} outstanding. Record the balance, or raise a credit note.`,
-      );
-    await db.payment.create({
-      data: {
-        invoiceId,
-        amount: p.amount,
-        method: p.method || "BANK_TRANSFER",
-        reference: p.reference ?? "",
-        receivedAt: p.receivedAt ? new Date(p.receivedAt) : todayIn(actor.bodyZone),
-      },
+    const invoice = await db.$transaction(async (tx) => {
+      // The balance is read under the lock, so two payments at once cannot both fit it.
+      if (!(await lockInvoice(tx, invoiceId, "ISSUED"))) throw new BadRequestException("Only an issued invoice can take a payment.");
+      const invoice = await tx.invoice.findUniqueOrThrow({ where: { id: invoiceId }, include: WITH_MONEY });
+      const t = totals(linesOf(invoice), invoice.payments, invoice.fxRate);
+      // Half a cent of slack for a client paying the exact rounded balance.
+      if (p.amount > t.balance + 0.005)
+        throw new BadRequestException(
+          `That is more than the ${t.balance.toFixed(2)} ${invoice.currency} outstanding. Record the balance, or raise a credit note.`,
+        );
+      await tx.payment.create({
+        data: {
+          invoiceId,
+          amount: p.amount,
+          method: p.method || "BANK_TRANSFER",
+          reference: p.reference ?? "",
+          receivedAt: p.receivedAt ? new Date(p.receivedAt) : todayIn(actor.bodyZone),
+        },
+      });
+      return invoice;
     });
     await this.log(db, actor, invoice.cycleId, `Payment recorded on ${invoice.number}`, `${p.amount.toFixed(2)} ${invoice.currency}`);
     return { cycleId: invoice.cycleId };
@@ -463,7 +487,8 @@ export class InvoicesService {
     const { invoice, to, shape } = await this.emailShape(db, invoiceId);
     if (invoice.status !== "ISSUED") throw new BadRequestException("Issue the document before sending it.");
     if (!to) throw new BadRequestException("No billing or contact email on file for this organisation.");
-    const intent = await this.ensureIntent(db, invoiceId);
+    // A provider outage costs the email its pay link, not the email itself (as runDunning does).
+    const intent = await this.ensureIntent(db, invoiceId).catch(() => null);
     const result = await this.email.send(actor.bodyId, {
       to,
       invoiceId,
@@ -581,7 +606,9 @@ export class InvoicesService {
 
   async createPaymentIntent(actor: Actor, invoiceId: string) {
     const db = this.billing(actor);
-    const intent = await this.ensureIntent(db, invoiceId);
+    const intent = await this.ensureIntent(db, invoiceId).catch((e: Error) => {
+      throw new BadRequestException(`The payment provider refused the link: ${e.message}`);
+    });
     if (!intent) throw new BadRequestException("This invoice has nothing outstanding to collect.");
     const { cycleId } = await db.invoice.findUniqueOrThrow({ where: { id: invoiceId }, select: { cycleId: true } });
     return { url: intent.url, cycleId };
@@ -590,7 +617,7 @@ export class InvoicesService {
   /** The public pay page: the body by slug, the intent by its token. No session. */
   async payPage(slug: string, token: string) {
     const body = await this.prisma.certificationBody.findUnique({ where: { slug } });
-    if (!body) throw new NotFoundException();
+    if (!body || body.suspendedAt) throw new NotFoundException();
     const db = this.prisma.scoped(body.id);
     const [issuer, intent] = await Promise.all([
       this.settings.issuer(db),
@@ -611,7 +638,7 @@ export class InvoicesService {
    */
   async settleByToken(slug: string, token: string) {
     const body = await this.prisma.certificationBody.findUnique({ where: { slug } });
-    if (!body) throw new NotFoundException();
+    if (!body || body.suspendedAt) throw new NotFoundException();
     const db = this.prisma.scoped(body.id);
     const intent = await db.paymentIntent.findUnique({ where: { token }, include: { invoice: true } });
     if (!intent) throw new BadRequestException("This payment link is not valid.");
@@ -643,10 +670,12 @@ export class InvoicesService {
         // has already taken the money, so that is banked and shows as a credit to refund.
         let amount = intent.amount;
         if (intent.provider === "manual") {
+          // Same lock as recordPayment, so a desk payment and a pay link cannot both take the balance.
+          const issued = await lockInvoice(tx, intent.invoiceId, "ISSUED");
           const inv = await tx.invoice.findUniqueOrThrow({ where: { id: intent.invoiceId }, include: WITH_MONEY });
           const { balance } = totals(linesOf(inv), inv.payments, inv.fxRate);
           amount = Math.min(amount, Math.round(balance * 100) / 100);
-          if (inv.status !== "ISSUED" || balance <= 0.005) {
+          if (!issued || balance <= 0.005) {
             await tx.paymentIntent.updateMany({ where: { id: intent.id, status: "PENDING" }, data: { status: "EXPIRED" } });
             return { error: "This invoice has nothing left to pay." as const };
           }

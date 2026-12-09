@@ -66,7 +66,8 @@ function limiter(limit: number, windowMs: number) {
       const now = Date.now();
       const recent = (hits.get(key) ?? []).filter((t) => t > now - windowMs);
       hits.set(key, recent);
-      if (hits.size > 50_000) hits.clear();
+      // Bounded memory without wiping live lockouts: only keys whose last hit is stale go.
+      if (hits.size > 50_000) for (const [k, ts] of hits) if (!ts.some((t) => t > now - windowMs)) hits.delete(k);
       return recent.length >= limit;
     },
     hit: (key: string) => hits.set(key, [...(hits.get(key) ?? []), Date.now()]),

@@ -19,7 +19,7 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch --preserveWatchOutput",
-    "test": "node --test --experimental-strip-types \"src/**/*.test.ts\""
+    "test": "NODE_ENV=test node --test --experimental-strip-types \"src/**/*.test.ts\""
   },
   "devDependencies": {
     "@types/node": "^22",

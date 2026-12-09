@@ -354,11 +354,15 @@ export class CasesService {
     return { db, cycle };
   }
 
-  /** What a client may read: the status, the decision and its reasons. Never the internal notes. */
+  /**
+   * What a client may read: the status, the decision and its reasons. Never the
+   * internal notes, and never a third party's complaint about them until it has
+   * been referred to them (ISO 17021-1 §9.8.5).
+   */
   async portalList(actor: Actor, cycleId: string) {
     const { db } = await this.ownCycle(actor, cycleId);
     return db.case.findMany({
-      where: { cycleId },
+      where: { cycleId, OR: [{ aboutClient: false }, { referredToClientAt: { not: null } }] },
       select: {
         id: true, reference: true, kind: true, status: true, subject: true, description: true,
         outcome: true, decision: true, receivedAt: true, decidedAt: true, closedAt: true, raisedByName: true,

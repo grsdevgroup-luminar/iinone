@@ -132,6 +132,15 @@ test("HIGH: a pay link settles its full amount again after staff recorded the ba
   assert.equal(_sum.amount, 500, `invoice of 500 now carries ${_sum.amount} in payments`);
 });
 
+test("HIGH: two payments of the full balance at once book it once (the invoice row is locked)", async () => {
+  const c = await client("Race Ltd");
+  const inv = await issuedInvoice(c.cycleId, 500);
+  const statuses = await Promise.all([1, 2, 3].map(() => F("POST", `/invoices/${inv.id}/payments`, { amount: 500 }).then((r) => r.status)));
+  const { _sum } = await db.payment.aggregate({ where: { invoiceId: inv.id }, _sum: { amount: true } });
+  assert.equal(_sum.amount, 500, `statuses ${statuses}; invoice of 500 now carries ${_sum.amount} in payments`);
+  assert.deepEqual(statuses.sort(), [201, 400, 400]);
+});
+
 // ---------------------------------------------------------------- portal
 
 test("MED: the portal cycle view returns DRAFT proposals and staff-only form records to the client", async () => {

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { BadRequestException, ForbiddenException, Injectable, Logger } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger } from "@nestjs/common";
 import { daySpan, dueNotice, whatsComing } from "@iinone/core/audit-reminders";
 import { applicationToCycle } from "@iinone/core/bridge";
 import { COVERING_ROLES, parseIafCodes, uncovered } from "@iinone/core/competence";
@@ -665,14 +665,17 @@ export class CyclesService {
       throw new BadRequestException(`A ${current.status.toLowerCase()} proposal cannot be marked ${status.toLowerCase()}.`);
     if (status === "ACCEPTED" && current.validUntil && current.validUntil < todayIn(actor.bodyZone))
       throw new BadRequestException("This proposal has passed its validity date. Issue a new version for the client to accept.");
-    const proposal = await db.proposal.update({
-      where: { id: proposalId },
+    // Conditional on the status just checked: two clicks accept once, and draft the invoices once.
+    const { count: moved } = await db.proposal.updateMany({
+      where: { id: proposalId, status: current.status },
       data: {
         status,
         sentAt: status === "SENT" ? new Date() : undefined,
         decidedAt: status === "ACCEPTED" || status === "DECLINED" ? new Date() : undefined,
       },
     });
+    if (!moved) throw new ConflictException("This proposal changed just now. Refresh and try again.");
+    const proposal = await db.proposal.findUniqueOrThrow({ where: { id: proposalId } });
     await this.log(db, actor, proposal.cycleId, `Proposal v${proposal.version} ${status.toLowerCase()}`);
     if (status === "SENT") {
       // One live offer: an older version can no longer be accepted at its old price.

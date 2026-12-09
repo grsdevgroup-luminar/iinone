@@ -339,7 +339,8 @@ export class AppointmentsService {
   /** The tenant a public URL belongs to; a slug nobody owns is a 404, not a guess. */
   private async bySlug(slug: string) {
     const body = await this.prisma.certificationBody.findUnique({ where: { slug } });
-    if (!body) throw new NotFoundException();
+    // A suspended body takes no bookings or enquiries, as its staff cannot sign in to answer them.
+    if (!body || body.suspendedAt) throw new NotFoundException();
     return { body, db: this.prisma.scoped(body.id) };
   }
 
@@ -417,6 +418,9 @@ export class AppointmentsService {
       if (!cycle || !actor || !isClient(actor.roles) || !ownsCycle(actor, cycle)) throw new ForbiddenException();
       cycleId = cycle.id;
       organizationId = cycle.organizationId;
+    } else if (actor && isClient(actor.roles)) {
+      // A signed-in client books for their own organisation, never one whose email they typed.
+      organizationId = actor.organizationId;
     } else {
       const is = { equals: email, mode: "insensitive" as const };
       const known = await db.organization.findFirst({ where: { OR: [{ contactEmail: is }, { billingEmail: is }] }, select: { id: true } });

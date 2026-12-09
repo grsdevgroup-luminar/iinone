@@ -1,16 +1,23 @@
-import { ArgumentsHost, Catch, INestApplication, NotFoundException, ValidationPipe } from "@nestjs/common";
+import { ArgumentsHost, Catch, ConflictException, INestApplication, NotFoundException, ValidationPipe } from "@nestjs/common";
 import { BaseExceptionFilter } from "@nestjs/core";
 import cookieParser from "cookie-parser";
 import { Prisma } from "./generated/prisma/client.js";
 
 /**
  * A row that is missing — or belongs to another tenant, which the scoped client
- * makes look the same — is a 404, not a 500.
+ * makes look the same — is a 404, not a 500. A unique index refusing a write
+ * that lost a race (two signups, one email) is a 409: the web app tells the
+ * person to refresh and try again.
  */
+const PRISMA_HTTP: Record<string, () => Error> = {
+  P2025: () => new NotFoundException(),
+  P2002: () => new ConflictException("That already exists. Refresh the page and try again."),
+};
+
 @Catch(Prisma.PrismaClientKnownRequestError)
-class PrismaNotFoundFilter extends BaseExceptionFilter {
+class PrismaErrorFilter extends BaseExceptionFilter {
   catch(e: Prisma.PrismaClientKnownRequestError, host: ArgumentsHost) {
-    super.catch(e.code === "P2025" ? new NotFoundException() : e, host);
+    super.catch(PRISMA_HTTP[e.code]?.() ?? e, host);
   }
 }
 
@@ -20,6 +27,6 @@ export function setup(app: INestApplication) {
   app.setGlobalPrefix("api");
   app.use(cookieParser());
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
-  app.useGlobalFilters(new PrismaNotFoundFilter(app.getHttpAdapter()));
+  app.useGlobalFilters(new PrismaErrorFilter(app.getHttpAdapter()));
   return app;
 }

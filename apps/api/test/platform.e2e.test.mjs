@@ -128,7 +128,7 @@ test("an operator creates a tenant whose founder is invited, not given a passwor
   assert.equal(res.status, 201);
   const { id, url } = await res.json();
   assert.match(url, /\/set-password\//);
-  const founder = await db.user.findUniqueOrThrow({ where: { email: "f@ops-made.example" } });
+  const founder = await db.user.findUniqueOrThrow({ where: { email: "f@ops-made.example" }, omit: { passwordHash: false } });
   assert.equal(founder.bodyId, id);
   assert.equal(founder.passwordHash, null);
   // Same rules as signup: the address is unique and reserved slugs stay reserved.

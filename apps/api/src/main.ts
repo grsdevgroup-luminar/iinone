@@ -13,8 +13,8 @@ try {
 const app = setup(await NestFactory.create(AppModule, { rawBody: true }));
 app.enableShutdownHooks();
 
-// API docs at /api/docs, dev only: production should not advertise its routes.
-if (process.env.NODE_ENV !== "production") {
+// API docs at /api/docs, dev only: no other deployment should advertise its routes.
+if (process.env.NODE_ENV === "development") {
   const { SwaggerModule, DocumentBuilder } = await import("@nestjs/swagger");
   const config = new DocumentBuilder().setTitle("iinone API").addCookieAuth(SESSION_COOKIE).build();
   SwaggerModule.setup("api/docs", app, () => SwaggerModule.createDocument(app, config));

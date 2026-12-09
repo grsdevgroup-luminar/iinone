@@ -322,8 +322,10 @@ export class SettingsAdminService {
 
   async updateUser(actor: Actor, id: string, f: PersonInput) {
     const db = this.admin(actor);
-    const roles = this.roles(f.roles);
-    // Left out means unchanged: the person form predates competences.
+    const before = await db.user.findUniqueOrThrow({ where: { id }, select: { competences: true, roles: true } });
+    // Left out means unchanged, for roles and competences alike. Deactivating
+    // is an explicit empty list, never a field a partial update forgot.
+    const roles = f.roles ? this.roles(f.roles) : parseRoles(before.roles);
     const competences = f.competences?.filter((s) => s in SCHEME_NAMES);
     const name = t(f.name);
     const email = t(f.email).toLowerCase();
@@ -333,7 +335,6 @@ export class SettingsAdminService {
     const clash = await this.prisma.user.findUnique({ where: { email }, select: { id: true } });
     if (clash && clash.id !== id) throw new BadRequestException("That email address already has an account.");
     if (!clash) refuseOperatorEmail(email);
-    const before = await db.user.findUniqueOrThrow({ where: { id }, select: { competences: true } });
     const user = await db.user.update({
       where: { id },
       data: {

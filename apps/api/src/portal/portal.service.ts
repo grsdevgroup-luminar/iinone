@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable } from "@nestjs/common";
 import {
   acceptanceSignature,
   clientFindingPatch,
@@ -264,10 +264,12 @@ export class PortalService {
     const signed = outcome.status === "ACCEPTED" ? acceptanceSignature(sign) : null;
     if (signed && "error" in signed) throw new BadRequestException(signed.error);
 
-    await db.proposal.update({
-      where: { id: proposalId },
+    // Conditional on the status just read: a double-click accepts, and drafts the invoices, once.
+    const { count } = await db.proposal.updateMany({
+      where: { id: proposalId, status: proposal.status },
       data: { status: outcome.status, decidedAt: new Date(), ...(signed ? { ...signed, signerIp: ip.slice(0, 64) } : {}) },
     });
+    if (!count) throw new ConflictException("This proposal changed just now. Refresh and try again.");
     await db.auditLog.create({
       data: {
         cycleId: proposal.cycleId,

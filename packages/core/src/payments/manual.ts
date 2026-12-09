@@ -14,8 +14,9 @@ export const manual: Provider = {
   key: "manual",
 
   // Unsigned and moves no money: anyone holding a link could mark an invoice
-  // paid. Never live in production; there an invoice simply carries no pay link.
-  ready: () => process.env.NODE_ENV !== "production",
+  // paid. Live only where NODE_ENV says so outright, so a staging box with the
+  // variable forgotten fails closed; there an invoice simply carries no pay link.
+  ready: () => process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test",
 
   async createIntent(_args: IntentArgs) {
     const { randomBytes } = await import("node:crypto");

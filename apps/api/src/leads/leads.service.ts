@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { safeZone, todayIn } from "@iinone/core/timezone";
-import type { ScopedPrisma } from "../prisma/prisma.service.js";
+import type { ScopedPrisma, ScopedTx } from "../prisma/prisma.service.js";
 
 /**
  * One way to create a lead.
@@ -46,7 +46,7 @@ export class LeadsService {
    * Sequential per year, from the highest reference already issued this year —
    * not a row count, which collides the moment anything is deleted or imported.
    */
-  async nextReference(db: ScopedPrisma): Promise<string> {
+  async nextReference(db: ScopedTx): Promise<string> {
     // Each body numbers its own register, under its own name.
     const { slug, timeZone } = await db.certificationBody.findFirstOrThrow({ select: { slug: true, timeZone: true } });
     const prefix = `${slug.toUpperCase()}-${todayIn(safeZone(timeZone)).getUTCFullYear()}-`;
@@ -60,11 +60,26 @@ export class LeadsService {
   }
 
   /** The first open column of the sales board, where every new cycle lands. */
-  firstStage(db: ScopedPrisma) {
+  firstStage(db: ScopedTx) {
     return db.pipelineStage.findFirst({ where: { archived: false }, orderBy: { order: "asc" } });
   }
 
+  /**
+   * All or nothing, so a failed cycle never leaves an orphan organisation. Two
+   * leads at once can read the same next reference; the unique index refuses
+   * the second, which rolls back and takes the one after.
+   */
   async createLead(db: ScopedPrisma, input: LeadInput) {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await db.$transaction((tx) => this.createLeadOnce(tx, input));
+      } catch (e) {
+        if ((e as { code?: string }).code !== "P2002" || attempt >= 4) throw e;
+      }
+    }
+  }
+
+  private async createLeadOnce(db: ScopedTx, input: LeadInput) {
     const org = await db.organization.create({
       data: {
         name: input.name,
@@ -82,7 +97,8 @@ export class LeadsService {
       },
     });
 
-    const [reference, firstStage] = await Promise.all([this.nextReference(db), this.firstStage(db)]);
+    const reference = await this.nextReference(db);
+    const firstStage = await this.firstStage(db);
     const cycle = await db.certificationCycle.create({
       data: {
         reference,
