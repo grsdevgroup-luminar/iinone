@@ -5,6 +5,7 @@ import { isClient } from "@iinone/core/portal";
 import { ROLES } from "@iinone/core/domain";
 import { logout } from "@/app/auth-actions";
 import { MainNav } from "@/components/MainNav";
+import { PlanBanner } from "@/components/PlanBanner";
 import { CommandPalette, CommandTrigger } from "@/components/CommandPalette";
 import { NotificationBell } from "@/components/NotificationBell";
 import { DevReset } from "@/components/DevReset";
@@ -62,7 +63,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
 
         <div className="mt-5 flex-1">
-          <MainNav />
+          <MainNav modules={actor.plan.modules} />
         </div>
 
         {/* The actor card. Who is acting is a first-class fact in this trade. */}
@@ -103,12 +104,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </div>
         <div className="border-t border-spine-line py-2">
-          <MainNav horizontal />
+          <MainNav horizontal modules={actor.plan.modules} />
         </div>
       </header>
 
       <main id="main" tabIndex={-1} className="min-h-dvh px-4 py-6 outline-none sm:px-6 sm:py-8 lg:pl-66 lg:pr-10 xl:pl-70">
-        <div className="mx-auto max-w-7xl">{children}</div>
+        <div className="mx-auto max-w-7xl">
+          <PlanBanner plan={actor.plan} />
+          {children}
+        </div>
       </main>
     </div>
   );

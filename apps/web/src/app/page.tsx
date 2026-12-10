@@ -132,6 +132,7 @@ function SiteHeader() {
             ["#spine", "The cycle", INK.cycle],
             ["#engine", "Manday engine", INK.review],
             ["#bench", "Templates", INK.paper],
+            ["/pricing", "Pricing", "var(--color-brass-500)"],
           ].map(([href, label, ink]) => (
             <a
               key={href}

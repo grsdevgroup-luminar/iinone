@@ -247,7 +247,7 @@ function PasswordMeter({ value }: { value: string }) {
   );
 }
 
-export function SignupForm() {
+export function SignupForm({ planId }: { planId?: string }) {
   const [state, action, pending] = useActionState((_: Result, fd: FormData) => enter("/auth/signup", form(fd)), null as Result);
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
@@ -255,6 +255,7 @@ export function SignupForm() {
   return (
     <form action={action} className="space-y-7">
       {state?.error && <Callout tone="danger">{state.error}</Callout>}
+      {planId && <input type="hidden" name="planId" value={planId} />}
 
       <Section title="Your certification body">
         <Field

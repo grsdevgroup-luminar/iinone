@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from "@nestjs/common";
 import { IsArray, IsBoolean, IsIn, IsInt, IsISO4217CurrencyCode, IsNumber, IsOptional, IsString, Max, Min } from "class-validator";
-import { CurrentActor, type Actor } from "../auth/auth.guard.js";
+import { Feature, CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { ClientsService } from "./clients.service.js";
 
 class ClientDto {
@@ -111,6 +111,7 @@ export class ClientsController {
     return this.clients.activity(a.bodyId, id);
   }
 
+  @Feature("portal")
   @Post(":id/invite")
   invite(@CurrentActor() a: Actor, @Param("id") id: string) {
     return this.clients.invite(a, id);
