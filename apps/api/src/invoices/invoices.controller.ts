@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Put, Req
 import { Type } from "class-transformer";
 import { IsArray, IsISO8601, IsNumber, IsOptional, IsString, ValidateIf, ValidateNested } from "class-validator";
 import type { Request, Response } from "express";
-import { ClientsAllowed, CurrentActor, Public, type Actor } from "../auth/auth.guard.js";
+import { Feature, ClientsAllowed, CurrentActor, Public, type Actor } from "../auth/auth.guard.js";
 import { InvoicesService } from "./invoices.service.js";
 
 class LineDto {
@@ -123,6 +123,7 @@ export class InvoicesController {
     return this.invoices.resendEmail(a, id);
   }
 
+  @Feature("payments")
   @Post("invoices/:id/intent")
   intent(@CurrentActor() a: Actor, @Param("id") id: string) {
     return this.invoices.createPaymentIntent(a, id);
@@ -135,11 +136,13 @@ export class InvoicesController {
 export class PaymentsPublicController {
   constructor(private readonly invoices: InvoicesService) {}
 
+  @Feature("payments")
   @Get("pay/:slug/:token")
   page(@Param("slug") slug: string, @Param("token") token: string) {
     return this.invoices.payPage(slug, token);
   }
 
+  @Feature("payments")
   @Post("pay/:slug/:token/settle")
   settle(@Param("slug") slug: string, @Param("token") token: string) {
     return this.invoices.settleByToken(slug, token);

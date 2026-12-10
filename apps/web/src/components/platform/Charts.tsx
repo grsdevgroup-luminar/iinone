@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { fmtValue, type Fmt } from "./format";
 
 /**
@@ -14,50 +14,15 @@ import { fmtValue, type Fmt } from "./format";
 
 export type Point = { at: Date | string; value: number };
 
-const reduced = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 const fmtAt = (at: Date | string, unit: "day" | "month") =>
   new Date(at).toLocaleDateString("en-GB", {
     ...(unit === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "2-digit" }),
     timeZone: "UTC",
   });
 
-/** A figure that counts up to itself once, when it first scrolls into view. */
+/** A figure, formatted. Shown as-is: a count-up read as 0 for its first second. */
 export function CountUp({ value, fmt = "count", currency }: { value: number; fmt?: Fmt; currency?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [shown, setShown] = useState(value);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduced() || value === 0) return;
-    setShown(0);
-    let raf = 0;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now();
-      const tick = (t: number) => {
-        const p = Math.min(1, (t - t0) / 1100);
-        // easeOutExpo: fast off the mark, settles without a bounce.
-        setShown(value * (p === 1 ? 1 : 1 - 2 ** (-10 * p)));
-        if (p < 1) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-    });
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, [value]);
-
-  return (
-    <span ref={ref}>
-      <span aria-hidden>{fmtValue(Math.round(shown), fmt, currency)}</span>
-      <span className="sr-only">{fmtValue(value, fmt, currency)}</span>
-    </span>
-  );
+  return <span>{fmtValue(value, fmt, currency)}</span>;
 }
 
 /**

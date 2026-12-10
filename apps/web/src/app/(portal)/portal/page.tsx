@@ -4,6 +4,7 @@ import type { PortalService } from "api/portal/portal.service";
 import { redirect } from "next/navigation";
 import { CaretRight } from "@/components/icons";
 import { logout } from "@/app/auth-actions";
+import { LogoMark } from "@/components/Logo";
 
 import { clientTodos } from "@iinone/core/portal";
 import { SCHEME_NAMES, STATES } from "@iinone/core/domain";
@@ -25,7 +26,10 @@ export default async function PortalHome() {
     <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-6 py-14 outline-none">
       <header className="mb-8">
         <div className="flex items-center justify-between">
-          <span className="portal-mark">IIN</span>
+          <span className="flex items-center gap-2.5">
+            <LogoMark className="h-9 w-9 text-primary" />
+            <span className="font-display text-[0.9375rem] font-extrabold tracking-tight">iinone</span>
+          </span>
           <form action={logout}>
             <button className="btn btn-sm btn-quiet" type="submit">
               Sign out

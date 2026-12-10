@@ -5,6 +5,7 @@ import type { AppointmentsService } from "api/appointments/appointments.service"
 import { submitEnquiry } from "@/app/booking-actions";
 import { SCHEME_NAMES } from "@iinone/core/domain";
 import { Callout, Req } from "@/components/ui";
+import { Submit } from "@/components/ActionForm";
 
 export const metadata = { title: "Enquiry" };
 
@@ -174,9 +175,9 @@ export default async function EnquirePage({ params, searchParams }: PageProps<"/
         </div>
 
         <div className="flex items-center gap-3 border-t border-outline-variant bg-surface-container-low px-6 py-4">
-          <button className="btn btn-lg" type="submit">
+          <Submit className="btn btn-lg" busyText="Sending…">
             Send the enquiry
-          </button>
+          </Submit>
           <p className="help">We use these details only to answer you.</p>
         </div>
       </form>

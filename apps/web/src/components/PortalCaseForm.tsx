@@ -3,7 +3,8 @@
 import { useActionState, useEffect, useRef } from "react";
 import { clientRaiseCase } from "@/app/portal-actions";
 import type { ActionResult } from "@/lib/action-result";
-import { Req, Spinner } from "@/components/ui";
+import { Req } from "@/components/ui";
+import { Submit } from "@/components/ActionForm";
 
 /** Raising an appeal or complaint. The reference comes back at once, and by email. */
 export function PortalCaseForm({ cycleId }: { cycleId: string }) {
@@ -45,10 +46,9 @@ export function PortalCaseForm({ cycleId }: { cycleId: string }) {
         <textarea name="description" className="input" rows={5} required />
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
-          {pending && <Spinner />}
+        <Submit className="btn" pending={pending}>
           Send
-        </button>
+        </Submit>
       </div>
       {state?.ok && state.created && (
         <p role="status" className="text-sm text-pen-green">

@@ -134,6 +134,9 @@ export class PlatformService {
           baseCurrency: true,
           createdAt: true,
           suspendedAt: true,
+          subStatus: true,
+          trialEndsAt: true,
+          plan: { select: { name: true } },
           _count: { select: { users: true, organizations: true, cycles: true, certificates: true } },
         },
       }),
@@ -158,6 +161,7 @@ export class PlatformService {
       db.certificationBody.findUniqueOrThrow({
         where: { id },
         include: {
+          plan: { select: { id: true, name: true, monthlyPrice: true, yearlyPrice: true, currency: true } },
           _count: {
             select: { users: true, organizations: true, cycles: true, certificates: true, invoices: true, appointments: true },
           },

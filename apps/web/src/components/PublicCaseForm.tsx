@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { submitPublicCase } from "@/app/booking-actions";
 import { Callout, Req } from "@/components/ui";
+import { Submit } from "@/components/ActionForm";
 
 /** The public form. On success it is replaced by the reference, which is also emailed. */
 export function PublicCaseForm({ body }: { body: string }) {
@@ -89,9 +90,7 @@ export function PublicCaseForm({ body }: { body: string }) {
           We keep what you tell us confidential. Whether a complaint and its outcome are ever made public is agreed with
           you first.
         </p>
-        <button className="btn" type="submit" disabled={pending}>
-          Send
-        </button>
+        <Submit pending={pending}>Send</Submit>
       </div>
     </form>
   );
