@@ -1,0 +1,4645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IINONE workflow book</title>
+<meta name="claude:search" content="A long illustrated handbook for a certification-body software system. It explains the business, glossary, roles, ISO/IEC 17021-1 rules, architecture, lifecycle, calculations and three click-by-click worked examples showing who presses which button on which screen. Navy title band with a colour-coded route of lifecycle stations, side table of contents, styled tables and step cards. A user manual, workflow guide or operations playbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference handbook for staff, clients and investors, calm and exact
+   IDEA the certification file itself: a route card a file travels, stamped at every station
+   PICTURE the lifecycle drawn as a transit line, each station coloured by the role who moves it
+   COLOUR slate band, soft off-white paper, sober blue accent; muted hue per role in chips
+   TYPE Inter for headings and UI, Source Serif 4 for reading, JetBrains Mono for paths and buttons
+   LAYOUT navy band with title and route across the full width; below, sticky contents left, text right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#11151c);--ink:light-dark(#22262e,#d5d9e0);--muted:light-dark(#5f6672,#97a0ad);--line:light-dark(#e3e5e8,#252b36);--panel:light-dark(#f2f3f5,#171c25);--navy:#1f2a3d;--acc:#2f5fb3;--sales:light-dark(#a4572a,#d9a27c);--client:light-dark(#2b6f7a,#7fbcc5);--scheme:light-dark(#5b4a8f,#a99bd6);--auditor:light-dark(#3d6b45,#8fbf97);--tech:light-dark(#365f9c,#8fb0e0);--decision:light-dark(#8f3b4c,#d99aa8);--admin:light-dark(#56606e,#a9b2bf);--apprev:light-dark(#7a6320,#cdb771)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.72 "Source Serif 4",Georgia,serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
+.top{background:var(--navy);color:#fff;padding:clamp(28px,5vw,64px) max(5vw,16px) clamp(28px,4vw,48px)}
+.top-in{max-width:none}
+.top h1{font:700 clamp(34px,5vw,52px)/1.05 "Inter",sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.top .sub{font-family:Inter,sans-serif;font-size:17px;line-height:1.6;max-width:90ch;margin:14px 0 0;font-size:17px;color:#c9d2ea}
+.route{list-style:none;margin:clamp(28px,4vw,44px) 0 0;padding:0;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;left:4.5%;right:4.5%;top:11px;height:4px;border-radius:2px;background:linear-gradient(90deg,#f97316,#84c3cc 18%,#ab9fdc 36%,#f97316 46%,#93c49b 60%,#93b3e3 78%,#df9fae 90%,#fff)}
+.route li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:0 2px}
+.route .dot{width:26px;height:26px;border-radius:50%;background:var(--navy);border:5px solid var(--c);position:relative;z-index:1}
+.route li:last-child .dot{background:#fff;border-color:#fff;box-shadow:0 0 0 4px var(--acc)}
+.route b{font:700 14px/1.2 "Inter",sans-serif}
+.route small{font-size:12.5px;color:#aeb9d8;line-height:1.3}
+.loops{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:14px;color:#c9d2ea}
+.loops span{white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.legend span{font-size:13px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);white-space:nowrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
+.wrap{padding:0 clamp(16px,3vw,48px);display:grid;grid-template-columns:280px minmax(0,1fr);gap:clamp(32px,3vw,64px)}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:40px 0 24px;font-size:15.5px;border-right:1px solid var(--line);padding-right:20px}
+nav.toc ul{list-style:none;margin:0;padding:0}
+nav.toc li a{display:block;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--muted);line-height:1.3}
+nav.toc li a:hover,nav.toc li a.on{background:var(--panel);color:var(--ink)}
+nav.toc li a.on{box-shadow:inset 3px 0 0 var(--acc)}
+nav.toc .ttl{font:700 15px "Inter",sans-serif;margin:0 10px 10px}
+main{padding:40px 0 96px;max-width:1500px;width:100%}
+main h1{color:var(--ink);font:700 clamp(28px,3.6vw,40px)/1.1 "Inter",sans-serif;letter-spacing:-.02em;margin:72px 0 18px;padding-top:28px;border-top:1px solid var(--line);text-wrap:balance}
+main h1:first-child{margin-top:0}
+main h2{font:700 clamp(21px,2.4vw,26px)/1.2 "Inter",sans-serif;margin:44px 0 12px;letter-spacing:-.01em}
+main h3{font:700 19px/1.3 "Inter",sans-serif;margin:36px 0 10px}
+main h3:has(+ .step){margin-bottom:0;padding:14px 24px;background:var(--navy);color:#fff;border-radius:12px 12px 0 0}
+p,li{max-width:100ch}
+code{font:500 .88em "JetBrains Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.step code,.ex code{background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-bottom-width:2px;border-radius:7px;padding:1px 8px;white-space:nowrap;font-weight:500}
+pre{background:#1f2a3d;color:#e3e8f0;padding:18px 20px;border-radius:12px;font:13.5px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+pre code{background:none;border:0;padding:0;color:inherit;white-space:pre}
+.scroll{overflow-x:auto;margin:16px 0 22px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.5}
+th{background:var(--panel);text-align:left;font:700 14.5px/1.3 "Inter",sans-serif;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:bottom}
+td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:first-child td{border-top:0}
+td strong{white-space:nowrap}
+.step{border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;margin:0 0 30px;padding:8px 24px;background:var(--panel)}
+main h1+p+.step,main h1+.step{border-top:1px solid var(--line);border-radius:12px}
+.step ul{list-style:none;margin:0;padding:0}
+.step li{display:grid;grid-template-columns:160px minmax(0,1fr);gap:18px;padding:12px 0;border-top:1px solid var(--line);max-width:none}
+.step li:first-child{border-top:0}
+.step li>strong:first-child{font:700 14px/1.8 "Inter",sans-serif;color:var(--muted)}
+.step li:last-child>strong:first-child{color:var(--acc)}
+.who{display:inline-block;font-weight:700;font-size:.92em;padding:0 9px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);white-space:nowrap}
+.sales{--c:var(--sales)}.client{--c:var(--client)}.scheme{--c:var(--scheme)}.auditor{--c:var(--auditor)}.tech{--c:var(--tech)}.decision{--c:var(--decision)}.admin{--c:var(--admin)}.apprev{--c:var(--apprev)}
+.route .sales{--c:#e0a47c}.route .client{--c:#84c3cc}.route .scheme{--c:#ab9fdc}.route .auditor{--c:#93c49b}.route .tech{--c:#93b3e3}.route .decision{--c:#df9fae}.route .apprev{--c:#d4bd77}.route .admin{--c:#b0b9c6}
+.legend .sales{--c:#e0a47c}.legend .client{--c:#84c3cc}.legend .scheme{--c:#ab9fdc}.legend .auditor{--c:#93c49b}.legend .tech{--c:#93b3e3}.legend .decision{--c:#df9fae}.legend .apprev{--c:#d4bd77}.legend .admin{--c:#b0b9c6}
+.mnav{display:none}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:24px max(5vw,16px) 40px;text-align:center}
+@media(max-width:960px){nav.toc{border:0}.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav.toc{display:none}.mnav{display:flex;gap:6px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}.mnav a{flex:none;font-size:14px;padding:8px 12px;border-radius:99px;background:var(--panel);text-decoration:none;white-space:nowrap}}
+@media(max-width:800px){.route{grid-template-columns:minmax(0,1fr);gap:14px}.route::before{left:11px;right:auto;top:6px;bottom:6px;width:4px;height:auto;background:linear-gradient(180deg,#f97316,#84c3cc 18%,#ab9fdc 36%,#f97316 46%,#93c49b 60%,#93b3e3 78%,#df9fae 90%,#fff)}.route li{flex-direction:row;text-align:left;gap:14px;align-items:center}.route li div{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 8px}.step{padding:4px 14px}.step li{grid-template-columns:minmax(0,1fr);gap:2px}main h1{color:var(--ink);margin-top:52px}}
+@media print{nav.toc,.mnav{display:none}.wrap{display:block}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}main h1{color:var(--ink);break-before:page}.step,table{break-inside:avoid}}
+table,nav,.step,.legend,.route,.loops,footer,.mnav,.who{font-family:Inter,system-ui,sans-serif}
+.step{font-size:16px;line-height:1.6}
+main h1,main h2,main h3{letter-spacing:-.015em}
+main h2{color:var(--acc)}
+strong{font-weight:600}
+::selection{background:color-mix(in srgb,var(--acc) 25%,transparent)}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+<h1>IINONE workflow book</h1>
+<p class="sub">How a certification body runs from first enquiry to certificate and beyond: the business, the words, the roles, the rules, the calculations, and a click-by-click walk through the system.</p>
+<ol class="route" aria-label="The main path of a certification cycle">
+<li class="sales"><span class="dot"></span><div><b>Lead</b> <small>(Sales)</small></div></li>
+<li class="client"><span class="dot"></span><div><b>Application</b> <small>(Client)</small></div></li>
+<li class="apprev"><span class="dot"></span><div><b>Application review</b> <small>(App reviewer)</small></div></li>
+<li class="scheme"><span class="dot"></span><div><b>Audit programme</b> <small>(Scheme manager)</small></div></li>
+<li class="sales"><span class="dot"></span><div><b>Proposal</b> <small>(Sales)</small></div></li>
+<li class="client"><span class="dot"></span><div><b>Contracted</b> <small>(Client accepts)</small></div></li>
+<li class="auditor"><span class="dot"></span><div><b>Stage 1</b> <small>(Auditor)</small></div></li>
+<li class="auditor"><span class="dot"></span><div><b>Stage 2</b> <small>(Auditor)</small></div></li>
+<li class="tech"><span class="dot"></span><div><b>Technical review</b> <small>(Tech reviewer)</small></div></li>
+<li class="decision"><span class="dot"></span><div><b>Decision</b> <small>(Decision maker)</small></div></li>
+<li><span class="dot"></span><div><b>Certified</b> <small>(3-year certificate)</small></div></li>
+</ol>
+<div class="loops"><span>Then every year: Certified ⇄ Surveillance</span><span>Year 3: Certified ⇄ Recertification</span><span>Any time: Suspended · Withdrawn · Refused</span></div>
+<div class="legend" aria-label="Role colours"><span class="sales"><i></i>Business Development</span><span class="client"><i></i>Client</span><span class="apprev"><i></i>Application Reviewer</span><span class="scheme"><i></i>Scheme Manager</span><span class="auditor"><i></i>Auditor</span><span class="tech"><i></i>Technical Reviewer</span><span class="decision"><i></i>Decision Maker</span><span class="admin"><i></i>Administrator</span></div>
+</div></header>
+<nav class="mnav" aria-label="Chapters"></nav>
+<div class="wrap">
+<nav class="toc" aria-label="Contents"><p class="ttl">Contents</p><ul>
+<li><a href="#how-to-read-this-book" id="toc-how-to-read-this-book">How
+to read this book</a></li>
+<li><a href="#the-business-what-this-system-is-for"
+id="toc-the-business-what-this-system-is-for">1. The business: what this
+system is for</a></li>
+<li><a href="#glossary-every-word-explained"
+id="toc-glossary-every-word-explained">2. Glossary: every word
+explained</a></li>
+<li><a href="#roles-who-does-what-and-how-they-connect"
+id="toc-roles-who-does-what-and-how-they-connect">3. Roles: who does
+what and how they connect</a></li>
+<li><a
+href="#isoiec-17021-1-what-it-is-why-it-is-needed-how-iinone-maintains-it"
+id="toc-isoiec-17021-1-what-it-is-why-it-is-needed-how-iinone-maintains-it">4.
+ISO/IEC 17021-1: what it is, why it is needed, how IINONE maintains
+it</a></li>
+<li><a
+href="#architecture-how-the-software-is-built-and-how-a-click-travels"
+id="toc-architecture-how-the-software-is-built-and-how-a-click-travels">5.
+Architecture: how the software is built and how a click travels</a></li>
+<li><a href="#the-lifecycle-step-by-step"
+id="toc-the-lifecycle-step-by-step">6. The lifecycle, step by
+step</a></li>
+<li><a href="#calculations" id="toc-calculations">7.
+Calculations</a></li>
+<li><a href="#worked-examples-walking-through-the-system"
+id="toc-worked-examples-walking-through-the-system">8. Worked examples:
+walking through the system</a></li>
+<li><a href="#quick-reference" id="toc-quick-reference">9. Quick
+reference</a></li>
+</ul></nav>
+<main>
+<h1 id="how-to-read-this-book">How to read this book</h1>
+<p>This book explains IINONE for anyone: a new employee, an auditor, a
+sales person, a developer, an investor or a client. You do not need to
+know anything about ISO certification or software to follow it.</p>
+<p>The chapters build on each other:</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Chapter</th>
+<th>What you learn</th>
+<th>Read it if you…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. The business</td>
+<td>What a certification body does and why IINONE exists</td>
+<td>are new to the industry</td>
+</tr>
+<tr>
+<td>2. Glossary</td>
+<td>Every word the system uses, what it means, with an example</td>
+<td>meet a word you do not know</td>
+</tr>
+<tr>
+<td>3. Roles</td>
+<td>The eight people-types, what each may do, how they hand work to each
+other</td>
+<td>need to know “who does what”</td>
+</tr>
+<tr>
+<td>4. ISO/IEC 17021-1</td>
+<td>The rulebook behind everything, and how the system enforces it</td>
+<td>wonder why the system refuses something</td>
+</tr>
+<tr>
+<td>5. Architecture</td>
+<td>How the software is built and how one click travels through it</td>
+<td>are technical, or curious</td>
+</tr>
+<tr>
+<td>6. The lifecycle step by step</td>
+<td>Every stage in order, what must exist before the next can start</td>
+<td>need the sequence</td>
+</tr>
+<tr>
+<td>7. Calculations</td>
+<td>Every formula: mandays, sampling, fees, tax, dates, pipeline,
+payouts</td>
+<td>need to check a number</td>
+</tr>
+<tr>
+<td>8. Worked examples</td>
+<td>Three stories walked through the screens: who clicks which button
+where, what the system checks, with real numbers</td>
+<td>want to see it all together, or learn the system</td>
+</tr>
+<tr>
+<td>9. Quick reference</td>
+<td>Cheat-sheets, status lists, common error messages</td>
+<td>need a fast answer</td>
+</tr>
+</tbody>
+</table></div>
+<p>All numbers in the worked examples were produced by running IINONE’s
+own calculation engine, so they match what the screens will show.</p>
+<h1 id="the-business-what-this-system-is-for">1. The business: what this
+system is for</h1>
+<h2 id="the-problem-in-one-paragraph">1.1 The problem in one
+paragraph</h2>
+<p>Companies want to prove to customers, governments and partners that
+they run their business well: that their product quality is controlled
+(ISO 9001), that they protect the environment (ISO 14001), that their
+workers are safe (ISO 45001), that their food is safe (ISO 22000), that
+their information is secure (ISO/IEC 27001) or that their IT services
+are well managed (ISO/IEC 20000-1). They cannot simply claim it. An
+independent organisation must come in, examine them, and issue a
+certificate. That organisation is called a <strong>certification
+body</strong>.</p>
+<h2 id="what-a-certification-body-does">1.2 What a certification body
+does</h2>
+<p>A certification body (for example the demo body “GRS” in the system)
+sells, plans and performs <strong>audits</strong> of client companies,
+and then decides whether to issue a certificate. The certificate lasts
+<strong>three years</strong>. During those three years the body must
+come back at least once a year (<strong>surveillance</strong>). Before
+the three years end, it performs a bigger
+<strong>recertification</strong> audit to renew the certificate.</p>
+<p>The certification body itself is checked by an <strong>accreditation
+body</strong> (a national authority). The accreditation body checks that
+the certification body follows the international standard
+<strong>ISO/IEC 17021-1</strong>. If the certification body breaks those
+rules, it can lose its accreditation and its certificates become
+worthless.</p>
+<pre><code> Accreditation body (national authority)
+        │  checks against ISO/IEC 17021-1
+        ▼
+ Certification body (uses IINONE)        ◄── this is the IINONE customer (&quot;tenant&quot;)
+        │  audits against ISO 9001, 14001, 45001, 22000, 27001, 20000-1
+        ▼
+ Client organisation (a factory, a bank, a software firm…)
+        │  receives a certificate, valid 3 years
+        ▼
+ The client&#39;s own customers trust the certificate</code></pre>
+<h2 id="what-iinone-is">1.3 What IINONE is</h2>
+<p>IINONE is a <strong>lead-to-certificate system</strong> for
+certification bodies. In plain words, it is the one place where a
+certification body:</p>
+<ol type="1">
+<li>Finds and tracks potential clients (sales pipeline).</li>
+<li>Collects the client’s application.</li>
+<li>Reviews the application and decides whether it can take the
+job.</li>
+<li>Calculates how many auditor-days the audit needs (the <strong>manday
+engine</strong>) and builds a three-year plan (the <strong>audit
+programme</strong>, APR).</li>
+<li>Turns that into a price and a <strong>proposal</strong>.</li>
+<li>Once the client accepts, creates invoices and chases payment.</li>
+<li>Plans the audits, appoints competent auditors, agrees an audit plan
+with the client.</li>
+<li>Records the audit, its findings (problems found), and the client’s
+corrections.</li>
+<li>Has an independent person review the audit (<strong>technical
+review</strong>) and another independent person take the
+<strong>certification decision</strong>.</li>
+<li>Issues the certificate, schedules surveillance and recertification,
+and notifies everyone at the right time.</li>
+<li>Handles appeals and complaints, staff competence, and staff
+payments.</li>
+</ol>
+<p>And it does all of this while <strong>enforcing ISO/IEC
+17021-1</strong> at every step, so the body cannot accidentally break
+the rules.</p>
+<h2 id="why-it-exists-the-purpose">1.4 Why it exists (the purpose)</h2>
+<p>Most certification bodies run on spreadsheets, email and Word
+templates. That fails in predictable ways:</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>What goes wrong without a system</th>
+<th>How IINONE prevents it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An auditor reviews their own audit (a serious 17021 violation)</td>
+<td>The system refuses: anyone on the audit team is blocked from
+technical review and decision</td>
+</tr>
+<tr>
+<td>Audit days are guessed, not calculated from the IAF tables</td>
+<td>The manday engine computes them from the official tables and shows
+every step</td>
+</tr>
+<tr>
+<td>Surveillance date is missed, the certificate becomes invalid</td>
+<td>All dates are derived from the decision date and the system sends
+notices 6, 3 and 1 months and 1 week ahead</td>
+</tr>
+<tr>
+<td>A certificate is issued while a major problem is still open</td>
+<td>The system blocks “Grant certification” until every major finding is
+closed</td>
+</tr>
+<tr>
+<td>Invoices don’t match the quoted price</td>
+<td>Invoices are copied line by line from the accepted proposal</td>
+</tr>
+<tr>
+<td>A client is chased for money already paid</td>
+<td>Payment status is computed from the payments; a paid invoice stops
+being chased automatically</td>
+</tr>
+<tr>
+<td>Nobody knows whose desk a file is on</td>
+<td>Each stage names the roles and people who can move it, and emails
+them</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="who-pays-for-iinone">1.5 Who pays for IINONE</h2>
+<p>IINONE is <strong>multi-tenant software as a service (SaaS)</strong>.
+Many certification bodies use the same installation; each one is a
+separate <strong>tenant</strong> whose data never mixes with another’s.
+The company that runs IINONE (the <strong>platform operator</strong>)
+has a separate console (<code>/platform</code>) to see all tenants,
+usage and money, and to suspend or support accounts.</p>
+<h1 id="glossary-every-word-explained">2. Glossary: every word
+explained</h1>
+<p>Words are grouped by topic. Each has its meaning and an example.</p>
+<h2 id="the-industry">2.1 The industry</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ISO</strong></td>
+<td>International Organization for Standardization. Publishes the
+standards.</td>
+<td>“ISO 9001” is a standard published by ISO.</td>
+</tr>
+<tr>
+<td><strong>Standard / Scheme</strong></td>
+<td>The rulebook a client is audited against. IINONE supports six.</td>
+<td>ISO 9001 (quality), ISO 14001 (environment), ISO 45001 (health &amp;
+safety), ISO 22000 (food safety), ISO/IEC 27001 (information security),
+ISO/IEC 20000-1 (IT services).</td>
+</tr>
+<tr>
+<td><strong>Management system</strong></td>
+<td>The way a company organises itself to meet a standard: policies,
+procedures, records, responsibilities.</td>
+<td>A factory’s quality manual, its inspection records and its complaint
+log together form its quality management system (QMS).</td>
+</tr>
+<tr>
+<td><strong>QMS / EMS / OHSMS / FSMS / ISMS / ITSMS</strong></td>
+<td>Short names for the management system of each standard.</td>
+<td>QMS = Quality Management System (ISO 9001). FSMS = Food Safety
+Management System (ISO 22000).</td>
+</tr>
+<tr>
+<td><strong>Certification body (CB)</strong></td>
+<td>The organisation that audits clients and issues certificates. The
+IINONE tenant.</td>
+<td>GRS, the demo body.</td>
+</tr>
+<tr>
+<td><strong>Accreditation body (AB)</strong></td>
+<td>The authority that checks the certification body.</td>
+<td>A national accreditation board. Its name and number are printed on
+every certificate.</td>
+</tr>
+<tr>
+<td><strong>ISO/IEC 17021-1</strong></td>
+<td>The standard for certification bodies themselves: how they must be
+impartial, competent and consistent.</td>
+<td>“§9.5” in an error message means clause 9.5 of this standard.</td>
+</tr>
+<tr>
+<td><strong>IAF</strong></td>
+<td>International Accreditation Forum. Publishes <strong>Mandatory
+Documents (MD)</strong> that make 17021 more precise.</td>
+<td>IAF MD 5 tells you how many audit days a 120-person company
+needs.</td>
+</tr>
+<tr>
+<td><strong>IAF MD 1</strong></td>
+<td>Rules for <strong>multi-site</strong> clients (sampling sites).</td>
+<td>A company with 10 branches does not need every branch visited every
+time.</td>
+</tr>
+<tr>
+<td><strong>IAF MD 2</strong></td>
+<td>Rules for transferring and for <strong>IAF codes</strong> (industry
+sectors).</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>IAF MD 5</strong></td>
+<td>Rules and <strong>tables for audit duration</strong> (mandays).</td>
+<td>120 employees, ISO 9001 → 7 days.</td>
+</tr>
+<tr>
+<td><strong>IAF MD 11</strong></td>
+<td>Rules for auditing several standards together
+(<strong>integrated</strong> audits).</td>
+<td>ISO 9001 + ISO 14001 audited together can be up to 20% shorter.</td>
+</tr>
+<tr>
+<td><strong>IAF MD 22</strong></td>
+<td>Audit-duration rules for ISO 45001.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>IAF code (sector)</strong></td>
+<td>A number from 1 to 39 that names an industry. Auditors must be
+qualified for the client’s code.</td>
+<td>IAF 4 = Textiles; IAF 3 = Food products; IAF 33 = Information
+technology.</td>
+</tr>
+<tr>
+<td><strong>Impartiality</strong></td>
+<td>Being fair and free from conflicts of interest. The most important
+principle of 17021.</td>
+<td>An auditor who used to work as the client’s consultant cannot audit
+that client.</td>
+</tr>
+<tr>
+<td><strong>Competence</strong></td>
+<td>Proven knowledge and skill to do a job, backed by records (training,
+witness assessments, evaluations).</td>
+<td>An auditor must be recorded as competent for ISO 22000 before
+leading a food-safety audit.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="people-and-accounts">2.2 People and accounts</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tenant / Body</strong></td>
+<td>One certification body’s private space in IINONE. Identified by a
+<strong>slug</strong>.</td>
+<td>GRS with slug <code>grs</code>; its public enquiry page is
+<code>/grs/enquire</code>.</td>
+</tr>
+<tr>
+<td><strong>Slug</strong></td>
+<td>The short name in a web address.</td>
+<td><code>grs</code></td>
+</tr>
+<tr>
+<td><strong>Staff</strong></td>
+<td>Anyone in the body with a role other than Client.</td>
+<td>Sara (sales), Kamal (auditor).</td>
+</tr>
+<tr>
+<td><strong>Client user</strong></td>
+<td>A person at the client company who logs into the
+<strong>portal</strong>.</td>
+<td>Anwar at Meghna Textiles.</td>
+</tr>
+<tr>
+<td><strong>Portal</strong></td>
+<td>The client’s side of IINONE: their applications, audit plans,
+findings, certificate, invoices.</td>
+<td>Anwar fills the application and answers findings in the portal.</td>
+</tr>
+<tr>
+<td><strong>Role</strong></td>
+<td>A permission bundle. One person may hold several.</td>
+<td>Farhana holds Scheme Manager.</td>
+</tr>
+<tr>
+<td><strong>Platform operator / Super admin</strong></td>
+<td>The company running IINONE. Not a tenant user; named only in the
+server’s environment file.</td>
+<td>Logs in and lands on <code>/platform</code>.</td>
+</tr>
+<tr>
+<td><strong>Impersonation (“sign in as”)</strong></td>
+<td>The operator logs in as a tenant user to help them. Always written
+to that tenant’s audit trail.</td>
+<td>Support reproduces a user’s problem.</td>
+</tr>
+<tr>
+<td><strong>Session</strong></td>
+<td>A login. Stored in the database and a secure cookie.</td>
+<td>“Sign out everywhere” deletes all sessions of a person.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-client-and-the-file">2.3 The client and the file</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Organisation</strong></td>
+<td>The client company.</td>
+<td>Meghna Textiles Ltd.</td>
+</tr>
+<tr>
+<td><strong>Site</strong></td>
+<td>A physical location of the organisation, with address and headcount.
+Types: <strong>Head office</strong>, <strong>Satellite</strong>,
+<strong>Temporary</strong>.</td>
+<td>Head office in Bogura (80 people), mill in Sherpur (40 people), a
+temporary harvest camp (15 people).</td>
+</tr>
+<tr>
+<td><strong>Head office</strong></td>
+<td>The central site. Exactly one. Visited on every audit.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Satellite</strong></td>
+<td>A permanent extra site under the same management system. Counted and
+sampled.</td>
+<td>A branch office.</td>
+</tr>
+<tr>
+<td><strong>Temporary site</strong></td>
+<td>A short-lived site (construction project, installation). Not
+counted, not sampled.</td>
+<td>A road-building site.</td>
+</tr>
+<tr>
+<td><strong>Single-site / Multi-site</strong></td>
+<td>Not a setting you choose: a client is multi-site automatically when
+it has at least one satellite.</td>
+<td>Add a satellite → pricing, planning and certificate change on their
+own.</td>
+</tr>
+<tr>
+<td><strong>Headcount / Effective personnel</strong></td>
+<td>Number of people doing work in scope. Effective personnel adjusts
+for part-timers and non-scope staff, and must be justified.</td>
+<td>200 payroll, but 40 are part-time half days → effective 180, “40
+part-time at 50%”.</td>
+</tr>
+<tr>
+<td><strong>Certification cycle (cycle)</strong></td>
+<td>The <strong>main file</strong> in IINONE: one client, one set of
+standards, from lead to certificate and through its three-year life. Has
+a reference number and a <strong>state</strong>.</td>
+<td>“Meghna Textiles – ISO 9001” cycle.</td>
+</tr>
+<tr>
+<td><strong>State</strong></td>
+<td>Where the cycle stands now. Sixteen states (Chapter 6).</td>
+<td><code>STAGE2</code> shown as “Stage 2 audit”.</td>
+</tr>
+<tr>
+<td><strong>Transition</strong></td>
+<td>A move from one state to another, done by pressing an action button.
+Guarded by rules.</td>
+<td>“Grant certification” moves DECISION → CERTIFIED.</td>
+</tr>
+<tr>
+<td><strong>Guard</strong></td>
+<td>A rule checked before a transition is allowed. If it fails, the
+button is disabled and the reason is shown with a link to where it is
+fixed.</td>
+<td>“2 major non-conformity(ies) still open. Close them before
+proceeding.”</td>
+</tr>
+<tr>
+<td><strong>Scope (statement)</strong></td>
+<td>The exact activities the certificate covers.</td>
+<td>“Design and manufacture of knitted garments.”</td>
+</tr>
+<tr>
+<td><strong>Audit log</strong></td>
+<td>Append-only record of everything done on a cycle: who, what, when,
+from which state to which.</td>
+<td>“Proposal v2 accepted — Sara — 12 Feb 2026”.</td>
+</tr>
+<tr>
+<td><strong>Snapshot</strong></td>
+<td>A frozen copy of an important document at a moment (proposal sent,
+certificate issued), so later edits cannot change history.</td>
+<td>The proposal as the client saw it on 3 Feb.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sales">2.4 Sales</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lead</strong></td>
+<td>A possible client who has shown interest. The first state of a
+cycle.</td>
+<td>A company fills the public enquiry form.</td>
+</tr>
+<tr>
+<td><strong>Pipeline / Board</strong></td>
+<td>Columns (stages) that leads move across, like a Kanban board.</td>
+<td>New enquiry → Contacted → Qualified → Quote discussed → Converted /
+Lost.</td>
+</tr>
+<tr>
+<td><strong>Pipeline stage</strong></td>
+<td>A column, with a <strong>probability</strong>, a <strong>WIP
+limit</strong> and a <strong>stale-after</strong> number of days.</td>
+<td>“Qualified”: 45%, max 12 cards, stale after 21 days.</td>
+</tr>
+<tr>
+<td><strong>Probability</strong></td>
+<td>How likely a lead in that column is to become business.</td>
+<td>45%</td>
+</tr>
+<tr>
+<td><strong>Estimated value</strong></td>
+<td>Expected revenue of the lead.</td>
+<td>USD 15,540</td>
+</tr>
+<tr>
+<td><strong>Weighted value / Forecast</strong></td>
+<td>Estimated value × probability. Sum over open columns =
+forecast.</td>
+<td>15,540 × 45% = 6,993</td>
+</tr>
+<tr>
+<td><strong>WIP limit</strong></td>
+<td>Work-in-progress limit: max cards a column should hold. Over it, the
+column is flagged.</td>
+<td>13 leads in “Qualified” when the limit is 12.</td>
+</tr>
+<tr>
+<td><strong>Stale</strong></td>
+<td>A lead that sat in a column too long, or whose next promised action
+date has passed.</td>
+<td>“9 days overdue”.</td>
+</tr>
+<tr>
+<td><strong>Next action</strong></td>
+<td>The date the salesperson promised to do something next.</td>
+<td>“Call back on 20 Jan”.</td>
+</tr>
+<tr>
+<td><strong>Booking link</strong></td>
+<td>A public page where prospects book a call or meeting.</td>
+<td><code>/grs/book/intro-call</code></td>
+</tr>
+<tr>
+<td><strong>Appointment</strong></td>
+<td>A calendar entry: introductory call, meeting, site visit, opening
+meeting, closing meeting, review meeting.</td>
+<td>Opening meeting on day 1 of Stage 2.</td>
+</tr>
+<tr>
+<td><strong>Convert</strong></td>
+<td>Turn a lead into an application.</td>
+<td>“Convert to application”.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="application-and-programme">2.5 Application and programme</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Application</strong></td>
+<td>The form the client fills with company details, sites, scope,
+standards. Once <strong>submitted</strong>, it is frozen and its scope
+and standards are copied onto the cycle.</td>
+<td>Anwar submits the ISO 9001 application in the portal.</td>
+</tr>
+<tr>
+<td><strong>Application review</strong></td>
+<td>A recorded check that the body understands the request, is
+accredited for it, has competent auditors and enough time.</td>
+<td>Result: Approved, Refused or Pending.</td>
+</tr>
+<tr>
+<td><strong>Form template</strong></td>
+<td>A form definition stored in the database and editable in Settings.
+Standard ones: application, audit plan, audit report.</td>
+<td>Admin adds a question “Do you export to the EU?”.</td>
+</tr>
+<tr>
+<td><strong>Impartiality risk (assessment)</strong></td>
+<td>A recorded risk to fairness on this client, with likelihood, impact
+and treatment. At least one must exist before contracting.</td>
+<td>“Our auditor Kamal’s cousin works in their HR — Treatment: exclude
+Kamal.”</td>
+</tr>
+<tr>
+<td><strong>Declaration (of relationship)</strong></td>
+<td>A staff member declares a past or present link with a client. It
+blocks them from that client until a <strong>cooling-off</strong> date
+passes (or forever).</td>
+<td>Tanvir consulted for Delta Systems until 2025 → blocked until
+2027.</td>
+</tr>
+<tr>
+<td><strong>Manday</strong></td>
+<td>One auditor working one day. The unit for audit time and price.</td>
+<td>“8 mandays” = 1 auditor for 8 days, or 2 auditors for 4 days.</td>
+</tr>
+<tr>
+<td><strong>Audit programme (APR)</strong></td>
+<td>The three-year plan: how many mandays for Stage 1, Stage 2, each
+surveillance, and recertification, with the full calculation trail and
+the fee inputs. Versioned. <strong>Draft → Approved</strong>. An
+approved APR is frozen; editing creates the next version.</td>
+<td>APR v1 approved by Farhana.</td>
+</tr>
+<tr>
+<td><strong>Derivation</strong></td>
+<td>The step-by-step working of the manday calculation, each step citing
+its rule.</td>
+<td>“Base 7 → +15% complex processes → 8.05 → rounded 8”.</td>
+</tr>
+<tr>
+<td><strong>Adjustment</strong></td>
+<td>A named ± percentage the scheme manager ticks, from IAF MD 5
+§9.</td>
+<td>“Interpreters required +20%”, “Highly automated −5%”.</td>
+</tr>
+<tr>
+<td><strong>Override</strong></td>
+<td>A manual replacement of a computed number. Needs a justification and
+is warned about.</td>
+<td>“Stage 2 = 6 days — client added a second production line”.</td>
+</tr>
+<tr>
+<td><strong>Verified table</strong></td>
+<td>A duration table that the body has signed off against its controlled
+copy of the IAF document. Unverified tables still compute but warn.</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="proposal-and-money">2.6 Proposal and money</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Proposal</strong></td>
+<td>The priced offer, generated from the approved APR. Versioned.
+Statuses: Draft, Sent, Accepted, Declined, Superseded. Has a
+<strong>valid-until</strong> date (default 60 days).</td>
+<td>Proposal v1, total USD 15,539.88.</td>
+</tr>
+<tr>
+<td><strong>Superseded</strong></td>
+<td>An older proposal automatically replaced when a newer one is sent.
+Cannot be accepted any more.</td>
+<td>v1 becomes Superseded when v2 is sent.</td>
+</tr>
+<tr>
+<td><strong>Fee schedule</strong></td>
+<td>The five priced visits of a three-year cycle: Stage 1, Stage 2,
+Surveillance 1, Surveillance 2, Recertification.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Day rate</strong></td>
+<td>Price of one audit manday.</td>
+<td>USD 550 (default).</td>
+</tr>
+<tr>
+<td><strong>Travel day rate / days</strong></td>
+<td>Price and number of travel days per visit.</td>
+<td>1 day at USD 275.</td>
+</tr>
+<tr>
+<td><strong>Expenses per visit</strong></td>
+<td>Flat travel &amp; subsistence per visit.</td>
+<td>USD 400.</td>
+</tr>
+<tr>
+<td><strong>Application fee / Certificate fee / Annual fee</strong></td>
+<td>One-off and yearly fees.</td>
+<td>500 / 300 / 200.</td>
+</tr>
+<tr>
+<td><strong>Annual increase (indexation)</strong></td>
+<td>Percentage the rates rise each following year.</td>
+<td>5% → year 2 rate 577.50.</td>
+</tr>
+<tr>
+<td><strong>Invoice</strong></td>
+<td>A bill. Lifecycle stored: <strong>Draft, Issued, Void</strong>.
+Payment status computed: <strong>Issued, Part paid, Paid,
+Overdue</strong>.</td>
+<td>INV for “Year 1 — Stage 2 audit”.</td>
+</tr>
+<tr>
+<td><strong>Credit note</strong></td>
+<td>A negative invoice that cancels all or part of an invoice.</td>
+<td>Client overcharged USD 200 → credit note −200.</td>
+</tr>
+<tr>
+<td><strong>Payment</strong></td>
+<td>Money received against an invoice: bank transfer, card, cheque,
+cash, or credit-note offset.</td>
+<td>USD 2,000 by bank transfer.</td>
+</tr>
+<tr>
+<td><strong>Balance</strong></td>
+<td>Total − paid.</td>
+<td>4,830 − 2,000 = 2,830.</td>
+</tr>
+<tr>
+<td><strong>Dunning</strong></td>
+<td>Automatic payment reminders: 7 days before due, on due date, 7, 30
+and 60 days after.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Ageing</strong></td>
+<td>Grouping unpaid money by how late it is: Not yet due, 1–30, 31–60,
+60+ days.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Receivables</strong></td>
+<td>Money owed to the body. Billed, settled, outstanding, overdue.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Base currency / FX rate</strong></td>
+<td>The organisation’s accounting currency and the frozen exchange
+rate.</td>
+<td>Invoice in USD, base BDT.</td>
+</tr>
+<tr>
+<td><strong>Payment terms</strong></td>
+<td>Days from issue to due. Default 30.</td>
+<td>Issued 20 Mar → due 19 Apr.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="audits">2.7 Audits</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Audit / Visit / Audit event</strong></td>
+<td>One audit occurrence with a type, team, days, sites, findings and
+report.</td>
+<td>Stage 2 audit, 5.5 mandays.</td>
+</tr>
+<tr>
+<td><strong>Stage 1</strong></td>
+<td>First audit: checks documents and readiness. No formal client-agreed
+plan needed.</td>
+<td>Auditor reviews the quality manual.</td>
+</tr>
+<tr>
+<td><strong>Stage 2</strong></td>
+<td>Main audit: checks the system works in practice. Must come after
+Stage 1.</td>
+<td>Auditor interviews staff, samples records.</td>
+</tr>
+<tr>
+<td><strong>Surveillance</strong></td>
+<td>Yearly check-up audit during the 3 years.</td>
+<td>Surveillance 1 within 12 months of Stage 2.</td>
+</tr>
+<tr>
+<td><strong>Recertification</strong></td>
+<td>Full re-audit before expiry to renew for another 3 years.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Special / short-notice audit</strong></td>
+<td>Extra audit, e.g. after a complaint or to verify a fix.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Audit team</strong></td>
+<td>People appointed to a visit: <strong>Team leader</strong>,
+<strong>Auditor</strong>, <strong>Technical expert</strong>,
+<strong>Observer</strong>.</td>
+<td>Kamal (team leader), Nadia (auditor).</td>
+</tr>
+<tr>
+<td><strong>Team leader</strong></td>
+<td>Leads the audit and answers for the report. Required before Stage 1
+can start and before any audit is reported complete.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Technical expert</strong></td>
+<td>Brings sector knowledge but is not a qualified auditor.</td>
+<td>A food technologist on an ISO 22000 audit.</td>
+</tr>
+<tr>
+<td><strong>Observer</strong></td>
+<td>Watches to learn. Not paid, brings no competence.</td>
+<td>A trainee auditor.</td>
+</tr>
+<tr>
+<td><strong>Audit plan</strong></td>
+<td>The per-visit plan (dates, team, sites) sent to the client to
+<strong>agree</strong>. Statuses: Not needed (Stage 1), Plan not sent,
+Awaiting client agreement, Client objected, Plan agreed.</td>
+<td>Anwar clicks “Agree” in the portal.</td>
+</tr>
+<tr>
+<td><strong>Audit day</strong></td>
+<td>One logged day of auditing on a date and site, in quarter-day
+steps.</td>
+<td>3 Mar 2026, Head office, 1 day.</td>
+</tr>
+<tr>
+<td><strong>Sample / Sampled sites</strong></td>
+<td>The sites a multi-site visit covers. Head office always, plus
+√(number of satellites).</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Audit report</strong></td>
+<td>The form the team submits after the visit. Required before the cycle
+moves on.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Conclusion / Recommendation</strong></td>
+<td>The team leader’s summary and recommendation (certify or not).</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Finding</strong></td>
+<td>Something the auditor recorded. Types: <strong>Major NC</strong>,
+<strong>Minor NC</strong>, <strong>OFI</strong>. Reference like
+S2-03.</td>
+<td>S2-01 Minor: “Calibration record missing for gauge #4”.</td>
+</tr>
+<tr>
+<td><strong>Non-conformity (NC)</strong></td>
+<td>A requirement of the standard is not met.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Major NC</strong></td>
+<td>A serious failure; the system is not working for that requirement.
+Blocks certification until closed. Default 60 days to fix.</td>
+<td>No internal audits were done at all.</td>
+</tr>
+<tr>
+<td><strong>Minor NC</strong></td>
+<td>An isolated lapse. Can remain open at decision only if the client’s
+correction plan has been <strong>verified</strong>. Default 90 days to
+fix.</td>
+<td>One training record missing.</td>
+</tr>
+<tr>
+<td><strong>OFI</strong></td>
+<td>Opportunity for improvement. Advice, no action required.</td>
+<td>“Consider digitising the maintenance log.”</td>
+</tr>
+<tr>
+<td><strong>Correction</strong></td>
+<td>Immediate fix of the problem.</td>
+<td>Record the missing calibration.</td>
+</tr>
+<tr>
+<td><strong>Root cause</strong></td>
+<td>Why it happened.</td>
+<td>No calibration schedule existed.</td>
+</tr>
+<tr>
+<td><strong>Corrective action</strong></td>
+<td>What stops it happening again.</td>
+<td>Introduce a calibration schedule with reminders.</td>
+</tr>
+<tr>
+<td><strong>Finding states</strong></td>
+<td>Open → Response submitted (by client) → Evidence verified → Closed
+(by auditor).</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="review-decision-certificate">2.8 Review, decision,
+certificate</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Review</strong></td>
+<td>A recorded judgement with outcome Approved/Refused/Pending. Four
+types: <strong>Application review</strong>, <strong>Primary
+review</strong>, <strong>Technical review</strong>,
+<strong>Certification decision</strong>. The latest of each type
+counts.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Primary review</strong></td>
+<td>Optional internal review by an auditor or scheme manager.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Technical review</strong></td>
+<td>An independent competent person checks the audit was done properly
+and the report supports the recommendation. Must not have been on the
+audit team.</td>
+<td>Tanvir reviews Kamal’s audit.</td>
+</tr>
+<tr>
+<td><strong>Certification decision</strong></td>
+<td>The formal decision to grant, refuse, suspend, restore or withdraw.
+Must be taken by someone who neither audited nor did the technical
+review.</td>
+<td>Rashed decides.</td>
+</tr>
+<tr>
+<td><strong>Certificate</strong></td>
+<td>The issued document: number, standards, scope, issue date, expiry
+date (3 years), version, status: <strong>Active, Suspended, Withdrawn,
+Expired</strong>. Multi-site certificates carry an
+<strong>annex</strong> of all permanent sites.</td>
+<td><code>GRS/QM/2026/0007</code>.</td>
+</tr>
+<tr>
+<td><strong>Suspension</strong></td>
+<td>Certificate temporarily invalid (e.g. surveillance not done, major
+NC). Must be resolved within 6 months.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Withdrawal</strong></td>
+<td>Certificate cancelled for good.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Expiry</strong></td>
+<td>End of the 3-year validity. Can be restored within 6 months by
+completing recertification.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Appeal</strong></td>
+<td>The client asks the body to reconsider a decision. Reference
+<code>APL-2026-001</code>.</td>
+<td>Client appeals a refusal.</td>
+</tr>
+<tr>
+<td><strong>Complaint</strong></td>
+<td>Anyone’s dissatisfaction, about the body or about a certified
+client. Reference <code>CMP-2026-001</code>.</td>
+<td>A customer complains about a certified factory’s product.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="staff-management">2.9 Staff management</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Competence record</strong></td>
+<td>Induction, training, witness assessment, performance
+evaluation.</td>
+<td>Witness assessment on 10 May 2026, Satisfactory.</td>
+</tr>
+<tr>
+<td><strong>Witness assessment</strong></td>
+<td>A senior assessor watches an auditor audit and rates them. Required
+at intervals.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>IAF allocation</strong></td>
+<td>Permission for a person to <strong>Audit</strong> or
+<strong>Review/decide</strong> a given standard in a given IAF code,
+optionally expiring.</td>
+<td>Kamal: ISO 9001 × IAF 4 × Audit.</td>
+</tr>
+<tr>
+<td><strong>Competence flags</strong></td>
+<td>Red/amber warnings: induction missing, never witnessed, evaluation
+overdue, no IAF codes… Standing: In order, Due soon, Action needed.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Earning / Payout line</strong></td>
+<td>Money the body owes staff: audit days, review fee, commission,
+expense, adjustment. Statuses: Pending approval → Approved → Paid (or
+Void).</td>
+<td>Kamal: 2.75 days × 150 = 412.50.</td>
+</tr>
+<tr>
+<td><strong>Commission</strong></td>
+<td>Percentage to the salesperson on cash actually received.</td>
+<td>5% of 2,000 = 100.</td>
+</tr>
+<tr>
+<td><strong>Work board / Worklist</strong></td>
+<td>Each person’s list of files waiting on them.</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Hand-off email</strong></td>
+<td>Automatic email to the people who can take the next step after a
+transition.</td>
+<td>“Meghna Textiles is now at Technical review — you can act”.</td>
+</tr>
+<tr>
+<td><strong>Sweep</strong></td>
+<td>An hourly background job: dunning, audit notices, certificate
+expiry.</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="roles-who-does-what-and-how-they-connect">3. Roles: who does
+what and how they connect</h1>
+<h2 id="the-eight-roles">3.1 The eight roles</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Role</th>
+<th>Code</th>
+<th>Real-world job</th>
+<th>Main things they do in IINONE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Business Development</strong></td>
+<td>SALES</td>
+<td>Sales / account manager</td>
+<td>Pipeline, leads, booking, convert lead, issue/send proposal, record
+acceptance, invoices, payments; earns commission</td>
+</tr>
+<tr>
+<td><strong>Application Reviewer</strong></td>
+<td>APP_REVIEWER</td>
+<td>Office/technical staff</td>
+<td>Application review, accept or return application, draft APR, record
+impartiality risk</td>
+</tr>
+<tr>
+<td><strong>Scheme Manager</strong></td>
+<td>SCHEME_MANAGER</td>
+<td>Head of a standard/programme</td>
+<td>Everything the app reviewer does + <strong>approve APR</strong>,
+decline applications, plan audits, appoint teams, start Stage 1, sign
+off duration tables, close surveillance, handle cases</td>
+</tr>
+<tr>
+<td><strong>Auditor / Team Leader</strong></td>
+<td>AUDITOR</td>
+<td>Auditor</td>
+<td>Log audit days, raise findings, verify/close findings, submit audit
+report, report audit complete, move Stage 1 → Stage 2 → Technical
+review</td>
+</tr>
+<tr>
+<td><strong>Technical Reviewer</strong></td>
+<td>TECHNICAL_REVIEWER</td>
+<td>Independent reviewer</td>
+<td>Record technical review; pass to decision or return to audit
+team</td>
+</tr>
+<tr>
+<td><strong>Certification Decision Maker</strong></td>
+<td>DECISION_MAKER</td>
+<td>Independent decision maker</td>
+<td>Grant/refuse certification, grant recertification, suspend, lift
+suspension, withdraw, close surveillance; decide appeals</td>
+</tr>
+<tr>
+<td><strong>Certification Administrator</strong></td>
+<td>ADMIN</td>
+<td>Office manager / admin</td>
+<td>Settings, people, fee book, billing, invoices; can convert leads,
+record acceptance, plan audits, open surveillance/recert, manage
+cases</td>
+</tr>
+<tr>
+<td><strong>Client</strong></td>
+<td>CLIENT</td>
+<td>Person at the client company</td>
+<td>Portal only: fill and submit application, accept/decline proposal,
+agree/object to audit plans, respond to findings, upload files, edit own
+sites, see invoices and certificate</td>
+</tr>
+</tbody>
+</table></div>
+<p>One person can hold several roles (a small body may have one person
+as both Scheme Manager and Admin). But the <strong>impartiality rules
+apply to the person, not the role</strong>: whoever audited cannot
+review or decide, whatever roles they hold.</p>
+<h2 id="demo-people-seeded-tenant-grs-password-password">3.2 Demo people
+(seeded tenant “grs”, password <code>password</code>)</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Person</th>
+<th>Role</th>
+<th>Email</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Imran</td>
+<td>Certification Administrator</td>
+<td>imran@grs.example</td>
+</tr>
+<tr>
+<td>Sara</td>
+<td>Business Development</td>
+<td>sara@grs.example</td>
+</tr>
+<tr>
+<td>Farhana</td>
+<td>Scheme Manager</td>
+<td>farhana@grs.example</td>
+</tr>
+<tr>
+<td>Kamal</td>
+<td>Auditor</td>
+<td>kamal@grs.example</td>
+</tr>
+<tr>
+<td>Tanvir</td>
+<td>Technical Reviewer</td>
+<td>tanvir@grs.example</td>
+</tr>
+<tr>
+<td>Rashed</td>
+<td>Certification Decision Maker</td>
+<td>rashed@grs.example</td>
+</tr>
+<tr>
+<td>Anwar</td>
+<td>Client — Meghna Textiles (lead)</td>
+<td>anwar@meghnatex.example</td>
+</tr>
+<tr>
+<td>Shirin</td>
+<td>Client — Bengal Agro (mid-cycle)</td>
+<td>shirin@bengalagro.example</td>
+</tr>
+<tr>
+<td>Rifat</td>
+<td>Client — Delta Systems (certified)</td>
+<td>rifat@deltasystems.example</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-the-roles-hand-the-file-to-each-other">3.3 How the roles
+hand the file to each other</h2>
+<p>The cycle is like a baton passed in a relay race. Each state names
+which roles may move it forward. After each move, the system emails the
+people who can take the next step (except people blocked by impartiality
+and the person who just moved it).</p>
+<pre><code> CLIENT ──► SALES ──► APP REVIEWER ──► SCHEME MANAGER ──► SALES ──► CLIENT
+ enquiry   lead &amp;    application      approves APR,       proposal   accepts
+           convert   review, draft    plans audits,       sent       proposal
+                     APR, risk        appoints team
+                                            │
+                                            ▼
+                         AUDITOR (team leader) ◄──── CLIENT agrees audit plan,
+                         Stage 1, Stage 2,            answers findings
+                         findings, reports
+                                            │
+                                            ▼
+                         TECHNICAL REVIEWER (not on the audit team)
+                                            │
+                                            ▼
+                         DECISION MAKER (not auditor, not technical reviewer)
+                                            │
+                                            ▼
+                         CERTIFIED ──► SCHEME MANAGER / ADMIN opens surveillance
+                                       and recertification every year
+                         ADMIN / SALES: invoices and payments throughout</code></pre>
+<h2 id="the-three-different-people-rule">3.4 The “three different
+people” rule</h2>
+<p>For every certification, at least <strong>three independent
+people</strong> are involved:</p>
+<ol type="1">
+<li><strong>The auditor(s)</strong> — collect evidence.</li>
+<li><strong>The technical reviewer</strong> — not on the audit team;
+checks the audit.</li>
+<li><strong>The decision maker</strong> — neither on the audit team nor
+the technical reviewer; decides.</li>
+</ol>
+<p>Example: if Kamal audits, Kamal cannot press “Technical review
+passed”. If Tanvir records the technical review, Tanvir cannot press
+“Grant certification”. If Rashed was added to the Stage 2 team as an
+observer, Rashed is also blocked from deciding — any team role
+counts.</p>
+<h2 id="permission-matrix-for-cycle-actions">3.5 Permission matrix for
+cycle actions</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Action (transition)</th>
+<th>From → To</th>
+<th>Who can press it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Convert to application</td>
+<td>Lead → Application</td>
+<td>Sales, Admin</td>
+</tr>
+<tr>
+<td>Mark lost</td>
+<td>Lead → Refused</td>
+<td>Sales, Admin</td>
+</tr>
+<tr>
+<td>Submit application</td>
+<td>Application → Application review</td>
+<td>Client, Sales, Admin</td>
+</tr>
+<tr>
+<td>Accept application</td>
+<td>Application review → APR</td>
+<td>App reviewer, Scheme manager</td>
+</tr>
+<tr>
+<td>Return for more information</td>
+<td>Application review → Application</td>
+<td>App reviewer, Scheme manager</td>
+</tr>
+<tr>
+<td>Decline application</td>
+<td>Application review → Refused</td>
+<td>Scheme manager</td>
+</tr>
+<tr>
+<td>Issue proposal</td>
+<td>APR → Proposal</td>
+<td>Scheme manager, Sales</td>
+</tr>
+<tr>
+<td>Record acceptance</td>
+<td>Proposal → Contracted</td>
+<td>Sales, Admin (happens automatically when the proposal is accepted,
+including by the client)</td>
+</tr>
+<tr>
+<td>Proposal declined</td>
+<td>Proposal → Refused</td>
+<td>Sales</td>
+</tr>
+<tr>
+<td>Start Stage 1</td>
+<td>Contracted → Stage 1</td>
+<td>Scheme manager, Admin</td>
+</tr>
+<tr>
+<td>Stage 1 complete, proceed to Stage 2</td>
+<td>Stage 1 → Stage 2</td>
+<td>Auditor, Scheme manager</td>
+</tr>
+<tr>
+<td>Submit for technical review</td>
+<td>Stage 2 → Technical review</td>
+<td>Auditor, Scheme manager</td>
+</tr>
+<tr>
+<td>Technical review passed</td>
+<td>Technical review → Decision</td>
+<td>Technical reviewer</td>
+</tr>
+<tr>
+<td>Return to audit team</td>
+<td>Technical review → Stage 2</td>
+<td>Technical reviewer</td>
+</tr>
+<tr>
+<td>Grant certification</td>
+<td>Decision → Certified</td>
+<td>Decision maker</td>
+</tr>
+<tr>
+<td>Refuse certification</td>
+<td>Decision → Refused</td>
+<td>Decision maker</td>
+</tr>
+<tr>
+<td>Open surveillance audit</td>
+<td>Certified → Surveillance</td>
+<td>Scheme manager, Admin</td>
+</tr>
+<tr>
+<td>Open recertification</td>
+<td>Certified → Recertification</td>
+<td>Scheme manager, Admin</td>
+</tr>
+<tr>
+<td>Close surveillance</td>
+<td>Surveillance → Certified</td>
+<td>Decision maker, Scheme manager</td>
+</tr>
+<tr>
+<td>Grant recertification</td>
+<td>Recertification → Certified</td>
+<td>Decision maker</td>
+</tr>
+<tr>
+<td>Do not recertify</td>
+<td>Recertification → Withdrawn</td>
+<td>Decision maker</td>
+</tr>
+<tr>
+<td>Suspend certificate</td>
+<td>Certified/Surveillance → Suspended</td>
+<td>Decision maker</td>
+</tr>
+<tr>
+<td>Lift suspension</td>
+<td>Suspended → Certified</td>
+<td>Decision maker</td>
+</tr>
+<tr>
+<td>Withdraw certificate</td>
+<td>Certified/Suspended → Withdrawn</td>
+<td>Decision maker</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="other-permissions">3.6 Other permissions</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Action</th>
+<th>Who</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Draft / edit APR</td>
+<td>App reviewer, Scheme manager</td>
+</tr>
+<tr>
+<td>Approve APR</td>
+<td>Scheme manager only</td>
+</tr>
+<tr>
+<td>Draft proposal</td>
+<td>Scheme manager, Sales</td>
+</tr>
+<tr>
+<td>Send / accept / decline proposal</td>
+<td>Sales, Admin (client can accept/decline in portal)</td>
+</tr>
+<tr>
+<td>Record impartiality risk</td>
+<td>App reviewer, Scheme manager</td>
+</tr>
+<tr>
+<td>Plan an audit visit</td>
+<td>Scheme manager, Admin</td>
+</tr>
+<tr>
+<td>Appoint / remove audit team</td>
+<td>Scheme manager, Admin</td>
+</tr>
+<tr>
+<td>Log audit days</td>
+<td>Scheme manager, Admin, Auditor</td>
+</tr>
+<tr>
+<td>Record client’s agreement to plan (by email/phone)</td>
+<td>Scheme manager, Admin, Auditor</td>
+</tr>
+<tr>
+<td>Raise / verify / close findings</td>
+<td>Auditor, Scheme manager</td>
+</tr>
+<tr>
+<td>Report audit complete</td>
+<td>Auditor, Scheme manager</td>
+</tr>
+<tr>
+<td>Record application review</td>
+<td>App reviewer, Scheme manager</td>
+</tr>
+<tr>
+<td>Record primary review</td>
+<td>Auditor, Scheme manager</td>
+</tr>
+<tr>
+<td>Record technical review</td>
+<td>Technical reviewer</td>
+</tr>
+<tr>
+<td>Record decision</td>
+<td>Decision maker</td>
+</tr>
+<tr>
+<td>Invoices and payments</td>
+<td>Admin, Sales</td>
+</tr>
+<tr>
+<td>Edit settings, people, fee book, billing</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>Sign off duration tables</td>
+<td>Admin, Scheme manager</td>
+</tr>
+<tr>
+<td>View settings</td>
+<td>Any staff</td>
+</tr>
+<tr>
+<td>Register, validate, assign appeals/complaints</td>
+<td>Scheme manager, Admin</td>
+</tr>
+<tr>
+<td>Decide appeals/complaints</td>
+<td>Scheme manager, Decision maker, Admin (if independent)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-the-client-can-do-in-the-portal">3.7 What the client can do
+in the portal</h2>
+<p>The client sees only their own organisation’s cycles. They can:</p>
+<ul>
+<li>Fill in and <strong>submit the application</strong> (the only form a
+client may edit).</li>
+<li><strong>Accept or decline</strong> a sent proposal (acceptance moves
+the cycle to Contracted automatically).</li>
+<li><strong>Agree or object</strong> to each audit plan.</li>
+<li><strong>Respond to findings</strong> with correction, root cause and
+corrective action. A client response can only move a finding to
+“Response submitted”; only the auditor can verify or close it.</li>
+<li>Update organisation details and sites (until the APR is approved —
+then sites are locked).</li>
+<li>Upload and delete files, see invoices, appointments, milestones and
+the certificate.</li>
+<li>Raise complaints or appeals (portal channel).</li>
+</ul>
+<h2 id="roles-that-sit-outside-a-tenant">3.8 Roles that sit outside a
+tenant</h2>
+<ul>
+<li><strong>Platform operator (super admin)</strong>: named only by
+email in the server’s environment settings, never in the database, so no
+tenant mistake can promote someone to see all tenants. Sees
+<code>/platform</code>. Every support action (suspend body, reset link,
+sign out everywhere, impersonate) is written into that tenant’s audit
+trail.</li>
+<li><strong>The public</strong>: can submit an enquiry
+(<code>/grs/enquire</code>), book a call
+(<code>/grs/book/&lt;link&gt;</code>), pay an invoice through a pay
+link, and submit a complaint via a public form.</li>
+</ul>
+<h1
+id="isoiec-17021-1-what-it-is-why-it-is-needed-how-iinone-maintains-it">4.
+ISO/IEC 17021-1: what it is, why it is needed, how IINONE maintains
+it</h1>
+<h2 id="what-it-is">4.1 What it is</h2>
+<p>ISO/IEC 17021-1 (“Conformity assessment — Requirements for bodies
+providing audit and certification of management systems”) is the
+international rulebook a certification body must follow to be
+accredited. It answers: How must audits be planned? Who may audit? Who
+may decide? How are certificates kept valid? How are complaints
+handled?</p>
+<p>Note: the user-facing name is often shortened to “17021”. The full
+designation is ISO/IEC 17021-1:2015.</p>
+<h2 id="why-it-is-needed">4.2 Why it is needed</h2>
+<ol type="1">
+<li><strong>Trust.</strong> A certificate is only worth something if the
+market believes it was earned fairly. 17021 is what makes certificates
+from different bodies comparable.</li>
+<li><strong>Accreditation.</strong> Without following 17021, the body
+loses accreditation, and every certificate it issued loses value. That
+is the body’s entire business.</li>
+<li><strong>Legal and commercial exposure.</strong> Governments and
+large buyers require accredited certificates in tenders. A wrongly
+issued certificate can mean lawsuits and reputational damage.</li>
+<li><strong>Consistency.</strong> Two clients of the same size and risk
+should get the same audit time and the same rigour. The IAF documents
+make that measurable.</li>
+</ol>
+<h2 id="the-five-pillars-of-17021-and-how-iinone-enforces-each">4.3 The
+five pillars of 17021 and how IINONE enforces each</h2>
+<p>The key design choice: <strong>rules are enforced at the transition,
+not left to a checkbox.</strong> A guard runs every time someone presses
+an action button. If a rule is broken, the button is blocked and the
+reason (with the clause number) is shown along with a link to the tab
+where it can be fixed.</p>
+<h3 id="pillar-1-impartiality-5.2">Pillar 1 — Impartiality (§5.2)</h3>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Rule</th>
+<th>How IINONE enforces it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Impartiality risks must be identified and treated for each client
+(§5.2)</td>
+<td>“Record acceptance” (Proposal → Contracted) is blocked until at
+least one impartiality risk is recorded on the cycle</td>
+</tr>
+<tr>
+<td>Staff with a relationship to a client must be kept away
+(§5.2.2)</td>
+<td>Staff record <strong>declarations</strong>. A live declaration
+blocks appointing that person to the audit team, and blocks them from
+reviewing or deciding. Optional cooling-off date; no date = blocked
+forever</td>
+</tr>
+<tr>
+<td>Auditors may not review or decide on their own audit (§9.5)</td>
+<td>Anyone on any audit team of the cycle is blocked from technical
+review and decision</td>
+</tr>
+<tr>
+<td>The decision maker may not be the technical reviewer (§9.5)</td>
+<td>The technical reviewer is blocked from the decision</td>
+</tr>
+<tr>
+<td>Same independence for suspension, withdrawal, restoration and
+refusal (§9.5.1.1)</td>
+<td>All of those actions run the same impartiality check</td>
+</tr>
+<tr>
+<td>Appeals/complaints handled by uninvolved people (§9.7.2, §9.7.7,
+§9.8.9)</td>
+<td>Anyone who audited, reviewed, decided or is named in the complaint
+is blocked from handling or deciding it</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="pillar-2-competence-7.1-7.2-annex-a-iaf-md-2">Pillar 2 —
+Competence (§7.1, §7.2, Annex A; IAF MD 2)</h3>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Rule</th>
+<th>How IINONE enforces it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Auditors must be competent in the standard</td>
+<td>Appointing a Team leader or Auditor fails if the person is not
+recorded as competent for every standard in the cycle</td>
+</tr>
+<tr>
+<td>The team as a whole must cover the client’s IAF codes</td>
+<td>Reporting an audit complete fails unless the team
+leader/auditors/technical experts together hold live IAF allocations for
+every standard × client code</td>
+</tr>
+<tr>
+<td>Reviewers/decision makers must be competent for the code</td>
+<td>Pressing a review or decision transition checks the person’s review
+allocations</td>
+</tr>
+<tr>
+<td>Competence must be monitored (witness, evaluation)</td>
+<td>Competence flags: red/amber for missing induction, never witnessed,
+witness overdue, evaluation overdue, expired records, no IAF codes,
+allocations expiring within 60 days</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="pillar-3-the-audit-process-9.19.4">Pillar 3 — The audit process
+(§9.1–9.4)</h3>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Rule</th>
+<th>How IINONE enforces it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application review before accepting work (§9.1.2)</td>
+<td>“Accept application” needs an approved application review</td>
+</tr>
+<tr>
+<td>Audit time determined by IAF MD 5 (§9.1.4)</td>
+<td>The manday engine; overrides need justification and warn when more
+than 30% below calculated</td>
+</tr>
+<tr>
+<td>An audit programme for the full cycle (§9.1.3)</td>
+<td>APR with Stage 1, Stage 2, surveillance, recertification mandays;
+must be approved by the scheme manager</td>
+</tr>
+<tr>
+<td>A team with a named leader (§9.2.2)</td>
+<td>“Start Stage 1” and “Report complete” need a team leader</td>
+</tr>
+<tr>
+<td>An audit plan communicated and agreed with the client in advance
+(§9.2.3)</td>
+<td>For every visit except Stage 1, reporting complete needs the plan
+sent <strong>and</strong> agreed (in the portal, or recorded “how
+agreed”). Changing the team after the plan is sent requires reopening
+the plan (§9.2.3.5)</td>
+</tr>
+<tr>
+<td>Stage 2 follows Stage 1 (§9.3.1)</td>
+<td>Stage 2 cannot start before Stage 1 ended, nor be reported before
+Stage 1</td>
+</tr>
+<tr>
+<td>Every audit ends in a report (§9.4.8)</td>
+<td>A visit counts only when reported complete and its report form is
+submitted</td>
+</tr>
+<tr>
+<td>NCs need correction, root cause and corrective action
+(§9.4.9–9.4.10)</td>
+<td>A Major/Minor cannot be closed without all three</td>
+</tr>
+<tr>
+<td>The client proposes, the body verifies (§9.4.5)</td>
+<td>Client responses can only reach “Response submitted”</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="pillar-4-the-decision-9.5">Pillar 4 — The decision (§9.5)</h3>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Rule</th>
+<th>How IINONE enforces it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decision based on the reviewed audit</td>
+<td>“Grant certification” requires an approved technical review and a
+recorded approved decision</td>
+</tr>
+<tr>
+<td>No open majors</td>
+<td>Blocked while any Major is not Closed</td>
+</tr>
+<tr>
+<td>Minors may stay open only with an accepted plan (§9.5.2 c)</td>
+<td>Blocked while any Minor is Open or only Response submitted</td>
+</tr>
+<tr>
+<td>A Stage 2 major not verified within 6 months → new Stage 2
+(§9.5.3.2)</td>
+<td>Blocked if a Stage 2 major closed (or is still open) more than 6
+months after Stage 2 ended</td>
+</tr>
+<tr>
+<td>No decision over an open appeal (§9.7)</td>
+<td>Blocked while any appeal on the cycle is not closed</td>
+</tr>
+<tr>
+<td>Decision documented</td>
+<td>A Decision review must be recorded; for recertification it must
+postdate the recertification audit report</td>
+</tr>
+</tbody>
+</table></div>
+<h3
+id="pillar-5-maintaining-certification-9.6-and-complaints-9.7-9.8">Pillar
+5 — Maintaining certification (§9.6) and complaints (§9.7, §9.8)</h3>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Rule</th>
+<th>How IINONE enforces it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Surveillance at least yearly, first within 12 months of Stage 2
+(§9.6.2)</td>
+<td>Dates derived from Stage 2 end; notices emailed 6, 3, 1 months and 1
+week ahead</td>
+</tr>
+<tr>
+<td>Surveillance with a major needs an independent decision
+(§9.6.1)</td>
+<td>“Close surveillance” blocked until an independent decision is
+recorded after the report</td>
+</tr>
+<tr>
+<td>Recertification completed before expiry (§9.6.3)</td>
+<td>Due date shown as expiry − 3 months; expiry sweep marks certificates
+Expired and emails the client</td>
+</tr>
+<tr>
+<td>Expired certificate restorable only within 6 months
+(§9.6.3.2.5)</td>
+<td>“Grant recertification” blocked more than 6 months after expiry</td>
+</tr>
+<tr>
+<td>Recertification extends from old expiry (§9.6.3.2.3)</td>
+<td>New expiry = old expiry + 36 months, not decision date + 36</td>
+</tr>
+<tr>
+<td>Suspension resolved within 6 months (§9.6.5.3)</td>
+<td>“Lift suspension” refused after 6 months suspended; must withdraw or
+reduce scope</td>
+</tr>
+<tr>
+<td>An expired certificate cannot be revived by lifting suspension</td>
+<td>Blocked; start a new application</td>
+</tr>
+<tr>
+<td>Appeals/complaints recorded, investigated, decided, formally closed
+(§9.7, §9.8)</td>
+<td>Case lifecycle with independence checks, corrective action for
+upheld cases, referral to the client when a complaint is about them,
+disclosure decision</td>
+</tr>
+<tr>
+<td>Accreditation shown on documents (§8.3)</td>
+<td>Every proposal, invoice, certificate, email prints “Accredited by …
+to ISO/IEC 17021-1” from settings</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="evidence-the-system-keeps-for-the-accreditation-assessor">4.4
+Evidence the system keeps for the accreditation assessor</h2>
+<p>When the accreditation body visits, it samples files. IINONE gives
+them:</p>
+<ul>
+<li>The <strong>audit log</strong> of every cycle (append-only: who,
+what, when, from/to state).</li>
+<li><strong>Snapshots</strong> of proposals as sent and certificates as
+issued.</li>
+<li>The <strong>APR derivation</strong> with every rule cited (e.g. “IAF
+MD 1:2018 §9.1.2 — sample √3 = 2 — Mill, Sherpur, Cold store,
+Rajshahi”).</li>
+<li><strong>Deterministic site sampling</strong>: the same estate and
+history always produce the same sample, so “why this site?” has an
+answer.</li>
+<li>Review records with reviewer and date; team records; plan agreement
+records with how it was agreed.</li>
+<li>Competence files and IAF allocations per person.</li>
+<li>People who appear in the trail cannot be deleted, only deactivated
+(roles removed), so the trail always points to a real person.</li>
+</ul>
+<h1
+id="architecture-how-the-software-is-built-and-how-a-click-travels">5.
+Architecture: how the software is built and how a click travels</h1>
+<h2 id="the-three-parts">5.1 The three parts</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Part</th>
+<th>Folder</th>
+<th>Technology</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web app</td>
+<td><code>apps/web</code></td>
+<td>Next.js (App Router)</td>
+<td>Screens. No database access. Pages call the API; forms are server
+actions that send to the API.</td>
+</tr>
+<tr>
+<td>API</td>
+<td><code>apps/api</code></td>
+<td>NestJS + Prisma + PostgreSQL</td>
+<td>Owns the database, permissions, side effects (emails, certificates,
+invoices), hourly sweeps.</td>
+</tr>
+<tr>
+<td>Core</td>
+<td><code>packages/core</code></td>
+<td>Pure TypeScript, no input/output</td>
+<td>All business rules: workflow state machine, manday engine, fees,
+invoices, dunning, schedule, pipeline, competence, cases, payouts.
+Tested with <code>node --test</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Putting the rules in a pure core means they can be tested without a
+browser or database, and the API and web app always agree.</p>
+<h2 id="how-one-click-travels">5.2 How one click travels</h2>
+<p>Example: Rashed presses <strong>Grant certification</strong>.</p>
+<pre><code>1. Browser  ──► Web app (Next.js) server action
+2. Web app  ──► API  POST /api/cycles/:id/transition  (with Rashed&#39;s session cookie)
+3. API SessionGuard: is there a valid session? Is the route staff-only? (yes)
+4. API opens a tenant-scoped database client: every query is confined to GRS
+5. Load the cycle with its forms, APRs, proposals, audits, team, findings,
+   reviews, risks, certificate, cases
+6. Core workflow.check(): role allowed? guards pass?
+     impartiality → open appeal → open majors → minors have plan →
+     6-month rule → technical review approved → decision recorded
+7. API extra checks: declared relationship? IAF review competence?
+8. ONE database transaction:
+     a. move state DECISION → CERTIFIED only if still DECISION (stops double clicks)
+     b. issue certificate: number, scope, issue date = office&#39;s today,
+        expiry = +36 months; set decision date on the cycle; snapshot it
+     c. write audit log &quot;Moved to CERTIFIED&quot;
+9. After commit: hand-off email to whoever can act next
+10. Web app re-renders: header shows Certified, certificate tab shows the number</code></pre>
+<h2 id="multi-tenancy-keeping-bodies-apart">5.3 Multi-tenancy (keeping
+bodies apart)</h2>
+<ul>
+<li>Every table has a path to a <code>bodyId</code> (for example
+<code>Finding → AuditEvent → Cycle → bodyId</code>).</li>
+<li>Every query behind a session goes through a <strong>scoped</strong>
+client that adds “and belongs to this body” automatically. A foreign id
+returns “not found” (404), so you cannot even learn that another body’s
+record exists.</li>
+<li>Password hashes and uploaded file bytes are never returned unless
+explicitly requested.</li>
+<li>Every API route requires a session and is <strong>staff-only unless
+marked</strong> as client-allowed or public. Forgetting a marker fails
+closed (denies access).</li>
+</ul>
+<h2 id="background-jobs-sweeps">5.4 Background jobs (sweeps)</h2>
+<p>Every hour (and one minute after start-up), for each active body:</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Sweep</th>
+<th>What it does</th>
+<th>Safety</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dunning</td>
+<td>Sends the next due payment reminder</td>
+<td>One reminder per invoice per step (database unique key)</td>
+</tr>
+<tr>
+<td>Audit notices</td>
+<td>Emails the client 6 months, 3 months, 1 month, 1 week before
+surveillance/recert/expiry</td>
+<td>One notice per step per due date</td>
+</tr>
+<tr>
+<td>Certificate expiry</td>
+<td>Marks certificates past expiry as Expired, emails the client with
+the restore-by date</td>
+<td>Conditional update: logged once even if two servers run</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="email">5.5 Email</h2>
+<p>All outgoing email goes through an outbox. Without an email provider
+key, links (e.g. set-password links) are kept in the outbox and shown in
+the app, so the whole flow works on an empty configuration.</p>
+<h1 id="the-lifecycle-step-by-step">6. The lifecycle, step by step</h1>
+<h2 id="the-sixteen-states">6.1 The sixteen states</h2>
+<pre><code>MAIN PATH
+LEAD → APPLICATION → APPLICATION_REVIEW → APR → PROPOSAL → CONTRACTED
+     → STAGE1 → STAGE2 → TECHNICAL_REVIEW → DECISION → CERTIFIED
+
+AFTER CERTIFICATION (loops for three years and beyond)
+CERTIFIED ⇄ SURVEILLANCE        (yearly)
+CERTIFIED ⇄ RECERTIFICATION     (before expiry)
+CERTIFIED / SURVEILLANCE → SUSPENDED → CERTIFIED (lift) or WITHDRAWN
+
+BACKWARD MOVES
+APPLICATION_REVIEW → APPLICATION        (return for more information)
+TECHNICAL_REVIEW   → STAGE2             (return to audit team)
+
+DEAD ENDS
+REFUSED   (lost lead, declined application, declined proposal, refused certification)
+WITHDRAWN (certificate cancelled, or not recertified)</code></pre>
+<h2 id="the-dependency-chain-what-must-exist-before-what">6.2 The
+dependency chain (what must exist before what)</h2>
+<p>Each row cannot happen until everything above it has happened.</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+<th>Needs (dependency)</th>
+<th>Produces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Lead created (staff, public enquiry or booking)</td>
+<td>Organisation name</td>
+<td>Organisation, one <strong>head office</strong> site from
+“Employees”, cycle in LEAD, yearly sequential reference, pipeline
+card</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Convert to application</td>
+<td>Lead</td>
+<td>Cycle in APPLICATION</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Application form filled and <strong>submitted</strong></td>
+<td>Application template</td>
+<td>Frozen form; scope and standards copied to cycle</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Submit application</td>
+<td>Submitted form</td>
+<td>APPLICATION_REVIEW</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Application review recorded <strong>Approved</strong></td>
+<td>State = APPLICATION_REVIEW</td>
+<td>Review record</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Accept application</td>
+<td>Approved application review</td>
+<td>APR state</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Sites completed (add satellites/temporary)</td>
+<td>Organisation</td>
+<td>Site list (locked once APR approved)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>APR drafted</td>
+<td>Standards, sites, shifts, adjustments, fee inputs, configured
+tables</td>
+<td>Derivation + fee inputs, APR vN Draft</td>
+</tr>
+<tr>
+<td>9</td>
+<td>APR approved</td>
+<td>Draft with &gt; 0 mandays; scheme manager</td>
+<td>Frozen APR; sites locked</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Issue proposal</td>
+<td>Approved APR</td>
+<td>PROPOSAL state; proposal vN Draft with total &amp; valid-until</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Proposal sent</td>
+<td>Draft proposal</td>
+<td>Older versions superseded; snapshot of what was quoted</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Impartiality risk recorded</td>
+<td>—</td>
+<td>Risk record</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Proposal accepted (by staff or client), within validity</td>
+<td>Sent proposal, not expired</td>
+<td><strong>Five draft invoices</strong>; automatic move to CONTRACTED
+<strong>if</strong> a risk exists; Stage 1 visit auto-planned</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Stage 1 team with a team leader</td>
+<td>Planned Stage 1 visit; competent, conflict-free people</td>
+<td>Team</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Start Stage 1</td>
+<td>Stage 1 visit + team leader</td>
+<td>STAGE1</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Stage 1 days logged, findings raised, report submitted, reported
+complete</td>
+<td>Team leader, IAF coverage</td>
+<td>Completed Stage 1</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Proceed to Stage 2</td>
+<td>Stage 1 complete + reported; no open Stage 1 majors</td>
+<td>STAGE2; Stage 2 visit auto-planned</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Stage 2 plan sent and agreed</td>
+<td>Team appointed (team then frozen)</td>
+<td>Plan agreed</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Stage 2 done, findings, report submitted, reported complete</td>
+<td>Plan agreed; Stage 1 complete; dates after Stage 1</td>
+<td>Completed Stage 2</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Submit for technical review</td>
+<td>Stage 2 complete + reported, dated after Stage 1</td>
+<td>TECHNICAL_REVIEW</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Technical review recorded Approved</td>
+<td>Reviewer not on any audit team; competent</td>
+<td>Review record</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Technical review passed</td>
+<td>No open majors; approved technical review</td>
+<td>DECISION</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Decision recorded Approved</td>
+<td>Not audit team, not technical reviewer</td>
+<td>Decision record</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Grant certification</td>
+<td>All decision guards (Chapter 4, Pillar 4)</td>
+<td>CERTIFIED; certificate; expiry; surveillance programme</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Open surveillance (yearly)</td>
+<td>Certified</td>
+<td>SURVEILLANCE; new surveillance visit planned</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Close surveillance</td>
+<td>Visit complete + reported; no open majors; independent decision if
+it raised a major</td>
+<td>Back to CERTIFIED</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Open recertification</td>
+<td>Certified</td>
+<td>RECERTIFICATION; visit planned</td>
+</tr>
+<tr>
+<td>28</td>
+<td>Grant recertification</td>
+<td>Same as decision + within 6 months of expiry + decision after the
+recert report</td>
+<td>CERTIFIED; certificate version +1; expiry = old expiry + 36
+months</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="each-stage-in-detail">6.3 Each stage in detail</h2>
+<h3 id="stage-a-lead-sales">Stage A — LEAD (Sales)</h3>
+<p><strong>Purpose:</strong> find and qualify potential clients.</p>
+<p>Leads come in three ways: staff create them, a prospect fills the
+public enquiry form, or a prospect books a call through a booking link.
+All three create the same things: the organisation, a head office site
+sized from the “Employees” field (so every client starts single-site), a
+cycle in LEAD with a reference number, and a card in the first pipeline
+column.</p>
+<p>The salesperson moves the card through the board columns (New enquiry
+10% → Contacted 25% → Qualified 45% → Quote discussed 70% → Converted /
+Lost). The board shows count, value, weighted value, over-limit and
+stale counts per column.</p>
+<p><strong>Exit:</strong> “Convert to application” (→ APPLICATION) or
+“Mark lost” (→ REFUSED; record why — lost reasons are the honest input
+to pricing).</p>
+<h3 id="stage-b-application-client-or-sales-on-their-behalf">Stage B —
+APPLICATION (Client, or Sales on their behalf)</h3>
+<p><strong>Purpose:</strong> get the formal request with facts.</p>
+<p>The client is invited to the portal (a single-use set-password link)
+and fills in the application form: legal details, sites and headcounts,
+scope, standards, shifts. Saving keeps a draft.
+<strong>Submitting</strong> freezes it and copies scope and standards
+onto the cycle.</p>
+<p><strong>Exit:</strong> “Submit application” — blocked until the form
+is submitted.</p>
+<h3 id="stage-c-application_review-app-reviewer-scheme-manager">Stage C
+— APPLICATION_REVIEW (App reviewer / Scheme manager)</h3>
+<p><strong>Purpose:</strong> decide whether the body can and should take
+the job (§9.1.2): is it accredited for this scope and IAF code? Are
+competent auditors available? Is anything unclear?</p>
+<p><strong>Exits:</strong> “Accept application” (needs an approved
+application review), “Return for more information” (back to the client),
+or “Decline application” (scheme manager only → REFUSED).</p>
+<h3 id="stage-d-apr-app-reviewer-drafts-scheme-manager-approves">Stage D
+— APR (App reviewer drafts, Scheme manager approves)</h3>
+<p><strong>Purpose:</strong> size and plan the three-year audit
+programme. The manday engine (Chapter 7) runs on the organisation’s real
+sites and the body’s configured tables. The reviewer picks adjustments,
+shifts, integration, effective personnel, overrides and fee inputs. Each
+save updates the draft. The scheme manager approves. An approved APR is
+frozen; any change opens version N+1. Sites are locked from approval
+onward.</p>
+<p><strong>Exit:</strong> “Issue proposal” — needs an approved APR.</p>
+<h3 id="stage-e-proposal-sales">Stage E — PROPOSAL (Sales)</h3>
+<p><strong>Purpose:</strong> offer a price and get agreement. The
+proposal is generated from the latest approved APR: five fee rows,
+total, valid-until (default 60 days). When <strong>sent</strong>, older
+versions are superseded and a snapshot is frozen. When
+<strong>accepted</strong> (by Sales/Admin or by the client in the
+portal):</p>
+<ol type="1">
+<li>Acceptance is refused if past the valid-until date (issue a new
+version).</li>
+<li>Five <strong>draft invoices</strong> are created, one per fee row,
+copied line by line.</li>
+<li>The system tries to move the cycle to CONTRACTED. If no impartiality
+risk is recorded yet, it stays at PROPOSAL and the header says why.</li>
+</ol>
+<p><strong>Exits:</strong> “Record acceptance” (→ CONTRACTED) or
+“Proposal declined” (→ REFUSED).</p>
+<h3 id="stage-f-contracted-scheme-manager-admin">Stage F — CONTRACTED
+(Scheme manager / Admin)</h3>
+<p><strong>Purpose:</strong> the deal is signed; prepare Stage 1. On
+entering CONTRACTED a Stage 1 visit is planned automatically, sized from
+the APR, with sites sampled. The scheme manager appoints the team
+(competence and conflict checked for each person).</p>
+<p><strong>Exit:</strong> “Start Stage 1” — needs a Stage 1 visit with a
+team leader.</p>
+<h3 id="stage-g-stage-1-auditor">Stage G — STAGE 1 (Auditor)</h3>
+<p><strong>Purpose:</strong> check readiness and documentation. No
+client-agreed plan needed (the standard’s own exception). The team logs
+audit days (quarter-day steps, up to 10 per date, at the client’s own
+sites), raises findings (S1-01, S1-02…), submits the audit report form,
+and reports the audit complete (actual start/end default to the logged
+days; end cannot be in the future).</p>
+<p><strong>Exit:</strong> “Stage 1 complete, proceed to Stage 2” — Stage
+1 completed and reported; no open Stage 1 majors. Entering STAGE2
+auto-plans the Stage 2 visit.</p>
+<h3 id="stage-h-stage-2-auditor">Stage H — STAGE 2 (Auditor)</h3>
+<p><strong>Purpose:</strong> the main audit. Now the <strong>audit
+plan</strong> matters: the plan (dates, team, sites) is submitted and
+emailed to the client, who agrees or objects in the portal (or staff
+record how agreement was obtained, e.g. “by email from the MD, 3
+November”). Once sent, the team is frozen; changing it means reopening
+the plan and getting agreement again.</p>
+<p>Findings are raised (S2-01…). Majors get a due date 60 days out,
+minors 90 days (configurable). The client responds with correction, root
+cause and corrective action; the auditor verifies and closes.</p>
+<p><strong>Exit:</strong> “Submit for technical review” — Stage 2
+completed and reported, not dated before Stage 1 ended.</p>
+<h3 id="stage-i-technical_review-technical-reviewer">Stage I —
+TECHNICAL_REVIEW (Technical reviewer)</h3>
+<p><strong>Purpose:</strong> an independent competent person checks the
+audit and report. The reviewer records a Technical review
+(Approved/Refused).</p>
+<p><strong>Exits:</strong> “Technical review passed” (needs: reviewer
+not on any audit team; no open majors; latest technical review Approved)
+or “Return to audit team” (→ STAGE2; no second Stage 2 visit is created,
+the existing one is reused).</p>
+<h3 id="stage-j-decision-decision-maker">Stage J — DECISION (Decision
+maker)</h3>
+<p><strong>Purpose:</strong> the formal certification decision. The
+decision maker records a Decision review, then presses “Grant
+certification”. Guards, in order:</p>
+<ol type="1">
+<li>Not on the audit team, not the technical reviewer.</li>
+<li>No open appeal.</li>
+<li>No open majors.</li>
+<li>No minor still Open or only “Response submitted”.</li>
+<li>No Stage 2 major verified later than 6 months after Stage 2
+ended.</li>
+<li>Technical review approved.</li>
+<li>Decision recorded as approved.</li>
+</ol>
+<p><strong>Exits:</strong> “Grant certification” (→ CERTIFIED) or
+“Refuse certification” (→ REFUSED).</p>
+<h3 id="stage-k-certified-the-resting-state">Stage K — CERTIFIED (the
+resting state)</h3>
+<p>The certificate is issued with number
+<code>&lt;PREFIX&gt;/&lt;STANDARD CODE&gt;/&lt;YEAR&gt;/&lt;SEQUENCE&gt;</code>
+(standard codes: QM = ISO 9001, EM = 14001, OH = 45001, FS = 22000, IS =
+27001, TS = 20000-1; first standard on the cycle),
+e.g. <code>GRS/QM/2026/0007</code>, issue date = office’s today, expiry
+= issue + 36 months. The cycle’s decision date and expiry are set.
+Multi-site certificates carry an annex of all permanent sites. The
+surveillance programme is computed (Chapter 7.6) and the notice sweep
+starts counting down.</p>
+<p><strong>Exits:</strong> “Open surveillance audit”, “Open
+recertification”, “Suspend certificate”, “Withdraw certificate”.</p>
+<h3 id="stage-l-surveillance-yearly">Stage L — SURVEILLANCE
+(yearly)</h3>
+<p>Opening it plans a <strong>new</strong> surveillance visit (last
+year’s completed visit cannot close this year’s). Same audit flow: team,
+plan agreed, days, findings, report, complete.</p>
+<p><strong>Exit:</strong> “Close surveillance” (→ CERTIFIED) — visit
+reported; no open majors; if it raised any major, an independent
+decision recorded after the report. Or “Suspend certificate”.</p>
+<h3 id="stage-m-recertification-year-3">Stage M — RECERTIFICATION (year
+3)</h3>
+<p>A recertification visit is planned. On “Grant recertification”: all
+decision guards, plus must be within 6 months of expiry, plus the
+decision must be recorded after the recertification report. The
+certificate is reissued as the next version, Active, with new expiry =
+old expiry + 36 months; scope and standards are re-read from the
+cycle.</p>
+<p><strong>Exits:</strong> “Grant recertification” (→ CERTIFIED) or “Do
+not recertify” (→ WITHDRAWN).</p>
+<h3 id="stage-n-suspended-and-withdrawn">Stage N — SUSPENDED and
+WITHDRAWN</h3>
+<p>Suspending sets the certificate to Suspended (unless already
+Expired). Lifting needs an impartial decision maker, no open majors, the
+certificate not expired, and no more than 6 months suspended; otherwise
+withdraw. Withdrawn is final.</p>
+<h2 id="things-that-run-alongside-the-lifecycle">6.4 Things that run
+alongside the lifecycle</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Starts when</th>
+<th>Runs until</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Invoices &amp; dunning</td>
+<td>Proposal accepted (drafts); admin issues them</td>
+<td>Paid or void</td>
+</tr>
+<tr>
+<td>Appointments</td>
+<td>Any time (calls, meetings, opening/closing meetings)</td>
+<td>Completed/cancelled</td>
+</tr>
+<tr>
+<td>Audit notices to client</td>
+<td>Cycle has a decision date</td>
+<td>Each due item passes</td>
+</tr>
+<tr>
+<td>Certificate expiry sweep</td>
+<td>Certificate exists</td>
+<td>Recertified, withdrawn</td>
+</tr>
+<tr>
+<td>Appeals &amp; complaints</td>
+<td>Anyone raises one</td>
+<td>Formally closed</td>
+</tr>
+<tr>
+<td>Competence monitoring</td>
+<td>Person holds auditor/reviewer/decision role</td>
+<td>Always</td>
+</tr>
+<tr>
+<td>Payouts</td>
+<td>Visit completed / review recorded / payment received</td>
+<td>Paid</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="appeals-and-complaints-lifecycle">6.5 Appeals and complaints
+lifecycle</h2>
+<pre><code>RECEIVED ──validate──► INVESTIGATING ──decide──► DECIDED ──close──► CLOSED
+    └──────── not valid (with reasons) ──────────► DECIDED</code></pre>
+<p>Outcomes: Upheld, Partly upheld, Not upheld, Not valid. Closing
+requires: a decision; corrective action if upheld; for a complaint about
+a certified client, a referral to that client; for a complaint, a
+decision whether it may be made public. An open appeal blocks any
+certification decision on that cycle.</p>
+<h1 id="calculations">7. Calculations</h1>
+<p>Every formula below is taken from <code>packages/core</code>.
+Rounding rules matter, so they are stated each time.</p>
+<h2 id="audit-time-mandays-for-one-standard">7.1 Audit time (mandays)
+for one standard</h2>
+<p>The engine processes steps in this exact order:</p>
+<p><strong>Step 1 — Headcount.</strong> Add the employees of all
+<strong>permanent</strong> sites (head office + satellites). Temporary
+sites are ignored. If an <em>effective personnel</em> figure is given
+<strong>with a justification</strong>, it replaces the headcount;
+without justification it is ignored and a warning is shown.</p>
+<p><strong>Step 2 — Table lookup (base days).</strong> Find the first
+band in the standard’s IAF table whose “up to” is ≥ the headcount. Above
+the last band, add the table’s “beyond ceiling” step (e.g. +1 day per
+2,200 people for QMS).</p>
+<p>ISO 9001 (QMS) table excerpt:</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr>
+<th>Employees up to</th>
+<th>5</th>
+<th>10</th>
+<th>15</th>
+<th>25</th>
+<th>45</th>
+<th>65</th>
+<th>85</th>
+<th>125</th>
+<th>175</th>
+<th>275</th>
+<th>425</th>
+<th>625</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Days</td>
+<td>1.5</td>
+<td>2</td>
+<td>2.5</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>9</td>
+<td>10</td>
+<td>11</td>
+</tr>
+</tbody>
+</table></div>
+<p>ISO 22000 (FSMS) table excerpt:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Employees up to</th>
+<th>19</th>
+<th>49</th>
+<th>79</th>
+<th>125</th>
+<th>175</th>
+<th>275</th>
+<th>425</th>
+<th>625</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Days</td>
+<td>1.5</td>
+<td>2</td>
+<td>2.5</td>
+<td>3</td>
+<td>3.5</td>
+<td>4</td>
+<td>4.5</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Step 3 — HACCP (ISO 22000 only).</strong> +0.5 day for each
+HACCP study beyond the first.</p>
+<p><strong>Step 4 — Multi-site addition.</strong> If there are
+satellites: - sample size y = ⌈√(number of satellites)⌉ - choose the
+sample: least-visited first, then largest, then by id - each sampled
+satellite adds max(0.5, its own table days × 0.5)</p>
+<p><strong>Step 5 — Shifts.</strong> If more than one shift and the
+shifts are <strong>not</strong> identical: + min(30%, (shifts − 1) ×
+10%).</p>
+<p><strong>Step 6 — Increases.</strong> Sum all ticked positive
+adjustments and apply once: value × (1 + sum%).</p>
+<p><strong>Step 7 — Reductions.</strong> Sum all ticked negative
+adjustments, <strong>capped at −30%</strong> (IAF MD 5 §9.1.4). If more
+was requested, a warning says it was capped.</p>
+<p><strong>Step 8 — Round</strong> to the nearest half day (minimum 1
+day).</p>
+<p>The adjustment catalogue:</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MATURE_SYSTEM</td>
+<td>Mature system, certified &gt; 3 years</td>
+<td>−10</td>
+</tr>
+<tr>
+<td>PRIOR_KNOWLEDGE</td>
+<td>Body already audits the client to another standard</td>
+<td>−10</td>
+</tr>
+<tr>
+<td>REPETITIVE</td>
+<td>Highly repetitive / low-complexity processes</td>
+<td>−10</td>
+</tr>
+<tr>
+<td>AUTOMATION</td>
+<td>High degree of automation</td>
+<td>−5</td>
+</tr>
+<tr>
+<td>SMALL_SITE</td>
+<td>Small physical site relative to headcount</td>
+<td>−5</td>
+</tr>
+<tr>
+<td>SIMPLE_TEMP_STAFF</td>
+<td>Large share of staff doing simple identical tasks</td>
+<td>−10</td>
+</tr>
+<tr>
+<td>REMOTE_ICT</td>
+<td>Portion audited remotely (IAF MD 4)</td>
+<td>−10</td>
+</tr>
+<tr>
+<td>COMPLEX_LOGISTICS</td>
+<td>Complicated logistics / multiple buildings</td>
+<td>+10</td>
+</tr>
+<tr>
+<td>LANGUAGES</td>
+<td>Interpreters required</td>
+<td>+20</td>
+</tr>
+<tr>
+<td>LARGE_SITE</td>
+<td>Very large site for the headcount</td>
+<td>+10</td>
+</tr>
+<tr>
+<td>REGULATED</td>
+<td>Highly regulated / high legal load</td>
+<td>+15</td>
+</tr>
+<tr>
+<td>COMPLEX_PROCESSES</td>
+<td>Many unique or complex processes</td>
+<td>+15</td>
+</tr>
+<tr>
+<td>DESIGN_ACTIVITY</td>
+<td>Design &amp; development in scope</td>
+<td>+10</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="several-standards-together-integrated-audits">7.2 Several
+standards together (integrated audits)</h2>
+<ol type="1">
+<li>Compute each standard on its own (7.1).</li>
+<li>Add them up.</li>
+<li>If the client runs an <strong>integrated</strong> management system:
+reduce by the integration percent (default 20%, IAF MD 11 §6.3).</li>
+<li>The result may not be shorter than the largest single standard; if
+it is, it is raised to it (with a warning).</li>
+<li>Round to half a day, minimum 1.</li>
+</ol>
+<h2 id="splitting-into-stages">7.3 Splitting into stages</h2>
+<p>From the initial total <em>T</em>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Formula</th>
+<th>Rounding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stage 1</td>
+<td>T × 30%</td>
+<td>nearest 0.5</td>
+</tr>
+<tr>
+<td>Stage 2</td>
+<td>T − Stage 1</td>
+<td>nearest 0.5</td>
+</tr>
+<tr>
+<td>Surveillance (each)</td>
+<td>T × 1/3</td>
+<td>nearest 0.5, minimum 1</td>
+</tr>
+<tr>
+<td>Recertification</td>
+<td>T × 2/3</td>
+<td>nearest 0.5, minimum 1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Overrides</strong> are applied last. Each needs a
+justification and a value ≥ 0.5 days, otherwise it is ignored.
+Overriding TOTAL re-splits the stages. A TOTAL override more than 30%
+below the computed figure raises a warning.</p>
+<h2 id="which-sites-each-visit-covers">7.4 Which sites each visit
+covers</h2>
+<p>Head office: always. Satellites: ⌈m × √x⌉, where x = number of
+satellites and m is:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Visit</th>
+<th>m</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stage 1, Stage 2, Special</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>Surveillance</td>
+<td>0.6</td>
+</tr>
+<tr>
+<td>Recertification</td>
+<td>0.8</td>
+</tr>
+</tbody>
+</table></div>
+<p>Selection order: head office → satellites by (times already visited,
+fewest first) → (employees, most first) → id. This rotates the sample so
+the whole estate is seen across the cycle, and is deterministic (same
+inputs → same answer).</p>
+<h2 id="fees-the-proposal">7.5 Fees (the proposal)</h2>
+<p>Five rows: Year 1 Stage 1, Year 1 Stage 2, Year 2 Surveillance 1,
+Year 3 Surveillance 2, Year 3 Recertification.</p>
+<p>For each row in year <em>y</em>, index = (1 + annual increase %)^(y −
+1):</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Line</th>
+<th>Quantity × unit</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audit time</td>
+<td>stage mandays × (day rate × index)</td>
+<td>every row</td>
+</tr>
+<tr>
+<td>Travel time</td>
+<td>travel days × (travel day rate × index)</td>
+<td>every row, if travel days &gt; 0</td>
+</tr>
+<tr>
+<td>Travel &amp; subsistence</td>
+<td>1 × expenses per visit (not indexed)</td>
+<td>every row, if &gt; 0</td>
+</tr>
+<tr>
+<td>Application &amp; review fee</td>
+<td>1 × application fee</td>
+<td>Stage 1 only</td>
+</tr>
+<tr>
+<td>Certificate issue</td>
+<td>1 × certificate fee</td>
+<td>Stage 2 only</td>
+</tr>
+<tr>
+<td>Annual maintenance fee</td>
+<td>1 × annual fee</td>
+<td>once per calendar year, not on Stage 1 (so year 3 charges it once
+even with two visits)</td>
+</tr>
+</tbody>
+</table></div>
+<p>All money is rounded to cents, half away from zero. Default fee book:
+day rate 550, travel day rate 275, 1 travel day, 400 expenses, other
+fees 0, 0% increase, currency USD.</p>
+<h2 id="dates">7.6 Dates</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Date</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Certificate issue / decision date</td>
+<td>the office’s calendar date when “Grant certification” is
+pressed</td>
+</tr>
+<tr>
+<td>Expiry</td>
+<td>decision date + 36 months</td>
+</tr>
+<tr>
+<td>Surveillance 1 due</td>
+<td>Stage 2 end date + 12 months (decision date if no Stage 2 date)</td>
+</tr>
+<tr>
+<td>Surveillance 2 due</td>
+<td>Stage 2 end date + 24 months</td>
+</tr>
+<tr>
+<td>Recertification must be complete by</td>
+<td>expiry − 3 months</td>
+</tr>
+<tr>
+<td>Status of a due item</td>
+<td>overdue if past; “due soon” if ≤ 60 days; otherwise scheduled</td>
+</tr>
+<tr>
+<td>Audit notices to client</td>
+<td>6 months, 3 months, 1 month, 1 week before each due date (only the
+latest due step is sent)</td>
+</tr>
+<tr>
+<td>Renewed expiry after recertification</td>
+<td>old expiry + 36 months</td>
+</tr>
+<tr>
+<td>Restore window after expiry</td>
+<td>expiry + 6 months</td>
+</tr>
+<tr>
+<td>Suspension limit</td>
+<td>6 months from suspension</td>
+</tr>
+<tr>
+<td>Stage 2 major verification limit</td>
+<td>Stage 2 end + 6 months</td>
+</tr>
+<tr>
+<td>Finding due date</td>
+<td>raise date + 60 days (Major) or + 90 days (Minor); OFI none</td>
+</tr>
+<tr>
+<td>Proposal valid until</td>
+<td>creation date + 60 days</td>
+</tr>
+<tr>
+<td>Invoice due date</td>
+<td>issue date + 30 days</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="invoices-tax-and-status">7.7 Invoices, tax and status</h2>
+<ul>
+<li>Line amount = qty × unit (rounded to cents). Never stored, always
+derived.</li>
+<li>Subtotal = sum of line amounts.</li>
+<li>Tax is grouped <strong>per rate</strong>: for each rate, tax = (sum
+of line amounts at that rate) × rate, rounded once. This avoids 1–2 cent
+drift.</li>
+<li>Total = subtotal + tax. Paid = sum of payments. Balance = total −
+paid.</li>
+<li>Base total = total × frozen FX rate.</li>
+</ul>
+<p>Status, checked in this order:</p>
+<ol type="1">
+<li>Void → <strong>Void</strong>. 2. Draft or no issue date →
+<strong>Draft</strong>. 3. Credit note (negative total) →
+<strong>Issued</strong>. 4. Balance ≤ 0.005 → <strong>Paid</strong>. 5.
+Past due date → <strong>Overdue</strong> (even if part-paid: a late
+invoice is a collections problem). 6. Some payment → <strong>Part
+paid</strong>. 7. Otherwise <strong>Issued</strong>.</li>
+</ol>
+<p><strong>Credit note:</strong> the invoice’s lines with negative
+quantities (unit prices stay positive). Issuing it posts an “offset”
+payment against the parent invoice.</p>
+<p><strong>Receivables:</strong> credit notes are excluded from the
+totals (their effect is already in the parent’s “paid”). Billed = sum of
+totals; Settled = sum paid; Outstanding = sum of balances; Overdue =
+balances of overdue invoices.</p>
+<p><strong>Ageing buckets</strong> (days past due): Not yet due (0),
+1–30, 31–60, 60+.</p>
+<h2 id="dunning-payment-reminders">7.8 Dunning (payment reminders)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>When (relative to due date)</th>
+<th>Tone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BEFORE_7</td>
+<td>7 days before</td>
+<td>notice</td>
+</tr>
+<tr>
+<td>ON_DUE</td>
+<td>on the due date</td>
+<td>notice</td>
+</tr>
+<tr>
+<td>AFTER_7</td>
+<td>7 days after</td>
+<td>chase</td>
+</tr>
+<tr>
+<td>AFTER_30</td>
+<td>30 days after</td>
+<td>chase</td>
+</tr>
+<tr>
+<td>AFTER_60</td>
+<td>60 days after — final notice</td>
+<td>final</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rules: only Issued, Overdue, Part-paid invoices are chased. Only the
+<strong>most advanced</strong> due step is sent, and never a step
+earlier than one already sent (no “final notice, then polite reminder”).
+A payment that makes the invoice Paid simply ends the sequence. Offsets
+can be configured per body; malformed settings fall back to the
+defaults.</p>
+<h2 id="sales-pipeline-arithmetic">7.9 Sales pipeline arithmetic</h2>
+<ul>
+<li>Weighted value = round(estimated value × stage probability ÷
+100).</li>
+<li>Column value = sum of estimated values; column weighted = sum of
+weighted values.</li>
+<li>Forecast = sum of weighted values of <strong>open</strong> columns
+only. Won money is revenue, not pipeline.</li>
+<li>Over limit = WIP limit &gt; 0 and count &gt; WIP limit.</li>
+<li>Stale = next action date passed, or days in column &gt;
+stale-after.</li>
+<li>Won/lost cards disappear from the board 60 days after they entered
+that column.</li>
+</ul>
+<h2 id="staff-payouts">7.10 Staff payouts</h2>
+<ul>
+<li><strong>Audit days:</strong> for each completed visit, the team days
+(logged, or planned mandays if none logged) are split evenly among paid
+team members (team leader, auditor, technical expert; observers are not
+paid). Line = share × person’s audit-day rate.</li>
+<li><strong>Review fee:</strong> each technical review and decision
+earns the reviewer’s review fee. The application review is office work
+(not paid per review).</li>
+<li><strong>Commission:</strong> on each payment actually received (not
+credit-note offsets), the cycle owner earns commission % × amount, in
+the invoice currency.</li>
+<li>Each line has a unique source key, so running accruals twice creates
+nothing new. A person with no rate earns no line until a rate is
+set.</li>
+<li>Statuses: Pending → Approved → Paid; Void possible from
+Pending/Approved. Paid is final (correct with an adjustment). Totals are
+per currency (never adding taka to dollars).</li>
+</ul>
+<h2 id="competence-standing">7.11 Competence standing</h2>
+<ul>
+<li>Red: induction missing; auditor never witnessed or witness overdue;
+evaluation overdue; a record expired (unless renewed).</li>
+<li>Amber: witness/evaluation/record due within 60 days; no performance
+evaluation yet; no IAF codes for auditing/review; IAF allocations
+expiring within 60 days.</li>
+<li>Standing: any red → <strong>Action needed</strong>; any amber →
+<strong>Due soon</strong>; none → <strong>In order</strong>.</li>
+</ul>
+<h1 id="worked-examples-walking-through-the-system">8. Worked examples:
+walking through the system</h1>
+<p>Each example below is a click-by-click tour of IINONE. Every step
+tells you five things:</p>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> the person and role doing the step.</span></li>
+<li><strong>Where:</strong><span> the screen, menu and section, written as a
+path, e.g. <em>Registers › Certifications › Meghna Textiles › Overview
+tab</em>.</span></li>
+<li><strong>Click:</strong><span> the exact buttons, shown like
+<code>Grant certification</code>.</span></li>
+<li><strong>System checks:</strong><span> what IINONE requires or verifies
+before letting the step happen (the approvals and the 17021
+guards).</span></li>
+<li><strong>Result:</strong><span> what the system creates and the state of
+the cycle afterwards.</span></li>
+</ul>
+</div>
+<p>All numbers were produced by IINONE’s own calculation engine, so they
+match the screens.</p>
+<h2 id="where-things-are-on-screen">8.1 Where things are on screen</h2>
+<p><strong>Staff side (left menu).</strong></p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Menu group</th>
+<th>Items</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Work</td>
+<td>My work · Reviews · Appeals &amp; complaints</td>
+<td>Your own worklist; reviews and decisions waiting on you; cases</td>
+</tr>
+<tr>
+<td>Registers</td>
+<td>Certifications · Clients · Audits · Findings · Diary ·
+Competence</td>
+<td>Every cycle, client, visit, finding, appointment and staff
+competence file</td>
+</tr>
+<tr>
+<td>Commercial</td>
+<td>Pipeline · Receivables · Payouts</td>
+<td>Sales board; money owed to the body; money the body owes staff</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>Templates · Settings</td>
+<td>Forms; body details, people, fee book, schemes, workflow</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Inside a certification file</strong> (open it from
+<em>Registers › Certifications</em>, from <em>Pipeline</em>, or from
+<em>My work</em>):</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Part</th>
+<th>What is there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Header</strong></td>
+<td>Reference, state, open-majors badge, the lifecycle stepper, and the
+<strong>action bar</strong>: “Waiting on <em>role</em> ·
+<em>people</em>” and one button per move you are allowed to make. A
+blocked button shows the reason and a link to the tab where it is
+fixed.</td>
+</tr>
+<tr>
+<td><strong>Overview</strong> tab</td>
+<td>Scope, Sites (<code>Add site</code>), Impartiality risk register
+(<code>Record risk</code>), Reviews and decisions
+(<code>Record review</code>), Appeals and complaints, Audit trail</td>
+</tr>
+<tr>
+<td><strong>Documents</strong> tab</td>
+<td>Application form, audit plan and audit report forms
+(<code>Start</code>, then submit), files from the client, issued
+records</td>
+</tr>
+<tr>
+<td><strong>Audit programme</strong> tab</td>
+<td>The APR workbench: sites, standards, duration factors, overrides,
+rates, fee schedule, derivation; <code>Save draft</code>,
+<code>Save as new version</code>, <code>Approve programme</code>;
+version history</td>
+</tr>
+<tr>
+<td><strong>Proposal</strong> tab</td>
+<td><code>Draft proposal</code> / <code>New version</code>,
+<code>Mark as sent</code>, <code>Client accepted</code>,
+<code>Client declined</code>, <code>Print / save PDF</code></td>
+</tr>
+<tr>
+<td><strong>Invoices</strong> tab</td>
+<td>Billed / Settled / Outstanding / Overdue;
+<code>Generate from fee schedule</code>; each invoice:
+<code>Issue invoice</code>, email, payment link,
+<code>Credit note</code>, <code>Record payment</code>, void</td>
+</tr>
+<tr>
+<td><strong>Audits &amp; findings</strong> tab</td>
+<td>One panel per visit: sampled sites, Audit team
+(<code>Appoint</code>), audit days, Audit plan with the client
+(<code>Write plan</code>, “How the client agreed”), findings
+(<code>Raise</code>; status + <code>Save</code>), Conclusion
+(<code>Write report</code>, <code>Report audit complete</code>)</td>
+</tr>
+<tr>
+<td><strong>Certificate</strong> tab</td>
+<td>Certificate, annex of sites, “What keeps it in force” (surveillance
+and recertification dates)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Client side (portal menu):</strong> Overview · Application ·
+Audits · Findings · Appointments · Documents · Invoices · Appeals &amp;
+complaints · Your organisation.</p>
+<p><strong>Hand-offs.</strong> After every move the action bar changes
+to “Waiting on …” the next role, and those people get an email and see
+the file in <em>Work › My work</em> (reviewers and decision makers also
+in <em>Work › Reviews</em>).</p>
+<h2
+id="example-1-meghna-textiles-a-single-site-iso-9001-certification">Example
+1 — Meghna Textiles: a single-site ISO 9001 certification</h2>
+<p><strong>Cast:</strong> <span class="who sales">Sara</span> (Business
+Development), <span class="who client">Anwar</span> (Client), <span
+class="who scheme">Farhana</span> (Scheme Manager), <span
+class="who auditor">Kamal</span> (Auditor / Team Leader), <span
+class="who tech">Tanvir</span> (Technical Reviewer), <span
+class="who decision">Rashed</span> (Decision Maker), <span
+class="who admin">Imran</span> (Certification Administrator).</p>
+<p><strong>Facts:</strong> Meghna Textiles Ltd, one factory, 120
+employees, knitted garments, IAF code 4 (Textiles). They want ISO
+9001.</p>
+<h3 id="step-1-the-enquiry-becomes-a-lead">Step 1 — The enquiry becomes
+a lead</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who client">Anwar</span> (public,
+no login), then <span class="who sales">Sara</span> (Business
+Development).</span></li>
+<li><strong>Where:</strong><span> Anwar: the public page
+<code>/grs/enquire</code>. Sara: <em>Commercial › Pipeline</em>.</span></li>
+<li><strong>Click:</strong><span> Anwar fills the enquiry form (120 employees)
+and submits. Sara drags the card from <strong>New enquiry</strong> to
+<strong>Contacted</strong>, then <strong>Qualified</strong>, and on the
+card sets <em>Estimated value</em> USD 15,540 and <em>Next action</em>
+20 Jan “send application”. (Staff can also create a lead themselves with
+<code>New lead</code> › <code>Create lead</code> on the Pipeline or
+Certifications page.)</span></li>
+<li><strong>System checks:</strong><span> only an organisation name is
+required.</span></li>
+<li><strong>Result:</strong><span> organisation created; one <strong>head
+office</strong> site with 120 people; a cycle with a yearly reference
+number in state <strong>Lead</strong>; a card on the board. The
+Qualified column shows weighted value round(15,540 × 45%) =
+<strong>6,993</strong>. If Sara does nothing until 29 Jan the card shows
+“9 days overdue” and counts as stale.</span></li>
+</ul>
+</div>
+<h3 id="step-2-convert-to-application-and-invite-the-client">Step 2 —
+Convert to application and invite the client</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who sales">Sara</span>.</span></li>
+<li><strong>Where:</strong><span> open the card (or <em>Registers ›
+Certifications › Meghna Textiles</em>) → header action bar. Then
+<em>Registers › Clients › Meghna Textiles</em>.</span></li>
+<li><strong>Click:</strong><span> <code>Convert to application</code> in the
+action bar. On the client page: <code>Invite to the portal</code>.</span></li>
+<li><strong>System checks:</strong><span> role must be Business Development or
+Admin.</span></li>
+<li><strong>Result:</strong><span> state <strong>Application in
+progress</strong>; action bar now says <em>Waiting on Client</em>. Anwar
+receives a single-use set-password link (if no email provider is
+configured, the link is kept in the outbox and shown in the app).</span></li>
+</ul>
+</div>
+<h3 id="step-3-the-client-submits-the-application">Step 3 — The client
+submits the application</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who client">Anwar</span>.</span></li>
+<li><strong>Where:</strong><span> Portal › <strong>Application</strong>.</span></li>
+<li><strong>Click:</strong><span> fills legal details, scope “Design and
+manufacture of knitted garments”, standard ISO 9001, one shift; saves
+drafts as he goes; then <code>Submit application</code>.</span></li>
+<li><strong>System checks:</strong><span> the form must be complete enough to
+submit (it is the only form a client may edit).</span></li>
+<li><strong>Result:</strong><span> the form is frozen; scope and standard are
+copied onto the cycle (“Scope and standards taken from the application”
+in the audit trail); the cycle moves <strong>automatically</strong> to
+<strong>Application under review</strong>. Farhana gets a hand-off
+email.</span></li>
+</ul>
+</div>
+<h3 id="step-4-application-review-and-acceptance">Step 4 — Application
+review and acceptance</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who scheme">Farhana</span> (an
+Application Reviewer could also do this).</span></li>
+<li><strong>Where:</strong><span> the cycle → <strong>Overview</strong> tab ›
+<em>Reviews and decisions</em>; then the header action bar.</span></li>
+<li><strong>Click:</strong><span> <code>Record review</code> with type
+<em>Application review</em>, outcome <strong>Approved</strong>, note
+“Accredited for ISO 9001 in IAF 4; Kamal competent”. Then
+<code>Accept application</code>.</span></li>
+<li><strong>System checks:</strong><span> “Accept application” stays blocked
+until an <strong>approved</strong> application review exists (§9.1.2).
+Alternatives in the bar: <code>Return for more information</code> (back
+to the client) or <code>Decline application</code> (Scheme Manager only
+→ Refused).</span></li>
+<li><strong>Result:</strong><span> state <strong>Audit programme
+(APR)</strong>.</span></li>
+</ul>
+</div>
+<h3 id="step-5-build-and-approve-the-audit-programme-apr">Step 5 — Build
+and approve the audit programme (APR)</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who scheme">Farhana</span>.</span></li>
+<li><strong>Where:</strong><span> the cycle → <strong>Audit programme</strong>
+tab.</span></li>
+<li><strong>Click:</strong><span> in <em>Sites, personnel and shifts</em>
+check the head office (120); in <em>Standards in scope</em> ISO 9001; in
+<em>Duration factors</em> tick “High number of unique or complex
+processes” (+15%); in <em>Rates</em> enter the fee inputs below;
+<code>Save draft</code>; read the <em>Derivation</em>; then
+<code>Approve programme</code>.</span></li>
+<li><strong>System checks:</strong><span> the draft must have more than 0
+mandays; only a <strong>Scheme Manager</strong> can approve; the
+derivation warns if a duration table is unverified (sign it off in
+<em>Settings › Schemes</em>).</span></li>
+<li><strong>Result:</strong><span> APR v1 <strong>Approved</strong> and
+frozen; any later change needs <code>Save as new version</code>. The
+organisation’s sites are now <strong>locked</strong>.</span></li>
+</ul>
+</div>
+<p>The derivation shown on the tab:</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>Rule</th>
+<th>From</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>120 employees across 1 site</td>
+<td>IAF MD 5:2019 Table QMS (band ≤125)</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Increases: complex processes +15%</td>
+<td>IAF MD 5 §9.1.2</td>
+<td>7</td>
+<td>8.05</td>
+</tr>
+<tr>
+<td>Rounded to nearest half day</td>
+<td>Quoting policy</td>
+<td>8.05</td>
+<td><strong>8</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Stage split from T = 8:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Working</th>
+<th>Mandays</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stage 1</td>
+<td>8 × 0.30 = 2.4 → nearest 0.5</td>
+<td><strong>2.5</strong></td>
+</tr>
+<tr>
+<td>Stage 2</td>
+<td>8 − 2.5</td>
+<td><strong>5.5</strong></td>
+</tr>
+<tr>
+<td>Surveillance (each)</td>
+<td>8 ÷ 3 = 2.667 → 0.5</td>
+<td><strong>2.5</strong></td>
+</tr>
+<tr>
+<td>Recertification</td>
+<td>8 × 2/3 = 5.333 → 0.5</td>
+<td><strong>5.5</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Fee inputs: day rate 550, travel 1 day × 275, expenses 400,
+application fee 500, certificate fee 300, annual fee 200, annual
+increase 5%.</p>
+<h3 id="step-6-issue-and-send-the-proposal">Step 6 — Issue and send the
+proposal</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who sales">Sara</span>.</span></li>
+<li><strong>Where:</strong><span> header action bar, then the
+<strong>Proposal</strong> tab.</span></li>
+<li><strong>Click:</strong><span> <code>Issue proposal</code> (action bar). On
+the Proposal tab: <code>Draft proposal</code>, check it,
+<code>Print / save PDF</code> if needed, then
+<code>Mark as sent</code>.</span></li>
+<li><strong>System checks:</strong><span> “Issue proposal” needs an
+<strong>approved</strong> APR. Sending supersedes any older
+version.</span></li>
+<li><strong>Result:</strong><span> state <strong>Proposal issued</strong>;
+proposal v1 <strong>Sent</strong>, valid for 60 days; a snapshot of
+exactly what was quoted is frozen.</span></li>
+</ul>
+</div>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Row</th>
+<th>Lines</th>
+<th>Total (USD)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Year 1 — Stage 1</td>
+<td>Audit 2.5 × 550 = 1,375; Travel 1 × 275; T&amp;S 400; Application
+fee 500</td>
+<td><strong>2,550.00</strong></td>
+</tr>
+<tr>
+<td>Year 1 — Stage 2</td>
+<td>Audit 5.5 × 550 = 3,025; Travel 275; T&amp;S 400; Certificate 300;
+Annual 200</td>
+<td><strong>4,200.00</strong></td>
+</tr>
+<tr>
+<td>Year 2 — Surveillance 1</td>
+<td>Audit 2.5 × 577.50 = 1,443.75; Travel 1 × 288.75; T&amp;S 400;
+Annual 200</td>
+<td><strong>2,332.50</strong></td>
+</tr>
+<tr>
+<td>Year 3 — Surveillance 2</td>
+<td>Audit 2.5 × 606.38 = 1,515.94; Travel 303.19; T&amp;S 400; Annual
+200</td>
+<td><strong>2,419.13</strong></td>
+</tr>
+<tr>
+<td>Year 3 — Recertification</td>
+<td>Audit 5.5 × 606.38 = 3,335.06; Travel 303.19; T&amp;S 400 (annual
+already charged in year 3)</td>
+<td><strong>4,038.25</strong></td>
+</tr>
+<tr>
+<td><strong>Three-year total</strong></td>
+<td></td>
+<td><strong>15,539.88</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Year 2 and 3 rates: 550 × 1.05 = 577.50; 550 × 1.05² = 606.375 →
+606.38. Travel: 275 × 1.05 = 288.75; 275 × 1.05² = 303.19. Expenses are
+not indexed.</p>
+<h3 id="step-7-impartiality-risk-then-the-client-accepts">Step 7 —
+Impartiality risk, then the client accepts</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who scheme">Farhana</span>, then
+<span class="who client">Anwar</span>.</span></li>
+<li><strong>Where:</strong><span> Farhana: <strong>Overview</strong> tab ›
+<em>Impartiality risk register</em>. Anwar: Portal ›
+<strong>Overview</strong> (the proposal card).</span></li>
+<li><strong>Click:</strong><span> Farhana <code>Record risk</code>: “No prior
+relationship; Kamal has no link with Meghna. Likelihood 1, impact 1.
+Treatment: none required.” Anwar opens the proposal and clicks
+<code>Sign and accept</code>. (He could also click <code>Decline</code>.
+If the client accepts by email instead, Sara clicks
+<code>Client accepted</code> on the Proposal tab.)</span></li>
+<li><strong>System checks:</strong><span> acceptance is refused if the
+proposal is past its valid-until date. Moving to Contracted needs at
+least one impartiality risk (§5.2).</span></li>
+<li><strong>Result:</strong><span> five <strong>draft invoices</strong> are
+created (one per fee row); the cycle moves
+<strong>automatically</strong> to <strong>Contracted</strong>; a
+<strong>Stage 1 visit</strong> of 2.5 mandays is planned on the head
+office.</span></li>
+</ul>
+</div>
+<p>If Farhana had not recorded the risk, the proposal would still be
+accepted and invoiced, but the cycle stays at Proposal and the action
+bar says: “Record the impartiality risk assessment for this client
+before contracting (ISO 17021-1 §5.2).”</p>
+<h3 id="step-8-billing-and-payments">Step 8 — Billing and payments</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who admin">Imran</span> (Admin;
+Sales can also do this).</span></li>
+<li><strong>Where:</strong><span> the cycle → <strong>Invoices</strong> tab →
+the Stage 2 draft invoice. Later <em>Commercial › Receivables</em> for
+the body-wide view.</span></li>
+<li><strong>Click:</strong><span> on the draft set <em>Tax label</em> VAT and
+<em>Tax rate percent</em> 15 (edit lines if needed);
+<code>Issue invoice</code> on 20 Mar 2026; email it or create a payment
+link. When money arrives: <code>Record payment</code>.</span></li>
+<li><strong>System checks:</strong><span> invoice lines are copied from the
+accepted proposal; status is calculated from payments, never typed.</span></li>
+<li><strong>Result:</strong><span> the invoice below; dunning starts by
+itself.</span></li>
+</ul>
+</div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>USD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Subtotal (3,025 + 275 + 400 + 300 + 200)</td>
+<td>4,200.00</td>
+</tr>
+<tr>
+<td>VAT 15% on 4,200.00</td>
+<td>630.00</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>4,830.00</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Due date = 20 Mar + 30 days = <strong>19 Apr 2026</strong>.
+Reminders: 12 Apr (7 days before), 19 Apr (due today), 26 Apr (7 days
+late), 19 May (30 days), 18 Jun (final notice).</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Date</th>
+<th>Event</th>
+<th>Paid</th>
+<th>Balance</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15 Apr</td>
+<td><code>Record payment</code> USD 2,000, bank transfer</td>
+<td>2,000.00</td>
+<td>2,830.00</td>
+<td>Part paid</td>
+</tr>
+<tr>
+<td>20 Apr</td>
+<td>nothing paid, due date passed</td>
+<td>2,000.00</td>
+<td>2,830.00</td>
+<td><strong>Overdue</strong> (overdue wins)</td>
+</tr>
+<tr>
+<td>26 Apr</td>
+<td>hourly sweep sends the 7-days-late chase</td>
+<td></td>
+<td></td>
+<td>Overdue</td>
+</tr>
+<tr>
+<td>2 May</td>
+<td><code>Record payment</code> USD 2,830</td>
+<td>4,830.00</td>
+<td>0.00</td>
+<td><strong>Paid</strong> — reminders stop</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sara owns the cycle and has 5% commission: she earns 5% × 2,000 =
+<strong>100.00</strong> and 5% × 2,830 = <strong>141.50</strong>
+(visible under <em>Commercial › Payouts</em>).</p>
+<h3 id="step-9-stage-1-team-and-start">Step 9 — Stage 1 team and
+start</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who scheme">Farhana</span>.</span></li>
+<li><strong>Where:</strong><span> the cycle → <strong>Audits &amp;
+findings</strong> tab › Stage 1 panel › <em>Audit team</em>; then the
+action bar.</span></li>
+<li><strong>Click:</strong><span> choose Kamal, team role <em>Team
+leader</em>, <code>Appoint</code>. Then <code>Start Stage 1</code>.</span></li>
+<li><strong>System checks:</strong><span> on appoint — Kamal is recorded as
+competent for ISO 9001 (§7.1) and has no live declaration against Meghna
+(§5.2.2). On start — the Stage 1 visit has a team leader.</span></li>
+<li><strong>Result:</strong><span> state <strong>Stage 1 audit</strong>;
+action bar waits on the Auditor.</span></li>
+</ul>
+</div>
+<h3 id="step-10-stage-1-audit">Step 10 — Stage 1 audit</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who auditor">Kamal</span>.</span></li>
+<li><strong>Where:</strong><span> <strong>Audits &amp; findings</strong> tab ›
+Stage 1 panel; the Stage 1 report form under <em>Conclusion</em>.</span></li>
+<li><strong>Click:</strong><span> log audit days (1 day on 2 Feb, 1 day on 3
+Feb; date, location, mandays in quarter steps); <code>Raise</code> S1-01
+<em>Minor</em> “Quality objectives not measurable”;
+<code>Write report</code> and submit it;
+<code>Report audit complete</code> (dates default to the logged days);
+then in the action bar
+<code>Stage 1 complete, proceed to Stage 2</code>.</span></li>
+<li><strong>System checks:</strong><span> Stage 1 needs <strong>no</strong>
+client-agreed plan (the standard’s exception). Report complete needs a
+team leader and IAF 4 coverage for ISO 9001. Proceeding needs Stage 1
+complete and reported and <strong>no open Stage 1 majors</strong>.</span></li>
+<li><strong>Result:</strong><span> state <strong>Stage 2 audit</strong>; a
+Stage 2 visit (5.5 mandays) is planned automatically.</span></li>
+</ul>
+</div>
+<h3 id="step-11-stage-2-team-and-audit-plan">Step 11 — Stage 2 team and
+audit plan</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who scheme">Farhana</span>
+appoints, <span class="who auditor">Kamal</span> sends the plan, <span
+class="who client">Anwar</span> agrees.</span></li>
+<li><strong>Where:</strong><span> <strong>Audits &amp; findings</strong> tab ›
+Stage 2 panel › <em>Audit team</em> and <em>Audit plan with the
+client</em>. Anwar: Portal › <strong>Audits</strong>.</span></li>
+<li><strong>Click:</strong><span> Farhana <code>Appoint</code> Kamal (Team
+leader), Nadia (Auditor), a trainee (Observer). Kamal
+<code>Write plan</code> (dates, team, sites) and submits it — this
+emails it to the client. Anwar <code>Agree the plan</code>. (If he
+agrees by phone or email, staff fill in <em>How the client
+agreed</em>.)</span></li>
+<li><strong>System checks:</strong><span> §9.2.3 — every visit except Stage 1
+needs the plan <strong>sent and agreed</strong> before it can be
+reported complete. Once sent, the team is <strong>frozen</strong>;
+changing it means reopening the plan and getting agreement again.</span></li>
+<li><strong>Result:</strong><span> plan status <strong>Plan
+agreed</strong>.</span></li>
+</ul>
+</div>
+<h3 id="step-12-stage-2-audit-and-findings">Step 12 — Stage 2 audit and
+findings</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who auditor">Kamal</span> and
+Nadia, then <span class="who client">Anwar</span>, then <span
+class="who auditor">Kamal</span> again.</span></li>
+<li><strong>Where:</strong><span> <strong>Audits &amp; findings</strong> tab ›
+Stage 2 panel. Anwar: Portal › <strong>Findings</strong>.</span></li>
+<li><strong>Click:</strong><span> log days 3–5 Mar 2026; <code>Raise</code>
+the three findings below; <code>Write report</code>,
+<code>Report audit complete</code> (actual end 5 Mar). Anwar opens S2-01
+and S2-02, enters correction, root cause and corrective action, attaches
+evidence, <code>Submit response</code>. Kamal sets S2-01 to
+<strong>Closed</strong> and S2-02 to <strong>Evidence verified</strong>,
+<code>Save</code> each.</span></li>
+<li><strong>System checks:</strong><span> a Major/Minor cannot be
+<strong>Closed</strong> without all three fields (§9.4.9–9.4.10). A
+client response can only reach “Response submitted”; only the auditor
+verifies or closes (§9.4.5).</span></li>
+<li><strong>Result:</strong><span> findings as below; the header’s “1 major
+open” badge disappears when S2-01 closes.</span></li>
+</ul>
+</div>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Ref</th>
+<th>Type</th>
+<th>Finding</th>
+<th>Due</th>
+<th>Final status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S2-01</td>
+<td><strong>Major</strong></td>
+<td>No internal audits performed in the last 12 months</td>
+<td>+60 days</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>S2-02</td>
+<td>Minor</td>
+<td>Calibration record missing for gauge #4</td>
+<td>+90 days</td>
+<td>Evidence verified</td>
+</tr>
+<tr>
+<td>S2-03</td>
+<td>OFI</td>
+<td>Consider digitising the maintenance log</td>
+<td>—</td>
+<td>no action needed</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="step-13-submit-for-technical-review">Step 13 — Submit for
+technical review</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who auditor">Kamal</span>.</span></li>
+<li><strong>Where:</strong><span> header action bar.</span></li>
+<li><strong>Click:</strong><span>
+<code>Submit for technical review</code>.</span></li>
+<li><strong>System checks:</strong><span> Stage 2 complete and reported, not
+dated before Stage 1 ended (§9.3.1).</span></li>
+<li><strong>Result:</strong><span> state <strong>Technical review</strong>;
+Tanvir is emailed and sees it in <em>Work › Reviews</em> under “Yours to
+take”. Kamal, Nadia and the observer appear there as
+<strong>barred</strong>.</span></li>
+</ul>
+</div>
+<h3 id="step-14-technical-review">Step 14 — Technical review</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who tech">Tanvir</span>.</span></li>
+<li><strong>Where:</strong><span> <em>Work › Reviews</em> → the file →
+<strong>Overview</strong> tab › <em>Reviews and decisions</em>; then the
+action bar.</span></li>
+<li><strong>Click:</strong><span> <code>Record review</code>, type
+<em>Technical review</em>, outcome <strong>Approved</strong>. Then
+<code>Technical review passed</code>. (Or
+<code>Return to audit team</code> → back to Stage 2, reusing the same
+visit.)</span></li>
+<li><strong>System checks:</strong><span> Tanvir is not on any audit team of
+this cycle (§9.5); he holds a review allocation for ISO 9001 × IAF 4; no
+open majors; latest technical review is Approved.</span></li>
+<li><strong>Result:</strong><span> state <strong>Certification
+decision</strong>. If Kamal had tried: “Technical review cannot be
+carried out by a member of the audit team (ISO 17021-1 §9.5).”</span></li>
+</ul>
+</div>
+<h3 id="step-15-certification-decision">Step 15 — Certification
+decision</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who decision">Rashed</span>.</span></li>
+<li><strong>Where:</strong><span> <strong>Overview</strong> tab › <em>Reviews
+and decisions</em>; then the action bar.</span></li>
+<li><strong>Click:</strong><span> <code>Record review</code>, type
+<em>Certification decision</em>, outcome <strong>Approved</strong>. Then
+<code>Grant certification</code> on 15 Mar 2026.</span></li>
+<li><strong>System checks (in order):</strong><span> Rashed not on the team
+and not the technical reviewer ✓ · no open appeal ✓ · no open majors
+(S2-01 closed) ✓ · every minor has a verified plan (S2-02 Evidence
+verified) ✓ · S2-01 closed within 6 months of 5 Mar ✓ · technical review
+approved ✓ · decision recorded ✓.</span></li>
+<li><strong>Result:</strong><span> state <strong>Certified</strong>;
+certificate <strong>GRS/QM/2026/0001</strong> (sequence depends on prior
+certificates) issued 15 Mar 2026, expiring <strong>15 Mar 2029</strong>,
+visible on the <strong>Certificate</strong> tab and in the client’s
+Portal › Documents.</span></li>
+</ul>
+</div>
+<p>The <strong>Certificate</strong> tab › <em>What keeps it in
+force</em>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Due date</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Surveillance audit 1</td>
+<td>5 Mar 2027</td>
+<td>Stage 2 end + 12 months</td>
+</tr>
+<tr>
+<td>Surveillance audit 2</td>
+<td>5 Mar 2028</td>
+<td>Stage 2 end + 24 months</td>
+</tr>
+<tr>
+<td>Recertification complete</td>
+<td>15 Dec 2028</td>
+<td>Expiry − 3 months</td>
+</tr>
+<tr>
+<td>Certificate expires</td>
+<td>15 Mar 2029</td>
+<td>Decision + 36 months</td>
+</tr>
+</tbody>
+</table></div>
+<p>The hourly sweep emails Anwar about surveillance 1 on 5 Sep 2026 (6
+months), 5 Dec 2026 (3 months), 5 Feb 2027 (1 month) and 26 Feb 2027 (1
+week).</p>
+<h3 id="step-16-staff-payouts">Step 16 — Staff payouts</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who admin">Imran</span>.</span></li>
+<li><strong>Where:</strong><span> <em>Commercial › Payouts</em>; a person’s
+statement; <em>Payment run</em>.</span></li>
+<li><strong>Click:</strong><span> review the new lines raised from completed
+work; <code>Approve</code> (or <code>Approve all pending</code>); after
+paying, <code>Mark paid</code> in the payment run.</span></li>
+<li><strong>System checks:</strong><span> each line has a unique source key
+(no double accrual); observers are unpaid; a person with no rate gets no
+line until a rate is set.</span></li>
+<li><strong>Result:</strong><span> Stage 2 had 5.5 team days split between the
+two paid members → 2.75 days each. At USD 150 per day Kamal earns 2.75 ×
+150 = <strong>412.50</strong>. Tanvir earns his review fee for the
+technical review; Rashed earns his for the decision; Sara’s commission
+lines from Step 8 appear here too.</span></li>
+</ul>
+</div>
+<h3 id="step-17-the-following-years">Step 17 — The following years</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who scheme">Farhana</span>, the
+audit team, <span class="who decision">Rashed</span>.</span></li>
+<li><strong>Where:</strong><span> header action bar and <strong>Audits &amp;
+findings</strong> tab, exactly as in Stage 2.</span></li>
+<li><strong>Click:</strong><span> Feb 2027:
+<code>Open surveillance audit</code> → a fresh 2.5-manday visit is
+planned → appoint team, send plan, client agrees, audit, report complete
+→ <code>Close surveillance</code>. Year 3:
+<code>Open recertification</code> → 5.5-manday visit → report → Rashed
+records a <em>Certification decision</em> dated after the report →
+<code>Grant recertification</code> (Nov 2028).</span></li>
+<li><strong>System checks:</strong><span> “Close surveillance” needs the visit
+reported and no open majors (and an independent decision if it raised a
+major). “Grant recertification” runs all decision guards, plus within 6
+months of expiry, plus decision after the recertification report.</span></li>
+<li><strong>Result:</strong><span> certificate <strong>version 2</strong>,
+expiry = 15 Mar 2029 + 36 months = <strong>15 Mar 2032</strong>
+(renewing early loses nothing).</span></li>
+</ul>
+</div>
+<h2
+id="example-2-bengal-agro-multi-site-two-standards-integrated">Example 2
+— Bengal Agro: multi-site, two standards, integrated</h2>
+<p><strong>Cast:</strong> <span class="who client">Shirin</span>
+(Client), <span class="who scheme">Farhana</span> (Scheme Manager). This
+example focuses on the Audit programme tab and the calculation.</p>
+<p><strong>Facts:</strong> ISO 9001 + ISO 22000 (3 HACCP studies),
+integrated management system (20%), 2 non-identical shifts.</p>
+<h3 id="step-1-the-client-records-her-sites">Step 1 — The client records
+her sites</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who client">Shirin</span> (or
+staff on her behalf).</span></li>
+<li><strong>Where:</strong><span> Portal › <strong>Your organisation</strong>
+(staff: cycle <strong>Overview</strong> tab › <em>Sites</em> ›
+<code>Add site</code>, or <em>Registers › Clients › Bengal Agro ›
+Sites</em>).</span></li>
+<li><strong>Click:</strong><span> add each site with type, address, employees
+and processes; <code>Save details</code>.</span></li>
+<li><strong>System checks:</strong><span> exactly one head office. Sites can
+be edited only <strong>until the APR is approved</strong>.</span></li>
+<li><strong>Result:</strong><span> the cycle shows <strong>Multi-site</strong>
+automatically (it has satellites). Pricing, planning and the certificate
+adapt on their own.</span></li>
+</ul>
+</div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Site</th>
+<th>Type</th>
+<th>Employees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Head office, Bogura</td>
+<td>Head office</td>
+<td>80</td>
+</tr>
+<tr>
+<td>Mill, Sherpur</td>
+<td>Satellite</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Cold store, Rajshahi</td>
+<td>Satellite</td>
+<td>25</td>
+</tr>
+<tr>
+<td>Depot, Natore</td>
+<td>Satellite</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Temporary harvest camp</td>
+<td>Temporary</td>
+<td>15 (ignored)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="step-2-fill-the-apr-workbench">Step 2 — Fill the APR
+workbench</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who scheme">Farhana</span>.</span></li>
+<li><strong>Where:</strong><span> the cycle → <strong>Audit programme</strong>
+tab.</span></li>
+<li><strong>Click:</strong><span> <em>Standards in scope</em>: ISO 9001 and
+ISO 22000, HACCP studies = 3. <em>Sites, personnel and shifts</em>: 2
+shifts, leave “Identical activities and controls on every shift”
+unticked. Integrated management system: on (20%). <em>Duration
+factors</em> › Reduce: Mature system (−10), Repetitive (−10), Automation
+(−5), Small site (−5), Remote ICT (−10). <code>Save draft</code>.</span></li>
+<li><strong>System checks:</strong><span> reductions are capped at −30% (IAF
+MD 5 §9.1.4); integration may not go below the largest single standard
+(IAF MD 11); unverified tables warn.</span></li>
+<li><strong>Result:</strong><span> the <em>Derivation</em> panel shows every
+step below with its rule; two warnings appear: both tables unverified,
+and “Requested reduction of 40% exceeds the 30% ceiling and was
+capped.”</span></li>
+</ul>
+</div>
+<p><strong>Headcount</strong> = 80 + 40 + 25 + 10 = <strong>155</strong>
+(temporary camp excluded). Satellites x = 3, sample y = ⌈√3⌉ =
+<strong>2</strong> → largest first: Mill (40) and Cold store (25).</p>
+<p><strong>ISO 9001:</strong></p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>Working</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td>QMS band ≤175</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Multi-site</td>
+<td>Mill: QMS(40)=4 × 0.5 = 2; Cold store: QMS(25)=3 × 0.5 = 1.5 →
++3.5</td>
+<td>11.5</td>
+</tr>
+<tr>
+<td>Shifts</td>
+<td>2 non-identical → +10%</td>
+<td>12.65</td>
+</tr>
+<tr>
+<td>Reductions</td>
+<td>−40% requested, capped at −30%</td>
+<td>8.855</td>
+</tr>
+<tr>
+<td>Round</td>
+<td>nearest 0.5</td>
+<td><strong>9</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>ISO 22000:</strong></p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>Working</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td>FSMS band ≤175</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td>HACCP</td>
+<td>3 studies → +2 × 0.5 = +1</td>
+<td>4.5</td>
+</tr>
+<tr>
+<td>Multi-site</td>
+<td>Mill: FSMS(40)=2 × 0.5 = 1; Cold store: FSMS(25)=2 × 0.5 = 1 →
++2</td>
+<td>6.5</td>
+</tr>
+<tr>
+<td>Shifts</td>
+<td>+10%</td>
+<td>7.15</td>
+</tr>
+<tr>
+<td>Reductions</td>
+<td>capped −30%</td>
+<td>5.005</td>
+</tr>
+<tr>
+<td>Round</td>
+<td></td>
+<td><strong>5</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Combined:</strong> 9 + 5 = 14. Integrated −20% → 11.2. Floor
+check: 11.2 ≥ largest single (9) ✓. Round → <strong>11
+mandays</strong>.</p>
+<p><strong>Stages:</strong> Stage 1 = 11 × 0.3 = 3.3 →
+<strong>3.5</strong>; Stage 2 = 11 − 3.5 = <strong>7.5</strong>;
+Surveillance = 3.667 → <strong>3.5</strong>; Recertification = 7.333 →
+<strong>7.5</strong>.</p>
+<h3 id="step-3-sign-off-the-tables-enter-rates-approve">Step 3 — Sign
+off the tables, enter rates, approve</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who scheme">Farhana</span> (table
+sign-off can also be done by the Admin).</span></li>
+<li><strong>Where:</strong><span> <em>Settings › Schemes</em> › QMS and FSMS
+tables; then back to the <strong>Audit programme</strong> tab ›
+<em>Rates</em> and <em>Fee schedule</em>.</span></li>
+<li><strong>Click:</strong><span> sign off each table against the body’s
+controlled copy of IAF MD 5; enter 550/day, 275 travel, 400 expenses,
+application 500, certificate 300, annual 200, no increase;
+<code>Save draft</code>; <code>Approve programme</code>.</span></li>
+<li><strong>System checks:</strong><span> Scheme Manager only; draft saved and
+&gt; 0 mandays.</span></li>
+<li><strong>Result:</strong><span> APR v1 Approved; fee schedule below goes
+into the proposal; sites locked.</span></li>
+</ul>
+</div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Total (USD)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Year 1 Stage 1 (3.5 days)</td>
+<td>3,100.00</td>
+</tr>
+<tr>
+<td>Year 1 Stage 2 (7.5 days)</td>
+<td>5,300.00</td>
+</tr>
+<tr>
+<td>Year 2 Surveillance 1 (3.5)</td>
+<td>2,800.00</td>
+</tr>
+<tr>
+<td>Year 3 Surveillance 2 (3.5)</td>
+<td>2,800.00</td>
+</tr>
+<tr>
+<td>Year 3 Recertification (7.5)</td>
+<td>4,800.00</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>18,800.00</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="step-4-each-visit-samples-its-own-sites">Step 4 — Each visit
+samples its own sites</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> nobody has to choose — <span
+class="who scheme">Farhana</span> sees it.</span></li>
+<li><strong>Where:</strong><span> <strong>Audits &amp; findings</strong> tab ›
+each visit panel › sampled sites (stamped <em>IAF MD 1
+§9.1.2</em>).</span></li>
+<li><strong>Click:</strong><span> nothing; visits are planned on entering
+Contracted / Stage 2 or when surveillance/recertification is
+opened.</span></li>
+<li><strong>System checks:</strong><span> head office always; satellites ⌈m ×
+√3⌉ with m = 1.0 (Stage 1/2), 0.6 (surveillance), 0.8 (recertification)
+— 2 in every case here; order = fewest visits first, then largest, then
+id. Same inputs always give the same sample.</span></li>
+<li><strong>Result:</strong><span> the rotation below. The Depot (smallest) is
+never skipped for long.</span></li>
+</ul>
+</div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Visit</th>
+<th>Sites sampled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stage 1</td>
+<td>Head office, Mill, Cold store</td>
+</tr>
+<tr>
+<td>Stage 2</td>
+<td>Head office, <strong>Depot</strong>, Mill</td>
+</tr>
+<tr>
+<td>Surveillance 1</td>
+<td>Head office, Cold store, Depot</td>
+</tr>
+<tr>
+<td>Surveillance 2</td>
+<td>Head office, Mill, Cold store</td>
+</tr>
+<tr>
+<td>Recertification</td>
+<td>Head office, Depot, Mill</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="step-5-certificate-and-a-late-site-change">Step 5 — Certificate
+and a late site change</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who client">Shirin</span>.</span></li>
+<li><strong>Where:</strong><span> Portal › <strong>Your
+organisation</strong>.</span></li>
+<li><strong>Click:</strong><span> tries to add a fifth site after APR
+approval.</span></li>
+<li><strong>System checks:</strong><span> sites are locked by the approved
+programme.</span></li>
+<li><strong>Result:</strong><span> refused: “The approved audit programme was
+sized on these sites. Start a new APR version, then change them.” Staff
+open the <strong>Audit programme</strong> tab,
+<code>Save as new version</code>, then add the site. When certified, the
+<strong>Certificate</strong> tab shows an annex of all four permanent
+sites (the temporary camp is not listed).</span></li>
+</ul>
+</div>
+<h2
+id="example-3-what-the-guards-stop-an-impartiality-failure-and-an-appeal">Example
+3 — What the guards stop: an impartiality failure and an appeal</h2>
+<p><strong>Cast:</strong> <span class="who tech">Tanvir</span>
+(Technical Reviewer), <span class="who decision">Rashed</span> (Decision
+Maker), <span class="who scheme">Farhana</span> (Scheme Manager), <span
+class="who client">Rifat</span> (Client, Delta Systems, ISO/IEC
+27001).</p>
+<h3 id="step-1-a-reviewer-joins-the-audit-team">Step 1 — A reviewer
+joins the audit team</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who scheme">Farhana</span>.</span></li>
+<li><strong>Where:</strong><span> <strong>Audits &amp; findings</strong> tab ›
+Stage 2 panel › <em>Audit team</em>.</span></li>
+<li><strong>Click:</strong><span> short of auditors, she <code>Appoint</code>s
+Tanvir as <em>Technical expert</em>.</span></li>
+<li><strong>System checks:</strong><span> technical experts need no standard
+competence, so it is allowed — but the team is now part of the
+record.</span></li>
+<li><strong>Result:</strong><span> Tanvir is on the Stage 2 team.</span></li>
+</ul>
+</div>
+<h3 id="step-2-the-same-person-tries-to-review">Step 2 — The same person
+tries to review</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who tech">Tanvir</span>.</span></li>
+<li><strong>Where:</strong><span> <em>Work › Reviews</em> (the file shows
+under <em>Barred to you</em>); <strong>Overview</strong> tab; action
+bar.</span></li>
+<li><strong>Click:</strong><span> <code>Record review</code> (Technical
+review) / <code>Technical review passed</code>.</span></li>
+<li><strong>System checks:</strong><span> §9.5 — anyone on any audit team of
+the cycle is blocked.</span></li>
+<li><strong>Result:</strong><span> refused: “Technical review cannot be
+carried out by a member of the audit team (ISO 17021-1 §9.5).” Removing
+Tanvir from the team is also refused: “This audit is reported complete,
+so its team is part of the record.” Another technical reviewer passes
+it.</span></li>
+</ul>
+</div>
+<h3 id="step-3-the-six-month-rule-blocks-the-grant">Step 3 — The
+six-month rule blocks the grant</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who decision">Rashed</span>.</span></li>
+<li><strong>Where:</strong><span> header action bar.</span></li>
+<li><strong>Click:</strong><span> <code>Grant certification</code> is
+<strong>disabled</strong>; he clicks <code>Refuse certification</code>
+instead (after recording his decision review).</span></li>
+<li><strong>System checks:</strong><span> a Stage 2 major was closed more than
+6 months after Stage 2 ended (§9.5.3.2).</span></li>
+<li><strong>Result:</strong><span> the blocked button reads “A Stage 2 major
+was not verified within six months of the audit. Plan and complete a new
+Stage 2 audit before certifying (ISO 17021-1 §9.5.3.2).” State
+<strong>Refused</strong>.</span></li>
+</ul>
+</div>
+<h3 id="step-4-the-client-appeals">Step 4 — The client appeals</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> <span class="who client">Rifat</span>, then
+<span class="who scheme">Farhana</span>, then an independent
+decider.</span></li>
+<li><strong>Where:</strong><span> Portal › <strong>Appeals &amp;
+complaints</strong>; staff: <em>Work › Appeals &amp; complaints</em> →
+APL-2026-001.</span></li>
+<li><strong>Click:</strong><span> Rifat submits an <em>Appeal against a
+decision</em>. Farhana <code>Validate</code> (assigns a handler) →
+<em>Under investigation</em>; notes go into <em>Investigation and
+progress</em>. The decider chooses <strong>Not upheld</strong>, writes
+reasons, <code>Record decision</code>; then <code>Close</code> with a
+formal notice.</span></li>
+<li><strong>System checks:</strong><span> §9.7.2 / §9.7.7 — Rashed (who took
+the decision), the auditors and the reviewers are all blocked from
+handling or deciding it.</span></li>
+<li><strong>Result:</strong><span> case <strong>Closed</strong>; the client
+receives the formal end-of-process notice.</span></li>
+</ul>
+</div>
+<h3 id="step-5-an-open-appeal-freezes-decisions">Step 5 — An open appeal
+freezes decisions</h3>
+<div class="step">
+<ul>
+<li><strong>Who:</strong><span> any Decision Maker on any cycle.</span></li>
+<li><strong>Where:</strong><span> header action bar.</span></li>
+<li><strong>Click:</strong><span> <code>Grant certification</code> or
+<code>Grant recertification</code>.</span></li>
+<li><strong>System checks:</strong><span> any appeal on the cycle not yet
+Closed.</span></li>
+<li><strong>Result:</strong><span> blocked: “An appeal on this certification
+is still open. Decide and close it first (ISO 17021-1 §9.7).”</span></li>
+</ul>
+</div>
+<h1 id="quick-reference">9. Quick reference</h1>
+<h2 id="the-whole-journey-on-one-page">9.1 The whole journey on one
+page</h2>
+<pre><code>WHO            WHAT                                         STATE AFTER
+Public/Sales   enquiry, board, convert                      APPLICATION
+Client         fill + submit application                    APPLICATION_REVIEW
+App reviewer   record review (Approved), accept             APR
+App reviewer   draft APR (mandays + fees)                   APR
+Scheme mgr     approve APR                                  APR
+Sales          issue proposal, send                         PROPOSAL
+App reviewer   record impartiality risk                     PROPOSAL
+Client/Sales   accept proposal → invoices drafted           CONTRACTED (+Stage 1 planned)
+Scheme mgr     appoint team leader, start Stage 1           STAGE1
+Auditor        days, findings, report, complete, proceed    STAGE2 (+Stage 2 planned)
+Scheme mgr     appoint team; auditor sends plan             STAGE2
+Client         agrees plan; later answers findings          STAGE2
+Auditor        days, findings, report, complete; close NCs  STAGE2
+Auditor        submit for technical review                  TECHNICAL_REVIEW
+Tech reviewer  record review (Approved), pass               DECISION
+Decision maker record decision (Approved), grant            CERTIFIED (+certificate)
+Admin/Sales    issue invoices, record payments              (alongside)
+Scheme mgr     open surveillance (yearly) … close           CERTIFIED
+Scheme mgr     open recertification … DM grants             CERTIFIED (v+1)</code></pre>
+<h2 id="status-lists">9.2 Status lists</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Thing</th>
+<th>Statuses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cycle</td>
+<td>Lead, Application in progress, Application under review, Audit
+programme (APR), Proposal issued, Contracted, Stage 1 audit, Stage 2
+audit, Technical review, Certification decision, Certified,
+Surveillance, Recertification, Suspended, Withdrawn, Refused</td>
+</tr>
+<tr>
+<td>APR</td>
+<td>Draft, Approved</td>
+</tr>
+<tr>
+<td>Proposal</td>
+<td>Draft, Sent, Accepted, Declined, Superseded</td>
+</tr>
+<tr>
+<td>Audit visit</td>
+<td>Planned, Complete</td>
+</tr>
+<tr>
+<td>Audit plan</td>
+<td>No formal plan for Stage 1, Plan not sent, Awaiting client
+agreement, Client objected, Plan agreed</td>
+</tr>
+<tr>
+<td>Finding</td>
+<td>Open, Response submitted, Evidence verified, Closed</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>Pending, Approved, Refused</td>
+</tr>
+<tr>
+<td>Risk</td>
+<td>Open, Treated, Accepted</td>
+</tr>
+<tr>
+<td>Certificate</td>
+<td>Active, Suspended, Withdrawn, Expired</td>
+</tr>
+<tr>
+<td>Invoice</td>
+<td>Draft, Issued, Part paid, Overdue, Paid, Void</td>
+</tr>
+<tr>
+<td>Appointment</td>
+<td>Requested, Confirmed, Completed, Cancelled, No show</td>
+</tr>
+<tr>
+<td>Case</td>
+<td>Received, Under investigation, Decided, Closed</td>
+</tr>
+<tr>
+<td>Payout line</td>
+<td>Pending approval, Approved, Paid, Void</td>
+</tr>
+<tr>
+<td>Competence standing</td>
+<td>In order, Due soon, Action needed</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="common-messages-and-what-to-do">9.3 Common messages and what to
+do</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Message (shortened)</th>
+<th>Why</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Submit the application form first.”</td>
+<td>Form saved but not submitted</td>
+<td>Client (or staff) submits the application form on Documents</td>
+</tr>
+<tr>
+<td>“Complete the application review before building the audit
+programme.”</td>
+<td>No approved application review</td>
+<td>Record Application review = Approved on Overview</td>
+</tr>
+<tr>
+<td>“The audit programme must be approved by the scheme manager
+first.”</td>
+<td>APR still Draft</td>
+<td>Scheme manager approves on APR tab</td>
+</tr>
+<tr>
+<td>“The client has not accepted the proposal yet.”</td>
+<td>Proposal Sent, not Accepted</td>
+<td>Record acceptance on Proposal tab</td>
+</tr>
+<tr>
+<td>“This proposal has passed its validity date.”</td>
+<td>Valid-until passed</td>
+<td>Issue and send a new version</td>
+</tr>
+<tr>
+<td>“Record the impartiality risk assessment…”</td>
+<td>No risk recorded</td>
+<td>Add a risk on Overview</td>
+</tr>
+<tr>
+<td>“Appoint a team leader to the Stage 1 audit first.”</td>
+<td>No team leader</td>
+<td>Audits tab: appoint</td>
+</tr>
+<tr>
+<td>“…is not recorded as competent for ISO 22000 (§7.1)”</td>
+<td>Person lacks the standard</td>
+<td>Settings › People, or appoint as technical expert/observer</td>
+</tr>
+<tr>
+<td>“Impartiality: a relationship with … has been declared…”</td>
+<td>Live declaration</td>
+<td>Choose someone else, or wait for cooling-off</td>
+</tr>
+<tr>
+<td>“The audit team is not allocated IAF 4 for ISO 9001 (IAF MD
+2).”</td>
+<td>Team lacks the sector code</td>
+<td>Add a member/technical expert who holds it</td>
+</tr>
+<tr>
+<td>“Submit the audit plan … and send it to the client first
+(§9.2.3).”</td>
+<td>Plan not sent</td>
+<td>Submit the audit-plan form</td>
+</tr>
+<tr>
+<td>“The client has not agreed the audit plan yet.”</td>
+<td>Awaiting client</td>
+<td>Ask client to agree in portal, or record how they agreed</td>
+</tr>
+<tr>
+<td>“The audit plan naming this team has been sent…”</td>
+<td>Team frozen</td>
+<td>Reopen plan, change team, resend</td>
+</tr>
+<tr>
+<td>“Stage 2 cannot start before Stage 1 ended (§9.3.1).”</td>
+<td>Date order</td>
+<td>Correct the dates</td>
+</tr>
+<tr>
+<td>“Record the correction, root cause, corrective action before
+closing…”</td>
+<td>Incomplete NC</td>
+<td>Fill all three</td>
+</tr>
+<tr>
+<td>“N major non-conformity(ies) still open.”</td>
+<td>Majors open</td>
+<td>Close them on Audits tab</td>
+</tr>
+<tr>
+<td>“N minor non-conformity(ies) have no correction plan accepted…”</td>
+<td>Minors Open/Responded</td>
+<td>Verify the client’s plan</td>
+</tr>
+<tr>
+<td>“…cannot be carried out by a member of the audit team (§9.5).”</td>
+<td>Impartiality</td>
+<td>Another reviewer/decision maker</td>
+</tr>
+<tr>
+<td>“…must be taken by someone other than the technical reviewer.”</td>
+<td>Impartiality</td>
+<td>Another decision maker</td>
+</tr>
+<tr>
+<td>“An appeal on this certification is still open (§9.7).”</td>
+<td>Open appeal</td>
+<td>Decide and close the appeal</td>
+</tr>
+<tr>
+<td>“A Stage 2 major was not verified within six months…”</td>
+<td>6-month rule</td>
+<td>New Stage 2 audit</td>
+</tr>
+<tr>
+<td>“The certificate expired more than six months ago…”</td>
+<td>Restore window passed</td>
+<td>Withdraw; new application</td>
+</tr>
+<tr>
+<td>“…suspended for more than six months.”</td>
+<td>Suspension limit</td>
+<td>Withdraw or reduce scope</td>
+</tr>
+<tr>
+<td>“The approved audit programme was sized on these sites.”</td>
+<td>Sites locked</td>
+<td>Start a new APR version</td>
+</tr>
+<tr>
+<td>“This cycle has just been moved by someone else.”</td>
+<td>Two people clicked</td>
+<td>Refresh</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="default-settings-worth-knowing">9.4 Default settings worth
+knowing</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day rate / travel day rate / travel days / expenses</td>
+<td>550 / 275 / 1 / 400 (USD)</td>
+</tr>
+<tr>
+<td>Application, certificate, annual fee; annual increase</td>
+<td>0, 0, 0; 0%</td>
+</tr>
+<tr>
+<td>Proposal validity</td>
+<td>60 days</td>
+</tr>
+<tr>
+<td>Payment terms</td>
+<td>30 days</td>
+</tr>
+<tr>
+<td>Major / minor NC response time</td>
+<td>60 / 90 days</td>
+</tr>
+<tr>
+<td>Dunning offsets</td>
+<td>−7, 0, +7, +30, +60 days</td>
+</tr>
+<tr>
+<td>Audit notices</td>
+<td>6 m, 3 m, 1 m, 1 w</td>
+</tr>
+<tr>
+<td>“Due soon” window</td>
+<td>60 days</td>
+</tr>
+<tr>
+<td>Integration reduction</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>Max total reduction</td>
+<td>30%</td>
+</tr>
+<tr>
+<td>Notify staff on hand-off</td>
+<td>On</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-things-live-in-the-code">9.5 Where things live in the
+code</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Topic</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>States, roles, labels</td>
+<td><code>packages/core/src/domain.ts</code></td>
+</tr>
+<tr>
+<td>Transitions and 17021 guards</td>
+<td><code>packages/core/src/workflow.ts</code></td>
+</tr>
+<tr>
+<td>Manday engine, sampling</td>
+<td><code>packages/core/src/manday/index.ts</code>,
+<code>tables.ts</code></td>
+</tr>
+<tr>
+<td>Fees</td>
+<td><code>packages/core/src/manday/fees.ts</code></td>
+</tr>
+<tr>
+<td>Dates and programme</td>
+<td><code>packages/core/src/schedule.ts</code></td>
+</tr>
+<tr>
+<td>Invoices, ageing, receivables</td>
+<td><code>packages/core/src/invoice.ts</code></td>
+</tr>
+<tr>
+<td>Dunning</td>
+<td><code>packages/core/src/dunning.ts</code></td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td><code>packages/core/src/pipeline.ts</code></td>
+</tr>
+<tr>
+<td>Competence</td>
+<td><code>packages/core/src/competence.ts</code></td>
+</tr>
+<tr>
+<td>Appeals &amp; complaints</td>
+<td><code>packages/core/src/cases.ts</code></td>
+</tr>
+<tr>
+<td>Payouts</td>
+<td><code>packages/core/src/payouts.ts</code></td>
+</tr>
+<tr>
+<td>Cycle API (transitions, APR, audits, findings, reviews)</td>
+<td><code>apps/api/src/cycles/cycles.service.ts</code></td>
+</tr>
+<tr>
+<td>Hourly sweeps</td>
+<td><code>apps/api/src/cycles/sweeps.ts</code></td>
+</tr>
+<tr>
+<td>Tenant isolation</td>
+<td><code>packages/core/src/tenant.ts</code></td>
+</tr>
+</tbody>
+</table></div>
+</main>
+</div>
+<footer>IINONE — The System Workflow Book · December 2026</footer>
+<script>
+{
+document.querySelector('.mnav').innerHTML=[...document.querySelectorAll('nav.toc a')].map(a=>'<a href="'+a.getAttribute('href')+'">'+a.textContent.replace(/:.*$/,'')+'</a>').join('');
+const links=[...document.querySelectorAll('nav.toc a')];
+const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const heads=[...document.querySelectorAll('main h1[id]')];
+const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));map.get(e.target.id)?.classList.add('on')}}},{rootMargin:'0px 0px -70% 0px'});
+heads.forEach(h=>io.observe(h));
+}
+</script>
+</body>
+</html>
