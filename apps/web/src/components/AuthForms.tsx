@@ -4,7 +4,9 @@ import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 
 import type { ActionResult } from "@/lib/action-result";
-import { Callout, CurrencySelect, Spinner } from "@/components/ui";
+import { localPath } from "@iinone/core/routes";
+import { Callout, Spinner } from "@/components/ui";
+import { CurrencyPicker } from "@/components/CurrencyPicker";
 
 type Result = ActionResult | null;
 
@@ -25,7 +27,7 @@ async function enter(path: string, body: unknown, next = ""): Promise<Result> {
   }
   if (res.status === 204) return { ok: true };
   const { home } = (await res.json()) as { home: string };
-  window.location.assign(next.startsWith("/") && !next.startsWith("//") ? next : home);
+  window.location.assign(localPath(next) || home);
   return null;
 }
 
@@ -245,7 +247,7 @@ function PasswordMeter({ value }: { value: string }) {
   );
 }
 
-export function SignupForm({ currencies }: { currencies: [code: string, name: string][] }) {
+export function SignupForm() {
   const [state, action, pending] = useActionState((_: Result, fd: FormData) => enter("/auth/signup", form(fd)), null as Result);
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
@@ -277,7 +279,7 @@ export function SignupForm({ currencies }: { currencies: [code: string, name: st
             <label className="label" htmlFor="currency">
               Currency
             </label>
-            <CurrencySelect options={currencies} />
+            <CurrencyPicker />
           </div>
         </div>
       </Section>

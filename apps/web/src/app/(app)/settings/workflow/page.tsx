@@ -24,8 +24,8 @@ export default async function WorkflowPage() {
           hint="Days the client has to respond, counted from the day a finding is raised. Set them to match your procedure."
           cols={2}
         >
-          <Text name="majorNcDays" label="Major non-conformity" type="number" min="1" step="1" defaultValue={body.majorNcDays} required />
-          <Text name="minorNcDays" label="Minor non-conformity" type="number" min="1" step="1" defaultValue={body.minorNcDays} required />
+          <Text name="majorNcDays" label="Major non-conformity" type="number" min="1" max="730" step="1" defaultValue={body.majorNcDays} required />
+          <Text name="minorNcDays" label="Minor non-conformity" type="number" min="1" max="730" step="1" defaultValue={body.minorNcDays} required />
         </Group>
 
         <Group title="Proposals" hint="How long a quotation stays open for the client to accept.">
@@ -34,6 +34,7 @@ export default async function WorkflowPage() {
             label="Proposal validity (days)"
             type="number"
             min="1"
+            max="730"
             step="1"
             defaultValue={body.proposalValidDays}
             required
@@ -45,8 +46,8 @@ export default async function WorkflowPage() {
           hint="How often each auditor is witnessed on site and each assessed person is evaluated (ISO 17021-1 §7.2.10). Drives the flags on the competence register."
           cols={2}
         >
-          <Text name="witnessIntervalMonths" label="Witness assessment every (months)" type="number" min="1" step="1" defaultValue={body.witnessIntervalMonths} required />
-          <Text name="evaluationIntervalMonths" label="Performance evaluation every (months)" type="number" min="1" step="1" defaultValue={body.evaluationIntervalMonths} required />
+          <Text name="witnessIntervalMonths" label="Witness assessment every (months)" type="number" min="1" max="60" step="1" defaultValue={body.witnessIntervalMonths} required />
+          <Text name="evaluationIntervalMonths" label="Performance evaluation every (months)" type="number" min="1" max="60" step="1" defaultValue={body.evaluationIntervalMonths} required />
         </Group>
 
         <Group

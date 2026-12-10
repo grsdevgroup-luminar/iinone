@@ -2016,12 +2016,7 @@ html {
   edge all read it, so a section is re-coloured by changing one value.
 */
 
-/* Foil turns. A seal is stamped metal; metal moves its highlight, not itself. */
-@keyframes foil-turn {
-  to { transform: rotate(1turn); }
-}
-
-/* The same sheen, travelling across lettering instead of around a disc. */
+/* Foil sheen, travelling across lettering. */
 @keyframes foil-sweep {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
@@ -2198,49 +2193,6 @@ html {
     box-shadow: var(--shadow-lg);
   }
 
-  /*
-    The seal. The one premium object a certification body actually issues, so
-    it is the one place the page spends metal — a turning foil ring around a
-    dark face, exactly as an embossed certificate reads under a light.
-  */
-  .site-seal {
-    position: relative;
-    display: grid;
-    place-items: center;
-    border-radius: 9999px;
-    isolation: isolate;
-    box-shadow: 0 10px 30px -12px rgb(122 92 16 / 0.7);
-  }
-  .site-seal::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    border-radius: inherit;
-    background: conic-gradient(
-      from 0deg,
-      var(--color-brass-700),
-      var(--color-brass-300),
-      var(--color-brass-100),
-      var(--color-brass-500),
-      var(--color-brass-700),
-      var(--color-brass-300),
-      var(--color-brass-100),
-      var(--color-brass-700)
-    );
-    animation: foil-turn 24s linear infinite;
-  }
-  .site-seal::after {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    z-index: -1;
-    border-radius: inherit;
-    background: var(--seal-face, #012b18);
-    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.16),
-      inset 0 -8px 18px -8px rgb(0 0 0 / 0.8);
-  }
-
   /* Foil lettering. Same metal, laid on type. */
   .site-foil {
     background: linear-gradient(
@@ -2345,7 +2297,6 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .site-accent-rule,
-  .site-seal::before,
   .site-foil {
     animation: none;
   }
@@ -3414,11 +3365,11 @@ html {
   }
   .pc-nav-link[aria-current="page"] {
     background: var(--color-spine-raised);
-    color: #fff;
-    box-shadow: inset 2px 0 0 var(--color-iris-400);
+    color: var(--color-ink);
+    font-weight: 600;
   }
   .pc-nav-link[aria-current="page"] svg {
-    color: var(--color-iris-400);
+    color: var(--color-primary);
   }
 
   .pc-trend {
@@ -3628,15 +3579,29 @@ html {
   then hold still. Everything else stays quiet.
 */
 @layer components {
-  .pc-page .page-title {
-    font-stretch: 125%;
-    font-variation-settings: "wdth" 125;
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.375rem);
+  /* The console is light: the spine tokens point at the page's own surfaces. */
+  .pc-console {
+    --color-spine: var(--color-surface-container);
+    --color-spine-raised: var(--color-surface-container-low);
+    --color-spine-ink: var(--color-ink);
+    --color-spine-muted: var(--color-muted);
+    --color-spine-line: var(--color-outline-variant);
   }
-  .pc-page .panel-title {
-    font-variation-settings: "wdth" 112;
+  .pc-console .desk {
+    box-shadow: inset 0 0 0 1px var(--color-outline-variant);
+  }
+  .pc-console .desk::before {
+    display: none;
+  }
+  .pc-console .desk-role {
+    color: var(--color-primary);
+  }
+  .pc-console .desk-title,
+  .pc-console .desk-lead-stat .desk-value {
+    color: var(--color-ink);
+  }
+  .pc-console .desk-stat[data-alert="true"] .desk-value {
+    color: var(--color-error);
   }
 
   .pc-nav-group {
@@ -3663,7 +3628,7 @@ html {
     box-shadow: inset 1px 0 0 var(--color-spine-line);
   }
   .pc-signal {
-    --lamp: #4bebc0;
+    --lamp: var(--color-success);
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
@@ -3678,10 +3643,10 @@ html {
     background: var(--color-spine-raised);
   }
   .pc-signal[data-lamp="warn"] {
-    --lamp: #e0a33a;
+    --lamp: var(--color-warning);
   }
   .pc-signal[data-lamp="fail"] {
-    --lamp: #ff7a90;
+    --lamp: var(--color-error);
   }
   .pc-signal[data-lamp="idle"] {
     --lamp: var(--color-spine-muted);
@@ -3691,23 +3656,20 @@ html {
     height: 0.5rem;
     border-radius: 999px;
     background: var(--lamp);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--lamp) 22%, transparent), 0 0 12px color-mix(in oklab, var(--lamp) 55%, transparent);
   }
   .pc-signal[data-lamp="idle"] .pc-lamp {
     box-shadow: none;
     opacity: 0.6;
   }
   .pc-signal-value {
-    font-family: var(--font-display);
-    font-variation-settings: "wdth" 125;
-    font-size: 1.625rem;
-    font-weight: 700;
+    font-size: 1.5rem;
+    font-weight: 600;
     line-height: 1;
-    letter-spacing: -0.03em;
-    color: #fff;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
   }
   .pc-signal[data-lamp="fail"] .pc-signal-value {
-    color: #ff9fae;
+    color: var(--color-error);
   }
   .pc-signal-label {
     grid-column: 1 / -1;
@@ -3735,12 +3697,13 @@ html {
     box-shadow: inset 0 0 0 1px var(--color-spine-line);
     padding: 0.5rem 0.625rem;
     font-size: 0.8125rem;
+    white-space: nowrap;
     color: var(--color-spine-muted);
     transition: color 150ms var(--ease-standard), box-shadow 150ms var(--ease-standard);
   }
   .pc-palette-trigger:hover {
     color: var(--color-spine-ink);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-iris-400) 60%, transparent);
+    box-shadow: inset 0 0 0 1px var(--color-charcoal-300);
   }
   .pc-palette-trigger kbd {
     border-radius: 4px;
@@ -3760,8 +3723,7 @@ html {
     box-shadow: 0 24px 64px -24px rgb(12 17 29 / 0.55);
   }
   .pc-palette::backdrop {
-    background: rgb(12 17 29 / 0.5);
-    backdrop-filter: blur(3px);
+    background: rgb(12 17 29 / 0.25);
   }
   .pc-palette-hit {
     display: flex;
@@ -3772,8 +3734,7 @@ html {
     cursor: pointer;
   }
   .pc-palette-hit[aria-selected="true"] {
-    background: var(--color-iris-100);
-    box-shadow: inset 2px 0 0 var(--color-iris-500);
+    background: var(--color-surface-container-low);
   }
 
   /* ---- segmented filters ---- */
@@ -3904,102 +3865,19 @@ html {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* The one orchestrated moment: the lamps light in order, left to right. */
-  .pc-rail li {
-    animation: pc-light 520ms calc(var(--i, 0) * 70ms) cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .pc-rail .pc-lamp {
-    animation: pc-lamp-on 600ms calc(180ms + var(--i, 0) * 70ms) ease-out both;
-  }
-  .pc-signal[data-lamp="fail"] .pc-lamp {
-    animation:
-      pc-lamp-on 600ms calc(180ms + var(--i, 0) * 70ms) ease-out both,
-      pc-ping 2.4s 1.2s ease-out infinite;
-  }
-  .pc-palette[open] {
-    animation: pc-drop 200ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .pc-disclosure[open] > form,
-  .pc-inline-edit[open] > form {
-    animation: pc-drop 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
+/* The console reads, it does not perform: no entrances, no counting, no pings. */
+.pc-console .reveal {
+  animation: none;
 }
-@keyframes pc-light {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
+/* Unlayered, to outrank the unlayered dark-rail gradient and the global focus ring. */
+.pc-console .bg-spine {
+  background-image: none;
+  box-shadow: none;
 }
-@keyframes pc-lamp-on {
-  from {
-    opacity: 0.15;
-    box-shadow: none;
-  }
+/* The palette's one field needs no ring: the open dialog already says where you are. */
+.pc-palette input:focus-visible {
+  box-shadow: none;
 }
-@keyframes pc-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .pc-sweep {
-    animation: pc-sweep 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .pc-dot-end {
-    animation:
-      pc-pop 300ms 900ms var(--ease-standard) both,
-      pc-ping 2.6s 1.4s ease-out infinite;
-  }
-  .pc-col {
-    animation: pc-rise 700ms calc(var(--i, 0) * 35ms) cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .pc-bar {
-    transform-origin: left;
-    animation: trace 800ms calc(var(--i, 0) * 60ms) cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .pc-spark path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: pc-draw 900ms 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-}
-@keyframes pc-sweep {
-  from {
-    clip-path: inset(-10% 100% -10% 0);
-  }
-  to {
-    clip-path: inset(-10% -2% -10% 0);
-  }
-}
-@keyframes pc-rise {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes pc-pop {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0);
-  }
-}
-@keyframes pc-ping {
-  0% {
-    box-shadow: 0 0 0 2px var(--color-surface-container), 0 0 0 2px color-mix(in oklab, currentColor 45%, transparent);
-  }
-  70%,
-  100% {
-    box-shadow: 0 0 0 2px var(--color-surface-container), 0 0 0 10px transparent;
-  }
-}
-@keyframes pc-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 
 /* ---- Busy mark: a ring with one quarter inked. ---- */
 .spinner {
@@ -4088,4 +3966,197 @@ html {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
+}
+
+/*
+  The iinone mark (components/Logo.tsx). Once per load the seal is struck:
+  the ring draws, the two i's rise, one dot visits each i then settles
+  between them, the check lands.
+  Then, alive but quiet, a glint travels the brass ring every few seconds.
+  Keyframes start from the hidden state with fill-mode `both`, so if motion
+  never runs (reduced motion, no animation support) the mark is simply whole.
+*/
+@layer components {
+  .logo-mark .logo-glint {
+    opacity: 0;
+    stroke-dasharray: 0.1 0.9;
+    transform-box: view-box;
+    transform-origin: 32px 32px;
+  }
+  .logo-live .logo-ring { stroke-dasharray: 1; animation: logo-draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both; }
+  .logo-live .logo-stem {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: logo-rise 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.45s both;
+  }
+  .logo-live .logo-stem-2 { animation-delay: 0.58s; }
+  /* On light ground: a warm brass cast under the mark, like foil on paper. */
+  .logo-lift { filter: drop-shadow(0 3px 6px rgb(122 92 16 / 0.28)) drop-shadow(0 1px 1px rgb(12 17 29 / 0.12)); }
+  .logo-live .logo-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-dot 1.5s ease-in-out 0.8s both;
+  }
+  .logo-live .logo-badge {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 2.25s both;
+  }
+  .logo-live .logo-tick { stroke-dasharray: 1; animation: logo-draw 0.4s ease-out 2.55s both; }
+  .logo-live .logo-glint { animation: logo-glint 6s cubic-bezier(0.45, 0, 0.25, 1) 3.2s infinite; }
+  .logo-live .logo-glint-core { stroke-dasharray: 0.05 0.95; animation-name: logo-glint-core; }
+
+  @keyframes logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes logo-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  /* One dot visits each i in turn (stems sit 6.5 units either side of
+     centre), then settles between them: two i's, one dot. */
+  @keyframes logo-dot {
+    0% { opacity: 0; transform: translate(-6.5px, -9px); }
+    16% { opacity: 1; transform: translate(-6.5px, 0); }
+    30% { transform: translate(-6.5px, 0); }
+    38% { transform: translate(0, -5px); }
+    46% { transform: translate(6.5px, 0); }
+    62% { transform: translate(6.5px, 0); }
+    86% { transform: translate(-0.6px, 0); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes logo-pop { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes logo-glint {
+    0% { opacity: 0; transform: rotate(-100deg); }
+    5%, 24% { opacity: 0.7; }
+    30%, 100% { opacity: 0; transform: rotate(240deg); }
+  }
+  @keyframes logo-glint-core {
+    0% { opacity: 0; transform: rotate(-100deg); }
+    5%, 24% { opacity: 1; }
+    30%, 100% { opacity: 0; transform: rotate(240deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-mark * { animation: none !important; }
+  }
+}
+
+/*
+  Front door footer links. On hover the label rolls up out of its slot while
+  an inked twin rolls in from below, and a forest-to-brass rule draws under it.
+*/
+@layer components {
+  .site-foot-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.125rem;
+  }
+  /*
+    The icon sits in a small engraved tile. On hover the tile tips and lifts,
+    its ink turns primary and a foil wash rises through it.
+  */
+  .site-foot-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    flex: none;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-outline-variant);
+    background: var(--color-surface-container);
+    color: var(--color-muted, currentColor);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
+    transition:
+      transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      border-color 300ms var(--ease-standard),
+      color 300ms var(--ease-standard),
+      box-shadow 300ms var(--ease-standard);
+  }
+  .site-foot-icon::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, var(--color-primary-wash), color-mix(in oklab, var(--color-brass-300) 35%, transparent));
+    transform: translateY(100%);
+    transition: transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .site-foot-icon svg {
+    position: relative;
+  }
+  .site-foot-link:hover .site-foot-icon,
+  .site-foot-link:focus-visible .site-foot-icon {
+    transform: translateY(-2px) rotate(-8deg);
+    border-color: color-mix(in oklab, var(--color-primary) 45%, transparent);
+    color: var(--color-primary);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      0 6px 14px -6px color-mix(in oklab, var(--color-primary) 55%, transparent);
+  }
+  .site-foot-link:hover .site-foot-icon::before,
+  .site-foot-link:focus-visible .site-foot-icon::before {
+    transform: translateY(0);
+  }
+  .site-foot-link::after {
+    content: "";
+    position: absolute;
+    left: 2.125rem;
+    right: 0;
+    bottom: -0.125rem;
+    height: 1.5px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--color-forest-800), var(--color-mint-300) 55%, var(--color-brass-500));
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .site-foot-roll {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+  .site-foot-roll > span,
+  .site-foot-roll::after {
+    display: block;
+    transition: transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .site-foot-roll::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    color: var(--color-primary);
+    transform: translateY(110%);
+  }
+  .site-foot-link:hover::after,
+  .site-foot-link:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  .site-foot-link:hover .site-foot-roll > span,
+  .site-foot-link:focus-visible .site-foot-roll > span {
+    transform: translateY(-110%);
+  }
+  .site-foot-link:hover .site-foot-roll::after,
+  .site-foot-link:focus-visible .site-foot-roll::after {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-foot-link:hover .site-foot-icon,
+  .site-foot-link:focus-visible .site-foot-icon {
+    transform: none;
+  }
+  .site-foot-roll > span,
+  .site-foot-roll::after {
+    transition: none;
+  }
+  .site-foot-link:hover .site-foot-roll > span,
+  .site-foot-link:focus-visible .site-foot-roll > span {
+    transform: none;
+    color: var(--color-primary);
+  }
+  .site-foot-roll::after {
+    display: none;
+  }
 }

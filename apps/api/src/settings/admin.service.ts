@@ -100,7 +100,7 @@ export class SettingsAdminService {
         omit: { passwordHash: false },
         include: {
           declarations: { include: { organization: true }, orderBy: { declaredAt: "desc" } },
-          _count: { select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true, earnings: true } },
+          _count: { select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true, handledCases: true, decidedCases: true, earnings: true } },
         },
       }),
       db.organization.findMany({ orderBy: { name: "asc" } }),

@@ -6,8 +6,9 @@ import { CalendarPlus, PencilSimple, X } from "@/components/icons";
 import { createAppointment, updateAppointment } from "@/app/booking-actions";
 import { APPOINTMENT_KINDS } from "@iinone/core/domain";
 import type { ActionResult } from "@/lib/action-result";
-import { Callout, Spinner, Req } from "@/components/ui";
+import { Callout, Req } from "@/components/ui";
 import { useToast } from "@/components/Toast";
+import { Submit } from "@/components/ActionForm";
 
 export type ApptDraft = {
   id: string;
@@ -333,10 +334,9 @@ export function AppointmentSheet({
           </div>
 
           <footer className="flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-            <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
-              {pending && <Spinner />}
-              {pending ? "Saving…" : editing ? "Save changes" : "Book it"}
-            </button>
+            <Submit className="btn" pending={pending} busyText="Saving…">
+              {editing ? "Save changes" : "Book it"}
+            </Submit>
             <button className="btn btn-quiet" type="button" onClick={() => setOpen(false)}>
               Cancel
             </button>

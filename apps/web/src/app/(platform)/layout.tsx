@@ -20,16 +20,16 @@ export default async function PlatformLayout({ children }: { children: React.Rea
   if (!actor.superAdmin) notFound();
 
   return (
-    <div className="min-h-dvh bg-surface text-on-surface">
+    <div className="pc-console min-h-dvh bg-surface text-on-surface">
       <a href="#main" className="skip-link">
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto bg-spine lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto border-r border-spine-line bg-spine lg:flex">
         <Link href="/platform" className="mx-3 mt-4 flex items-center gap-2.5 rounded-md px-3 py-2.5 outline-offset-4">
-          <LogoMark className="h-9 w-9 text-white" accent="var(--color-brass-300)" />
+          <LogoMark className="h-9 w-9 text-ink" accent="var(--color-brass-500)" />
           <span className="leading-tight">
-            <span className="block font-display text-[0.9375rem] font-extrabold tracking-tight text-white">iinone</span>
+            <span className="block text-[0.9375rem] font-semibold text-ink">iinone</span>
             <span className="block text-[0.6875rem] text-spine-muted">Platform console</span>
           </span>
         </Link>
@@ -60,7 +60,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
 
       <header className="sticky top-0 z-20 border-b border-spine-line bg-spine lg:hidden">
         <div className="flex h-14 items-center gap-3 px-4">
-          <span className="font-display text-[0.9375rem] font-semibold tracking-tight text-white">Platform console</span>
+          <span className="text-[0.9375rem] font-semibold text-ink">Platform console</span>
           <div className="hidden sm:block sm:w-64">
             <ConsolePalette />
           </div>
