@@ -10,6 +10,7 @@ import { DAY_MS, DEFAULT_ZONE, dateTimeIn, instantOf, isValidZone, safeZone, tod
 import type { Actor } from "../auth/auth.guard.js";
 import { EmailService } from "../email/email.service.js";
 import { LeadsService } from "../leads/leads.service.js";
+import { assertRoom } from "../billing/limits.js";
 import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
 
 /**
@@ -549,6 +550,7 @@ export class AppointmentsService {
       });
       return;
     }
+    await assertRoom(this.prisma, body.id, "clients");
     const { cycle } = await this.leads.createLead(db, {
       name,
       country: cut(f.country, 80),

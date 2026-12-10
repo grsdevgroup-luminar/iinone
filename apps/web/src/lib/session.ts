@@ -2,6 +2,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Role } from "@iinone/core/domain";
+import type { Entitlement } from "@iinone/core/subscription";
 
 export type Actor = {
   id: string;
@@ -24,6 +25,8 @@ export type Actor = {
   activitySeenAt: Date | null;
   /** A platform operator. Opens /platform, which sees every body. */
   superAdmin: boolean;
+  /** What the body's subscription allows: modules, limits, read-only. */
+  plan: Entitlement;
 };
 
 /** The signed-in person, or null, as the API sees the session cookie. Memoised per request. */

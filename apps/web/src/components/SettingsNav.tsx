@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Buildings, CreditCard, FlowArrow, Receipt, Ruler, Users } from "@/components/icons";
+import { Buildings, CreditCard, FlowArrow, Package, Receipt, Ruler, Users } from "@/components/icons";
 
 const LINKS = [
   { href: "/settings/body", label: "Certification body", icon: Buildings, hint: "Identity and accreditation" },
@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/settings/fees", label: "Fee book", icon: Receipt, hint: "Rates that seed every APR" },
   { href: "/settings/schemes", label: "Duration tables", icon: Ruler, hint: "IAF tables and sign-off" },
   { href: "/settings/people", label: "People", icon: Users, hint: "Roles and impartiality" },
+  { href: "/settings/subscription", label: "Subscription", icon: Package, hint: "Your iinone plan and payment" },
 ];
 
 export function SettingsNav() {
