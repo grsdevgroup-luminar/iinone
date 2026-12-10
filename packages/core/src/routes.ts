@@ -59,3 +59,9 @@ export const verifyUrl = (body: string, number: string) =>
  * signed-in one is sent straight on.
  */
 export const signInUrl = (path: string) => `${appUrl()}/login?next=${encodeURIComponent(path)}`;
+
+/**
+ * `next` as a same-site path, or "" if it could leave the site. Browsers read
+ * `/\evil.com` and `/<tab>/evil.com` as `//evil.com`, so a leading "/" is not enough.
+ */
+export const localPath = (next: string) => (/^\/(?!\/)[^\\\s]*$/.test(next) ? next : "");

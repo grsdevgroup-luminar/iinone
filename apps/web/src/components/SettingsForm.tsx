@@ -1,11 +1,11 @@
 "use client";
 
-import { createContext, startTransition, useActionState, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { unstable_rethrow } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
 import { useToast } from "@/components/Toast";
-import { Busy, FAILED, Submit } from "@/components/ActionForm";
+import { Busy, FAILED, SAVED, Submit } from "@/components/ActionForm";
 
 export { Submit };
 
@@ -34,10 +34,14 @@ export function SettingsForm({
   children: ReactNode;
 }) {
   const [dirty, setDirty] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, formAction, pending] = useActionState(async (prev: ActionResult | null, fd: FormData) => {
     try {
       const result = await action(prev, fd);
-      if (result?.saved) setDirty(false);
+      if (result?.saved) {
+        setDirty(false);
+        formRef.current?.dispatchEvent(new Event(SAVED));
+      }
       return result ?? null;
     } catch (e) {
       unstable_rethrow(e);
@@ -55,6 +59,7 @@ export function SettingsForm({
   return (
     <FormState.Provider value={{ dirty, pending, error: state?.error }}>
       <form
+        ref={formRef}
         className={className}
         onInput={() => setDirty(true)}
         onSubmit={(e) => {

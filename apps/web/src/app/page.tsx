@@ -21,10 +21,13 @@ import {
   Lock,
   MapPinArea,
   Package,
+  Path,
   PhoneCall,
   Receipt,
   Scales,
   ShieldCheck,
+  Signature,
+  StackSimple,
   Stamp,
   Tray,
   Users,
@@ -36,6 +39,7 @@ import { TABLES } from "@iinone/core/manday";
 import { RetypeStage } from "@/components/site/RetypeStage";
 import { DerivationMachine } from "@/components/site/DerivationMachine";
 import { TemplateBench } from "@/components/site/TemplateBench";
+import { LogoMark } from "@/components/Logo";
 
 /*
   ============================================================================
@@ -119,12 +123,8 @@ function SiteHeader() {
 
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5 rounded-lg outline-offset-4">
-          <span className="site-seal h-9 w-9" style={{ "--seal-face": "#012b18" } as React.CSSProperties}>
-            <span className="font-display text-[0.5625rem] font-bold tracking-tight text-mint-300">
-              IIN
-            </span>
-          </span>
-          <span className="font-display text-[0.9375rem] font-semibold tracking-tight">IINONE</span>
+          <LogoMark className="logo-lift h-10 w-10" />
+          <span className="font-display text-[0.9375rem] font-extrabold tracking-tight">iinone</span>
         </Link>
 
         <nav className="ml-auto hidden items-center gap-1 md:flex">
@@ -132,6 +132,7 @@ function SiteHeader() {
             ["#spine", "The cycle", INK.cycle],
             ["#engine", "Manday engine", INK.review],
             ["#bench", "Templates", INK.paper],
+            ["/pricing", "Pricing", "var(--color-brass-500)"],
           ].map(([href, label, ink]) => (
             <a
               key={href}
@@ -418,7 +419,7 @@ function Engine() {
   return (
     <section
       id="engine"
-      className="site-machine site-grid scroll-mt-20 px-6 py-20"
+      className="site-machine site-grid scroll-mt-20 px-6 py-24"
       style={{ "--accent": INK.instrument } as React.CSSProperties}
     >
       <div className="mx-auto max-w-6xl">
@@ -431,31 +432,21 @@ function Engine() {
             The engine
           </span>
           <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight text-cream-100 sm:text-[2.5rem] sm:leading-[1.1]">
-            The number that shows its working.
+            Mandays, calculated. Not guessed.
           </h2>
-          <div className="site-accent-rule mt-5 max-w-xs" aria-hidden />
-          <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed text-forest-300">
-            <Gauge size={28} className="site-live-knock mt-0.5 shrink-0 text-mint-300" aria-hidden />
-            <span>
-              Audit duration is where a certification body loses money and loses findings. Move the
-              dials. Every line below is produced by the same code that prices a real proposal, and
-              every line cites the mandatory document it came from.
-            </span>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-forest-300">
+            Three answers from the client, a defensible audit duration back. Every day is traced to
+            the IAF clause behind it.
           </p>
         </div>
 
-        <div className="mt-10">
+        <div className="mt-12">
           <DerivationMachine />
         </div>
 
-        <p className="site-clause mt-4 flex items-start gap-2 leading-relaxed text-forest-300">
-          <ShieldCheck size={18} className="shrink-0 text-mint-300" aria-hidden />
-          <span>
-            Tables transcribed from IAF MD 5:2019, MD 1:2018, MD 11:2019 and MD 22:2019, ISO/TS
-            22003-1, ISO/IEC 27006-1 and ISO/IEC 20000-6. Unverified
-            tables say so, in the derivation and on the proposal, until someone signs them off
-            against a controlled copy.
-          </span>
+        <p className="site-clause mt-5 flex items-center gap-2 text-forest-300">
+          <ShieldCheck size={16} className="shrink-0 text-mint-300" aria-hidden />
+          IAF MD 5 · MD 1 · MD 11 · MD 22 · ISO/TS 22003-1 · ISO/IEC 27006-1 · ISO/IEC 20000-6
         </p>
       </div>
     </section>
@@ -651,7 +642,7 @@ function Rest() {
 
 /*
   The close. A certification body's one premium object is the certificate it
-  issues, so the page ends on its seal — the only place, with the last inch of
+  issues, so the page ends on its mark, the brass-ringed seal — the only place, with the last inch of
   the cycle rail, where the brass is spent.
 */
 function Closing() {
@@ -659,9 +650,10 @@ function Closing() {
     <section className="px-6 pb-20">
       <div className="site-machine site-grid relative mx-auto max-w-6xl overflow-hidden rounded-2xl px-8 py-16 text-center">
         <div className="relative mx-auto flex max-w-2xl flex-col items-center">
-          <span className="site-seal h-20 w-20">
-            <Stamp size={36} className="site-live-stamp text-brass-300" aria-hidden />
-          </span>
+          <LogoMark
+            className="h-24 w-24 text-cream-100 drop-shadow-[0_10px_28px_rgb(230_201_118_/_0.35)]"
+            accent="var(--color-brass-300)"
+          />
 
           <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight text-cream-100 sm:text-[2.5rem] sm:leading-[1.1]">
             Run your next certification cycle from one record.
@@ -686,22 +678,44 @@ function Closing() {
   );
 }
 
+const FOOT_LINKS = [
+  { label: "The cycle", href: "#spine", Icon: Path },
+  { label: "Manday engine", href: "#engine", Icon: Gauge },
+  { label: "Templates", href: "#bench", Icon: StackSimple },
+  { label: "Sign in", href: "/login", Icon: Lock },
+  { label: "Create a register", href: "/signup", Icon: Signature },
+];
+
 function SiteFooter() {
   return (
     <footer className="border-t border-outline-variant px-6 py-10">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-4">
         <div>
-          <span className="font-display text-sm font-semibold text-ink">IINONE</span>
+          <span className="flex items-center gap-2 font-display text-sm font-extrabold tracking-tight text-ink">
+            <LogoMark className="logo-lift h-7 w-7" />
+            iinone
+          </span>
           <p className="site-clause mt-1 text-muted">
             Certification lifecycle management for ISO/IEC 17021-1 bodies
           </p>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-muted sm:ml-auto">
-          <a href="#spine" className="hover:text-ink">The cycle</a>
-          <a href="#engine" className="hover:text-ink">Manday engine</a>
-          <a href="#bench" className="hover:text-ink">Templates</a>
-          <Link href="/login" className="hover:text-ink">Sign in</Link>
-          <Link href="/signup" className="hover:text-ink">Create a register</Link>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-muted sm:ml-auto">
+          {FOOT_LINKS.map((l, i) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="site-foot-link site-rise"
+              style={{ "--i": i } as React.CSSProperties}
+            >
+              <span className="site-foot-icon" aria-hidden>
+                <l.Icon size={14} />
+              </span>
+              {/* The label rolls up and its inked twin rolls in behind it. */}
+              <span className="site-foot-roll" data-text={l.label}>
+                <span>{l.label}</span>
+              </span>
+            </Link>
+          ))}
         </nav>
         <p className="site-clause w-full text-muted">© {new Date().getFullYear()} IINONE</p>
       </div>

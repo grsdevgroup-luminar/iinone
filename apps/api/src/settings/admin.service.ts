@@ -10,6 +10,7 @@ import { canEditSettings, canSignOffTables, deleteBlockedBy } from "@iinone/core
 import { isValidZone } from "@iinone/core/timezone";
 import { refuseOperatorEmail, type Actor } from "../auth/auth.guard.js";
 import { AuthService } from "../auth/auth.service.js";
+import { assertRoom } from "../billing/limits.js";
 import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
 import { SettingsService } from "./settings.service.js";
 
@@ -100,7 +101,7 @@ export class SettingsAdminService {
         omit: { passwordHash: false },
         include: {
           declarations: { include: { organization: true }, orderBy: { declaredAt: "desc" } },
-          _count: { select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true, earnings: true } },
+          _count: { select: { ownedCycles: true, teamRoles: true, reviews: true, approvedAprs: true, handledCases: true, decidedCases: true, earnings: true } },
         },
       }),
       db.organization.findMany({ orderBy: { name: "asc" } }),
@@ -303,6 +304,7 @@ export class SettingsAdminService {
     if (await this.prisma.user.findUnique({ where: { email }, select: { id: true } }))
       throw new BadRequestException("That email address already has an account.");
     refuseOperatorEmail(email);
+    if (!roles.includes("CLIENT")) await assertRoom(this.prisma, actor.bodyId, "staff");
     const user = await db.user.create({
       data: { name, email, roles: roles.join(","), organizationId: await this.scope(db, roles, f.organizationId), timeZone: zoneOr(f.timeZone, ""), competences: (f.competences ?? []).filter((c) => c in SCHEME_NAMES).join(",") },
     });

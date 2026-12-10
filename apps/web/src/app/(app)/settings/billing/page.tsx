@@ -3,7 +3,7 @@ import { api, type Data } from "@/lib/api";
 import type { SettingsAdminService } from "api/settings/admin.service";
 import { canEditSettings } from "@iinone/core/settings-access";
 import { saveBilling } from "@/app/settings-actions";
-import { STEPS } from "@iinone/core/dunning";
+import { STEPS, stepsFrom } from "@iinone/core/dunning";
 import { PAYMENT_TERMS_DAYS } from "@iinone/core/invoice";
 import { Area, Group, Text } from "@/components/SettingsUI";
 import { SaveBar, SettingsForm } from "@/components/SettingsForm";
@@ -29,15 +29,8 @@ export default async function BillingPage() {
   const [body, actor] = await Promise.all([api<Data<SettingsAdminService["body"]>>("/settings/body"), currentActor()]);
   const editable = canEditSettings(actor.roles);
 
-  // Blank means the code defaults are in force; that is what the reader needs
-  // to see, so fall back to STEPS rather than showing empty boxes.
-  let offsets = STEPS.map((s) => s.offsetDays);
-  try {
-    const parsed = JSON.parse(body.dunningOffsets || "[]");
-    if (Array.isArray(parsed) && parsed.length === STEPS.length) offsets = parsed;
-  } catch {
-    /* keep the defaults */
-  }
+  // Show the offsets invoicing actually uses: defaults when blank or unreadable.
+  const offsets = stepsFrom(body.dunningOffsets).map((s) => s.offsetDays);
 
   return (
     <SettingsForm action={saveBilling} className="panel">
@@ -66,7 +59,7 @@ export default async function BillingPage() {
             label="Payment terms (days)"
             type="number"
             step="1"
-            min="0"
+            min="1"
             help={`Days from issue to due date. Default ${PAYMENT_TERMS_DAYS}.`}
             defaultValue={body.paymentTermsDays}
             required

@@ -15,6 +15,25 @@ const minorPerMajor = (currency: string) => (ZERO_DECIMAL.has(currency.toUpperCa
 /** Stripe's signature header tolerance, as its own libraries default to. */
 const TOLERANCE_SECONDS = 300;
 
+/**
+ * Stripe's `Stripe-Signature` check: HMAC-SHA256 of `t.body` under the
+ * endpoint's secret, inside the timestamp tolerance. Shared by invoice
+ * payments and platform subscriptions, which are separate endpoints with
+ * separate secrets.
+ */
+export function verifyStripeSignature(rawBody: string, signature: string | null, secret: string, nowMs = Date.now()): boolean {
+  if (!secret || !signature) return false;
+  const parts = Object.fromEntries(signature.split(",").map((p) => p.split("=") as [string, string]));
+  const t = Number(parts.t);
+  if (!t || Math.abs(nowMs / 1000 - t) > TOLERANCE_SECONDS) return false;
+  const expected = createHmac("sha256", secret).update(`${t}.${rawBody}`).digest();
+  return signature
+    .split(",")
+    .filter((p) => p.startsWith("v1="))
+    .map((p) => Buffer.from(p.slice(3), "hex"))
+    .some((g) => g.length === expected.length && timingSafeEqual(g, expected));
+}
+
 export const stripe: Provider = {
   key: "stripe",
 
@@ -48,15 +67,7 @@ export const stripe: Provider = {
 
   verifyWebhook(rawBody: string, signature: string | null): WebhookResult | null {
     try {
-      const parts = Object.fromEntries((signature ?? "").split(",").map((p) => p.split("=") as [string, string]));
-      const t = Number(parts.t);
-      if (!t || Math.abs(Date.now() / 1000 - t) > TOLERANCE_SECONDS) return null;
-      const expected = createHmac("sha256", process.env.STRIPE_WEBHOOK_SECRET ?? "").update(`${t}.${rawBody}`).digest();
-      const given = (signature ?? "")
-        .split(",")
-        .filter((p) => p.startsWith("v1="))
-        .map((p) => Buffer.from(p.slice(3), "hex"));
-      if (!given.some((g) => g.length === expected.length && timingSafeEqual(g, expected))) return null;
+      if (!verifyStripeSignature(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET ?? "")) return null;
 
       const event = JSON.parse(rawBody) as {
         type?: string;
