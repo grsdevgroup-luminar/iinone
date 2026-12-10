@@ -53,6 +53,11 @@ const devOnly = () => {
   if (process.env.NODE_ENV !== "development") throw new NotFoundException();
 };
 
+/** The sign-in-as switcher: development, or a deployed dev instance that sets ENABLE_DEV_LOGIN=true. Never on a real tenant's box. */
+const devLoginOnly = () => {
+  if (process.env.NODE_ENV !== "development" && process.env.ENABLE_DEV_LOGIN !== "true") throw new NotFoundException();
+};
+
 /**
  * At most `limit` hits per key per window, then 429 until it passes. Keyed by
  * email, not IP: every request reaches us from the Next server's address.
@@ -176,7 +181,7 @@ export class AuthController {
   @Public()
   @Get("dev/users")
   devUsers() {
-    devOnly();
+    devLoginOnly();
     return this.prisma.user.findMany({
       orderBy: [{ body: { slug: "asc" } }, { name: "asc" }],
       select: { id: true, name: true, roles: true, body: { select: { slug: true } } },
@@ -197,7 +202,7 @@ export class AuthController {
   @Post("dev/login")
   @HttpCode(200)
   async devLogin(@Body() dto: DevLoginDto, @Res({ passthrough: true }) res: Response) {
-    devOnly();
+    devLoginOnly();
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: dto.userId } });
     await this.auth.startSession(res, user.id);
     return { home: homeFor(user.roles) };

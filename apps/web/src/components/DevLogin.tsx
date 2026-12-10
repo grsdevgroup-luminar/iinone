@@ -3,9 +3,9 @@ import { DevLoginButton } from "@/components/AuthForms";
 import { DevReset } from "@/components/DevReset";
 import { ROLES, parseRoles } from "@iinone/core/domain";
 
-/** One-click sign-in for every person in the database. Renders only under `next dev`. */
+/** One-click sign-in for every person in the database. Renders under `next dev`, or where ENABLE_DEV_LOGIN=true (a deployed dev instance). */
 export async function DevLogin() {
-  if (process.env.NODE_ENV !== "development") return null;
+  if (process.env.NODE_ENV !== "development" && process.env.ENABLE_DEV_LOGIN !== "true") return null;
   const users = await api<{ id: string; name: string; roles: string; body: { slug: string } }[]>("/auth/dev/users");
   if (users.length === 0) return <DevReset />;
 
