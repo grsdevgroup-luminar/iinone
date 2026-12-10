@@ -2883,23 +2883,6 @@ html {
   has come — is what the eye lands on. Viridian marks "done", amber "yours".
 */
 @layer components {
-  .portal-mark {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    height: 2.25rem;
-    width: 2.25rem;
-    border-radius: var(--radius-lg);
-    background: linear-gradient(140deg, var(--color-forest-600), var(--color-primary));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), var(--shadow-sm);
-    font-family: var(--font-display);
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--color-on-primary);
-  }
-
   /* "Waiting on you" — amber, the portal's one colour for the client's turn. */
   .portal-count {
     margin-left: auto;

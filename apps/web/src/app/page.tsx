@@ -36,6 +36,7 @@ import { TABLES } from "@iinone/core/manday";
 import { RetypeStage } from "@/components/site/RetypeStage";
 import { DerivationMachine } from "@/components/site/DerivationMachine";
 import { TemplateBench } from "@/components/site/TemplateBench";
+import { LogoMark } from "@/components/Logo";
 
 /*
   ============================================================================
@@ -119,12 +120,8 @@ function SiteHeader() {
 
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5 rounded-lg outline-offset-4">
-          <span className="site-seal h-9 w-9" style={{ "--seal-face": "#012b18" } as React.CSSProperties}>
-            <span className="font-display text-[0.5625rem] font-bold tracking-tight text-mint-300">
-              IIN
-            </span>
-          </span>
-          <span className="font-display text-[0.9375rem] font-semibold tracking-tight">IINONE</span>
+          <LogoMark className="h-9 w-9" />
+          <span className="font-display text-[0.9375rem] font-extrabold tracking-tight">iinone</span>
         </Link>
 
         <nav className="ml-auto hidden items-center gap-1 md:flex">
@@ -691,7 +688,10 @@ function SiteFooter() {
     <footer className="border-t border-outline-variant px-6 py-10">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-4">
         <div>
-          <span className="font-display text-sm font-semibold text-ink">IINONE</span>
+          <span className="flex items-center gap-2 font-display text-sm font-extrabold tracking-tight text-ink">
+            <LogoMark className="h-6 w-6" />
+            iinone
+          </span>
           <p className="site-clause mt-1 text-muted">
             Certification lifecycle management for ISO/IEC 17021-1 bodies
           </p>
