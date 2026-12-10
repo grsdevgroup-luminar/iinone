@@ -53,7 +53,7 @@ export const styles = StyleSheet.create({
 });
 
 export const fmtMoney = (n: number, currency: string) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
+  new Intl.NumberFormat("en-AU", { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
 
 export const fmtDate = (d: Date | null | undefined) =>
   // Every date on an invoice is a calendar date (UTC midnight): read it in UTC, never the server's zone.

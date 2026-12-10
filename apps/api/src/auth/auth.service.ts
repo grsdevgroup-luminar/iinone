@@ -99,7 +99,8 @@ export class AuthService {
           slug,
           tradingName: bodyName,
           legalName: bodyName,
-          country: input.country?.trim() ?? "",
+          country: input.country?.trim() || "Australia",
+          timeZone: "Australia/Sydney",
           baseCurrency: input.currency?.trim() || "AUD",
         },
       });

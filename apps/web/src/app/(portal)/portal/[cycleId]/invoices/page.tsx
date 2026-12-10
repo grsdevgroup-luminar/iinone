@@ -71,7 +71,7 @@ export default async function PortalInvoices({ params, searchParams }: PageProps
       <StatRow>
         <Stat
           label="Outstanding"
-          value={outstanding ? sums(owed) : fmtMoneyExact(0, documents[0]?.inv.currency ?? "USD")}
+          value={outstanding ? sums(owed) : fmtMoneyExact(0, documents[0]?.inv.currency ?? "AUD")}
           tone={outstanding ? "alert" : undefined}
           note={outstanding ? "Across all open documents" : "Nothing owed"}
         />

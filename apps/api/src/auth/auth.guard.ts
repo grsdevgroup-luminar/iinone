@@ -67,9 +67,9 @@ function operatorActor(token: string): Actor | null {
     bodyId: "",
     organizationId: null,
     timeZone: "",
-    zone: "UTC",
-    bodyZone: "UTC",
-    currency: "USD",
+    zone: "Australia/Sydney",
+    bodyZone: "Australia/Sydney",
+    currency: "AUD",
     activitySeenAt: null,
     superAdmin: true,
   };

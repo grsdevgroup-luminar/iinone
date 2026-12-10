@@ -7,7 +7,7 @@ import { STEPS } from "./dunning.ts";
 const inv = {
   number: "IINONE/INV/2026/0003",
   kind: "INVOICE",
-  currency: "USD",
+  currency: "AUD",
   total: 3246.25,
   balance: 1246.25,
   dueDate: new Date("2026-02-01T00:00:00.000Z"),
@@ -135,7 +135,7 @@ test("each certification body's emails carry only its own name, footer and links
   const { renderAuthEmail } = await import("./email-render.ts");
   const { issuerOf } = await import("./issuer.ts");
   const { payUrl, signInUrl } = await import("./routes.ts");
-  const base = { legalName: "", accreditationNo: "", address: "", country: "", phone: "", website: "", companyRegNo: "", taxRegNo: "", remitTo: "", baseCurrency: "USD", dayRate: 0, travelDaysPerVisit: 0, travelDayRate: 0, expensesPerVisit: 0, annualFee: 0, applicationFee: 0, certificateFee: 0, annualIncreasePercent: 0 };
+  const base = { legalName: "", accreditationNo: "", address: "", country: "", phone: "", website: "", companyRegNo: "", taxRegNo: "", remitTo: "", baseCurrency: "AUD", dayRate: 0, travelDaysPerVisit: 0, travelDayRate: 0, expensesPerVisit: 0, annualFee: 0, applicationFee: 0, certificateFee: 0, annualIncreasePercent: 0 };
   const bodies = [
     { slug: "acme", b: issuerOf({ ...base, tradingName: "Acme Cert", accreditationBody: "UKAS", email: "hello@acme.test" }) },
     { slug: "zeta", b: issuerOf({ ...base, tradingName: "Zeta Assurance", accreditationBody: "", email: "desk@zeta.test" }) },

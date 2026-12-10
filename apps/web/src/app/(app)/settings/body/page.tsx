@@ -66,7 +66,7 @@ export default async function BodyPage() {
 
         <Group title="Registration" hint="Shown on invoices where the jurisdiction requires it.">
           <Text name="companyRegNo" label="Company registration number" defaultValue={body.companyRegNo} />
-          <Text name="taxRegNo" label="Tax / VAT registration number" defaultValue={body.taxRegNo} />
+          <Text name="taxRegNo" label="ABN / tax registration number" defaultValue={body.taxRegNo} />
         </Group>
 
         <Group

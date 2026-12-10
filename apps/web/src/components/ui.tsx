@@ -249,15 +249,15 @@ export const fmtDay = (d: Date | string | null | undefined, weekday = true) =>
       })
     : "—";
 
-export const fmtMoney = (n: number, currency = "USD") =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
+export const fmtMoney = (n: number, currency = "AUD") =>
+  new Intl.NumberFormat("en-AU", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
 
 /**
  * Cents shown. Proposals quote round figures; an invoice is a demand for an
  * exact amount and has to add up to the penny on screen as well as on paper.
  */
-export const fmtMoneyExact = (n: number, currency = "USD") =>
-  new Intl.NumberFormat("en-US", {
+export const fmtMoneyExact = (n: number, currency = "AUD") =>
+  new Intl.NumberFormat("en-AU", {
     style: "currency",
     currency,
     minimumFractionDigits: 2,

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IINONE workflow book</title>
+<meta name="claude:search" content="A long illustrated handbook for a certification-body software system. It explains the business, glossary, roles, ISO/IEC 17021-1 rules, architecture, lifecycle, calculations and three click-by-click worked examples showing who presses which button on which screen. Navy title band with a colour-coded route of lifecycle stations, side table of contents, styled tables and step cards. A user manual, workflow guide or operations playbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference handbook for staff, clients and investors, calm and exact
+   IDEA the certification file itself: a route card a file travels, stamped at every station
+   PICTURE the lifecycle drawn as a transit line, each station coloured by the role who moves it
+   COLOUR slate band, soft off-white paper, sober blue accent; muted hue per role in chips
+   TYPE Inter for headings and UI, Source Serif 4 for reading, JetBrains Mono for paths and buttons
+   LAYOUT navy band with title and route across the full width; below, sticky contents left, text right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#11151c);--ink:light-dark(#22262e,#d5d9e0);--muted:light-dark(#5f6672,#97a0ad);--line:light-dark(#e3e5e8,#252b36);--panel:light-dark(#f2f3f5,#171c25);--navy:#1f2a3d;--acc:#2f5fb3;--sales:light-dark(#a4572a,#d9a27c);--client:light-dark(#2b6f7a,#7fbcc5);--scheme:light-dark(#5b4a8f,#a99bd6);--auditor:light-dark(#3d6b45,#8fbf97);--tech:light-dark(#365f9c,#8fb0e0);--decision:light-dark(#8f3b4c,#d99aa8);--admin:light-dark(#56606e,#a9b2bf);--apprev:light-dark(#7a6320,#cdb771)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.72 "Source Serif 4",Georgia,serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
+.top{background:var(--navy);color:#fff;padding:clamp(28px,5vw,64px) max(5vw,16px) clamp(28px,4vw,48px)}
+.top-in{max-width:none}
+.top h1{font:700 clamp(34px,5vw,52px)/1.05 "Inter",sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.top .sub{font-family:Inter,sans-serif;font-size:17px;line-height:1.6;max-width:90ch;margin:14px 0 0;font-size:17px;color:#c9d2ea}
+.route{list-style:none;margin:clamp(28px,4vw,44px) 0 0;padding:0;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;left:4.5%;right:4.5%;top:11px;height:4px;border-radius:2px;background:linear-gradient(90deg,#f97316,#84c3cc 18%,#ab9fdc 36%,#f97316 46%,#93c49b 60%,#93b3e3 78%,#df9fae 90%,#fff)}
+.route li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:0 2px}
+.route .dot{width:26px;height:26px;border-radius:50%;background:var(--navy);border:5px solid var(--c);position:relative;z-index:1}
+.route li:last-child .dot{background:#fff;border-color:#fff;box-shadow:0 0 0 4px var(--acc)}
+.route b{font:700 14px/1.2 "Inter",sans-serif}
+.route small{font-size:12.5px;color:#aeb9d8;line-height:1.3}
+.loops{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:14px;color:#c9d2ea}
+.loops span{white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.legend span{font-size:13px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);white-space:nowrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
+.wrap{padding:0 clamp(16px,3vw,48px);display:grid;grid-template-columns:280px minmax(0,1fr);gap:clamp(32px,3vw,64px)}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:40px 0 24px;font-size:15.5px;border-right:1px solid var(--line);padding-right:20px}
+nav.toc ul{list-style:none;margin:0;padding:0}
+nav.toc li a{display:block;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--muted);line-height:1.3}
+nav.toc li a:hover,nav.toc li a.on{background:var(--panel);color:var(--ink)}
+nav.toc li a.on{box-shadow:inset 3px 0 0 var(--acc)}
+nav.toc .ttl{font:700 15px "Inter",sans-serif;margin:0 10px 10px}
+main{padding:40px 0 96px;max-width:1500px;width:100%}
+main h1{color:var(--ink);font:700 clamp(28px,3.6vw,40px)/1.1 "Inter",sans-serif;letter-spacing:-.02em;margin:72px 0 18px;padding-top:28px;border-top:1px solid var(--line);text-wrap:balance}
+main h1:first-child{margin-top:0}
+main h2{font:700 clamp(21px,2.4vw,26px)/1.2 "Inter",sans-serif;margin:44px 0 12px;letter-spacing:-.01em}
+main h3{font:700 19px/1.3 "Inter",sans-serif;margin:36px 0 10px}
+main h3:has(+ .step){margin-bottom:0;padding:14px 24px;background:var(--navy);color:#fff;border-radius:12px 12px 0 0}
+p,li{max-width:100ch}
+code{font:500 .88em "JetBrains Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.step code,.ex code{background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-bottom-width:2px;border-radius:7px;padding:1px 8px;white-space:nowrap;font-weight:500}
+pre{background:#1f2a3d;color:#e3e8f0;padding:18px 20px;border-radius:12px;font:13.5px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+pre code{background:none;border:0;padding:0;color:inherit;white-space:pre}
+.scroll{overflow-x:auto;margin:16px 0 22px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.5}
+th{background:var(--panel);text-align:left;font:700 14.5px/1.3 "Inter",sans-serif;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:bottom}
+td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:first-child td{border-top:0}
+td strong{white-space:nowrap}
+.step{border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;margin:0 0 30px;padding:8px 24px;background:var(--panel)}
+main h1+p+.step,main h1+.step{border-top:1px solid var(--line);border-radius:12px}
+.step ul{list-style:none;margin:0;padding:0}
+.step li{display:grid;grid-template-columns:160px minmax(0,1fr);gap:18px;padding:12px 0;border-top:1px solid var(--line);max-width:none}
+.step li:first-child{border-top:0}
+.step li>strong:first-child{font:700 14px/1.8 "Inter",sans-serif;color:var(--muted)}
+.step li:last-child>strong:first-child{color:var(--acc)}
+.who{display:inline-block;font-weight:700;font-size:.92em;padding:0 9px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);white-space:nowrap}
+.sales{--c:var(--sales)}.client{--c:var(--client)}.scheme{--c:var(--scheme)}.auditor{--c:var(--auditor)}.tech{--c:var(--tech)}.decision{--c:var(--decision)}.admin{--c:var(--admin)}.apprev{--c:var(--apprev)}
+.route .sales{--c:#e0a47c}.route .client{--c:#84c3cc}.route .scheme{--c:#ab9fdc}.route .auditor{--c:#93c49b}.route .tech{--c:#93b3e3}.route .decision{--c:#df9fae}.route .apprev{--c:#d4bd77}.route .admin{--c:#b0b9c6}
+.legend .sales{--c:#e0a47c}.legend .client{--c:#84c3cc}.legend .scheme{--c:#ab9fdc}.legend .auditor{--c:#93c49b}.legend .tech{--c:#93b3e3}.legend .decision{--c:#df9fae}.legend .apprev{--c:#d4bd77}.legend .admin{--c:#b0b9c6}
+.mnav{display:none}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:24px max(5vw,16px) 40px;text-align:center}
+@media(max-width:960px){nav.toc{border:0}.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav.toc{display:none}.mnav{display:flex;gap:6px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}.mnav a{flex:none;font-size:14px;padding:8px 12px;border-radius:99px;background:var(--panel);text-decoration:none;white-space:nowrap}}
+@media(max-width:800px){.route{grid-template-columns:minmax(0,1fr);gap:14px}.route::before{left:11px;right:auto;top:6px;bottom:6px;width:4px;height:auto;background:linear-gradient(180deg,#f97316,#84c3cc 18%,#ab9fdc 36%,#f97316 46%,#93c49b 60%,#93b3e3 78%,#df9fae 90%,#fff)}.route li{flex-direction:row;text-align:left;gap:14px;align-items:center}.route li div{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 8px}.step{padding:4px 14px}.step li{grid-template-columns:minmax(0,1fr);gap:2px}main h1{color:var(--ink);margin-top:52px}}
+@media print{nav.toc,.mnav{display:none}.wrap{display:block}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}main h1{color:var(--ink);break-before:page}.step,table{break-inside:avoid}}
+table,nav,.step,.legend,.route,.loops,footer,.mnav,.who{font-family:Inter,system-ui,sans-serif}
+.step{font-size:16px;line-height:1.6}
+main h1,main h2,main h3{letter-spacing:-.015em}
+main h2{color:var(--acc)}
+strong{font-weight:600}
+::selection{background:color-mix(in srgb,var(--acc) 25%,transparent)}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+<h1>IINONE workflow book</h1>
+<p class="sub">How a certification body runs from first enquiry to certificate and beyond: the business, the words, the roles, the rules, the calculations, and a click-by-click walk through the system.</p>
+<ol class="route" aria-label="The main path of a certification cycle">
+<li class="sales"><span class="dot"></span><div><b>Lead</b> <small>(Sales)</small></div></li>
+<li class="client"><span class="dot"></span><div><b>Application</b> <small>(Client)</small></div></li>
+<li class="apprev"><span class="dot"></span><div><b>Application review</b> <small>(App reviewer)</small></div></li>
+<li class="scheme"><span class="dot"></span><div><b>Audit programme</b> <small>(Scheme manager)</small></div></li>
+<li class="sales"><span class="dot"></span><div><b>Proposal</b> <small>(Sales)</small></div></li>
+<li class="client"><span class="dot"></span><div><b>Contracted</b> <small>(Client accepts)</small></div></li>
+<li class="auditor"><span class="dot"></span><div><b>Stage 1</b> <small>(Auditor)</small></div></li>
+<li class="auditor"><span class="dot"></span><div><b>Stage 2</b> <small>(Auditor)</small></div></li>
+<li class="tech"><span class="dot"></span><div><b>Technical review</b> <small>(Tech reviewer)</small></div></li>
+<li class="decision"><span class="dot"></span><div><b>Decision</b> <small>(Decision maker)</small></div></li>
+<li><span class="dot"></span><div><b>Certified</b> <small>(3-year certificate)</small></div></li>
+</ol>
+<div class="loops"><span>Then every year: Certified ⇄ Surveillance</span><span>Year 3: Certified ⇄ Recertification</span><span>Any time: Suspended · Withdrawn · Refused</span></div>
+<div class="legend" aria-label="Role colours"><span class="sales"><i></i>Business Development</span><span class="client"><i></i>Client</span><span class="apprev"><i></i>Application Reviewer</span><span class="scheme"><i></i>Scheme Manager</span><span class="auditor"><i></i>Auditor</span><span class="tech"><i></i>Technical Reviewer</span><span class="decision"><i></i>Decision Maker</span><span class="admin"><i></i>Administrator</span></div>
+</div></header>
+<nav class="mnav" aria-label="Chapters"></nav>
+<div class="wrap">
+<nav class="toc" aria-label="Contents"><p class="ttl">Contents</p>$table-of-contents$</nav>
+<main>
+$body$
+</main>
+</div>
+<footer>IINONE — The System Workflow Book · $date$</footer>
+<script>
+{
+document.querySelector('.mnav').innerHTML=[...document.querySelectorAll('nav.toc a')].map(a=>'<a href="'+a.getAttribute('href')+'">'+a.textContent.replace(/:.*$$/,'')+'</a>').join('');
+const links=[...document.querySelectorAll('nav.toc a')];
+const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const heads=[...document.querySelectorAll('main h1[id]')];
+const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));map.get(e.target.id)?.classList.add('on')}}},{rootMargin:'0px 0px -70% 0px'});
+heads.forEach(h=>io.observe(h));
+}
+</script>
+</body>
+</html>
