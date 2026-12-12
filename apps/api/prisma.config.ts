@@ -1,3 +1,5 @@
+/// <reference types="node" />
+// This file sits outside tsconfig's "src" include, so pull in Node types here.
 import path from "node:path";
 import { defineConfig } from "prisma/config";
 
