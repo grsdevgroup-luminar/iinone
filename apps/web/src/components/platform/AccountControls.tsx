@@ -166,9 +166,9 @@ export function CreateTenantForm({ currencies }: { currencies: [string, string][
         <Link href="/platform/tenants" className="btn btn-quiet">
           Cancel
         </Link>
-        <button className="btn" type="submit" disabled={pending}>
-          {pending ? "Creating…" : "Create tenant and send invite"}
-        </button>
+        <Submit pending={pending} busyText="Creating…">
+          Create tenant and send invite
+        </Submit>
       </div>
     </form>
   );

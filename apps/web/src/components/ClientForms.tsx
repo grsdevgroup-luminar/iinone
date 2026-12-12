@@ -14,7 +14,7 @@ import { SCHEME_NAMES } from "@iinone/core/domain";
 import { IAF_CODES, parseIafCodes } from "@iinone/core/competence";
 import type { ActionResult } from "@/lib/action-result";
 import { useToast } from "@/components/Toast";
-import { Callout, CurrencySelect, Spinner, Req, Hint } from "@/components/ui";
+import { Callout, CurrencySelect, Req, Hint } from "@/components/ui";
 import { SettingsForm, Submit } from "@/components/SettingsForm";
 
 type Result = ActionResult | null;
@@ -243,10 +243,9 @@ export function ClientSheet({ defaultOpen = false }: { defaultOpen?: boolean }) 
           </div>
 
           <footer className="flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-            <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
-              {pending && <Spinner />}
-              {pending ? "Adding…" : "Add client"}
-            </button>
+            <Submit className="btn" pending={pending} busyText="Adding…">
+              Add client
+            </Submit>
             <button className="btn btn-quiet" type="button" onClick={() => setOpen(false)}>
               Cancel
             </button>
@@ -451,10 +450,10 @@ export function ClientSites({
             />
           </div>
           <div className="flex items-end">
-            <button className="btn btn-quiet" type="submit" disabled={pending} aria-busy={pending}>
-              {pending ? <Spinner /> : <Plus size={14} aria-hidden />}
+            <Submit className="btn btn-quiet" pending={pending}>
+              {!pending && <Plus size={14} aria-hidden />}
               Add
-            </button>
+            </Submit>
           </div>
         </form>
       )}
@@ -554,10 +553,9 @@ export function OpenCycle({ organizationId }: { organizationId: string }) {
           </div>
 
           <footer className="flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-            <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
-              {pending && <Spinner />}
-              {pending ? "Opening…" : "Open it"}
-            </button>
+            <Submit className="btn" pending={pending} busyText="Opening…">
+              Open it
+            </Submit>
             <button className="btn btn-quiet" type="button" onClick={() => setOpen(false)}>
               Cancel
             </button>

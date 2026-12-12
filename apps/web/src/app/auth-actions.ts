@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { sessionActor } from "@/lib/session";
 import { api, send } from "@/lib/api";
+import { localPath } from "@iinone/core/routes";
 
 /** What is left of the front door in the web app; the rest is POST /api/auth/*. */
 
@@ -22,7 +23,7 @@ export async function logout() {
  */
 export async function bounceIfSignedIn(next = "") {
   const a = await sessionActor();
-  if (a) redirect(next.startsWith("/") && !next.startsWith("//") ? next : a.superAdmin ? "/platform" : homeFor(a.roles.join(",")));
+  if (a) redirect(localPath(next) || (a.superAdmin ? "/platform" : homeFor(a.roles.join(","))));
 }
 
 /**

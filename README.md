@@ -47,11 +47,11 @@ and an httpOnly cookie.
 
 ### Schema changes
 
-Edit `apps/api/prisma/schema.prisma`, then `pnpm --filter api db:migrate`.
+Edit `apps/api/prisma/schema.prisma`, then `pnpm --filter iinone-api db:migrate`.
 
 ### Production
 
-`pnpm build`, then `pnpm --filter api start` and `pnpm --filter web start`.
+`pnpm build`, then `pnpm --filter iinone-api start` and `pnpm --filter iinone-web start`.
 `API_URL` must be set when the web app is **built**: the `/api` rewrite is
 fixed at build time.
 

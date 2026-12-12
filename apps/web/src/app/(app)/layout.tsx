@@ -5,10 +5,12 @@ import { isClient } from "@iinone/core/portal";
 import { ROLES } from "@iinone/core/domain";
 import { logout } from "@/app/auth-actions";
 import { MainNav } from "@/components/MainNav";
+import { PlanBanner } from "@/components/PlanBanner";
 import { CommandPalette, CommandTrigger } from "@/components/CommandPalette";
 import { NotificationBell } from "@/components/NotificationBell";
 import { DevReset } from "@/components/DevReset";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LogoMark } from "@/components/Logo";
 import { api } from "@/lib/api";
 import type { Entry } from "@iinone/core/activity";
 
@@ -43,12 +45,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           href="/work"
           className="group mx-3 mt-4 flex items-center gap-2.5 rounded-md px-3 py-2.5 outline-offset-4"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-mint-300 font-display text-[0.6875rem] font-bold tracking-tight text-spine">
-            IIN
-          </span>
+          <LogoMark className="h-9 w-9 text-white" accent="var(--color-brass-300)" />
           <span className="leading-tight">
-            <span className="block font-display text-[0.9375rem] font-semibold tracking-tight text-white">
-              IINONE
+            <span className="block font-display text-[0.9375rem] font-extrabold tracking-tight text-white">
+              iinone
             </span>
             <span className="block text-[0.6875rem] text-spine-muted">
               Certification register
@@ -63,7 +63,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
 
         <div className="mt-5 flex-1">
-          <MainNav />
+          <MainNav modules={actor.plan.modules} />
         </div>
 
         {/* The actor card. Who is acting is a first-class fact in this trade. */}
@@ -87,11 +87,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <header className="no-print sticky top-0 z-20 border-b border-spine-line bg-spine lg:hidden">
         <div className="flex h-14 items-center gap-3 px-4">
           <Link href="/work" className="flex shrink-0 items-center gap-2 outline-offset-4">
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-mint-300 font-display text-[0.6875rem] font-bold tracking-tight text-spine">
-              IIN
-            </span>
-            <span className="font-display text-[0.9375rem] font-semibold tracking-tight text-white">
-              IINONE
+            <LogoMark className="h-8 w-8 text-white" accent="var(--color-brass-300)" />
+            <span className="font-display text-[0.9375rem] font-extrabold tracking-tight text-white">
+              iinone
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
@@ -106,12 +104,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </div>
         <div className="border-t border-spine-line py-2">
-          <MainNav horizontal />
+          <MainNav horizontal modules={actor.plan.modules} />
         </div>
       </header>
 
       <main id="main" tabIndex={-1} className="min-h-dvh px-4 py-6 outline-none sm:px-6 sm:py-8 lg:pl-66 lg:pr-10 xl:pl-70">
-        <div className="mx-auto max-w-7xl">{children}</div>
+        <div className="mx-auto max-w-7xl">
+          <PlanBanner plan={actor.plan} />
+          {children}
+        </div>
       </main>
     </div>
   );

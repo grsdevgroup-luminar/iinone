@@ -1,6 +1,5 @@
 import { api, type Data } from "@/lib/api";
 import type { AppointmentsService } from "api/appointments/appointments.service";
-import { bookingUrl, enquiryUrl } from "@iinone/core/routes";
 import { BookingLinks, type LinkRow } from "@/components/BookingLinks";
 import { CopyLink } from "@/components/CopyLink";
 import { BackLink, PageHeader } from "@/components/ui";
@@ -12,7 +11,7 @@ export const metadata = { title: "Booking links" };
  * is the first thing a registrar sees. Set up once, opened rarely.
  */
 export default async function BookingLinksPage() {
-  const { links, users, slug, officeZone } = await api<Data<AppointmentsService["links"]>>("/booking-links");
+  const { links, users, enquiry, officeZone } = await api<Data<AppointmentsService["links"]>>("/booking-links");
 
   const linkRows: LinkRow[] = links.map((l) => ({
     id: l.id,
@@ -31,7 +30,7 @@ export default async function BookingLinksPage() {
     createsLead: l.createsLead,
     active: l.active,
     booked: l._count.appointments,
-    url: bookingUrl(slug, l.slug),
+    url: l.url,
   }));
 
   const owners = users
@@ -62,9 +61,9 @@ export default async function BookingLinksPage() {
             sales board, so nothing waits in a mailbox. Add <code className="num">?src=</code> to say
             where you shared it — the tag lands on the lead as its source.
           </p>
-          <CopyLink url={enquiryUrl(slug)} label="On your website" />
-          <CopyLink url={enquiryUrl(slug, "email signature")} label="In an email signature" />
-          <CopyLink url={enquiryUrl(slug, "linkedin")} label="On LinkedIn" />
+          <CopyLink url={enquiry.website} label="On your website" />
+          <CopyLink url={enquiry.signature} label="In an email signature" />
+          <CopyLink url={enquiry.linkedin} label="On LinkedIn" />
         </div>
       </section>
     </div>

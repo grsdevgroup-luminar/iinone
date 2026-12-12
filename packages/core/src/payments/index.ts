@@ -4,6 +4,7 @@ import type { Provider } from "./provider.ts";
 
 export * from "./provider.ts";
 export { manual };
+export { verifyStripeSignature } from "./stripe.ts";
 
 const REGISTRY: Record<string, Provider> = { manual, stripe };
 

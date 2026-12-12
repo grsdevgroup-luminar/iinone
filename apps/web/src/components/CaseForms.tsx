@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
 import type { ActionResult } from "@/lib/action-result";
-import { Req, Spinner } from "@/components/ui";
+import { Req } from "@/components/ui";
+import { Submit } from "@/components/ActionForm";
 
 type Action = (prev: unknown, formData: FormData) => Promise<ActionResult>;
 
@@ -40,10 +41,9 @@ export function CaseStepForm({
       </div>
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
-          {pending && <Spinner />}
+        <Submit className="btn" pending={pending}>
           {submit}
-        </button>
+        </Submit>
         {state?.ok && done && <span className="text-xs text-pen-green">{done}</span>}
       </div>
       {state?.error && (
@@ -108,10 +108,9 @@ export function NewCaseForm({
         <textarea name="description" className="input" rows={4} required />
       </label>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
-          {pending && <Spinner />}
+        <Submit className="btn" pending={pending}>
           Record it
-        </button>
+        </Submit>
         <span className="help">An acknowledgement is emailed with its reference when an address is given.</span>
       </div>
       {state?.ok && (

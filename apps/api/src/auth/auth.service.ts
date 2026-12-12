@@ -7,6 +7,7 @@ import { renderAuthEmail } from "@iinone/core/email-render";
 import { issuerOf } from "@iinone/core/issuer";
 import { appUrl } from "@iinone/core/routes";
 import { EmailService } from "../email/email.service.js";
+import { BillingService } from "../billing/billing.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { refuseOperatorEmail, SESSION_COOKIE } from "./auth.guard.js";
 
@@ -27,7 +28,7 @@ export const slugify = (s: string) =>
 
 /** The web app's top-level routes: a body at one of these would never be reached at /<slug>. */
 export const RESERVED_SLUGS = new Set(
-  "api activity appointments audits cases clients cycles findings forms invoices pipeline register reviews schedule settings work competence payouts forgot login set-password signup platform portal pay book".split(" "),
+  "api activity appointments audits cases clients cycles findings forms invoices pipeline register reviews schedule settings work competence payouts forgot login set-password signup platform portal pay book pricing plans billing".split(" "),
 );
 
 export const setSessionCookie = (res: Response, token: string, expires: Date) =>
@@ -48,6 +49,8 @@ export type SignupInput = {
   password: string;
   slug?: string;
   country?: string;
+  /** Picked on the pricing page. Unknown or private: the default plan. */
+  planId?: string;
   currency?: string;
 };
 
@@ -56,6 +59,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly email: EmailService,
+    private readonly billing: BillingService,
   ) {}
 
   /** `support`: an operator signing in as this person, which is not this person's own visit. */
@@ -102,6 +106,7 @@ export class AuthService {
           country: input.country?.trim() || "Australia",
           timeZone: "Australia/Sydney",
           baseCurrency: input.currency?.trim() || "AUD",
+          ...(await this.billing.startingPlan(input.planId)),
         },
       });
       // The founder wears every hat until they invite colleagues.

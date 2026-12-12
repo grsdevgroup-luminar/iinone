@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><circle cx="52" cy="52" r="14" fill="#000"/></mask>
+    <mask id="tick" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><circle cx="52" cy="52" r="11" fill="#fff"/><path d="M47 52 L50.5 55.5 L57 48.5" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></mask>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0c111d"/>
+  <g transform="translate(8 8) scale(0.75)">
+    <g mask="url(#cut)">
+      <circle cx="32" cy="32" r="29" fill="none" stroke="#e6c976" stroke-width="3"/>
+      <rect x="22" y="28" width="7" height="20" rx="3.5" fill="#e7ebf2"/>
+      <rect x="35" y="28" width="7" height="20" rx="3.5" fill="#e7ebf2"/>
+      <circle cx="32" cy="19" r="4.5" fill="#e6c976"/>
+    </g>
+    <circle cx="52" cy="52" r="11" fill="#e6c976" mask="url(#tick)"/>
+  </g>
+</svg>

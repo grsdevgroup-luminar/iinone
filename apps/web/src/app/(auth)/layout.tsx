@@ -2,14 +2,13 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { Spotlight } from "@/components/AuthSpotlight";
+import { LogoMark } from "@/components/Logo";
 
 function Mark({ className = "" }: { className?: string }) {
   return (
     <Link href="/" className={`flex items-center gap-2.5 outline-offset-4 ${className}`}>
-      <span className="flex h-9 w-9 items-center justify-center rounded-md bg-spine font-display text-[0.6875rem] font-bold tracking-tight text-mint-300 ring-1 ring-spine-line">
-        IIN
-      </span>
-      <span className="font-display text-[0.9375rem] font-semibold tracking-tight">IINONE</span>
+      <LogoMark className="h-9 w-9" />
+      <span className="font-display text-[0.9375rem] font-extrabold tracking-tight">iinone</span>
     </Link>
   );
 }

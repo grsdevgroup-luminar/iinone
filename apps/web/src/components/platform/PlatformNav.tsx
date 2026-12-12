@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Buildings, Clock, Envelope, Gauge, ListMagnifyingGlass, Users } from "@/components/icons";
+import { Buildings, Clock, CreditCard, Envelope, Gauge, ListMagnifyingGlass, Users } from "@/components/icons";
 
 /** Watch the platform, then act on it: the two jobs an operator comes here for. */
 const GROUPS = [
@@ -18,6 +18,7 @@ const GROUPS = [
     label: "Manage",
     links: [
       { href: "/platform/tenants", label: "Tenants", icon: Buildings },
+      { href: "/platform/plans", label: "Plans", icon: CreditCard },
       { href: "/platform/users", label: "People", icon: Users },
       { href: "/platform/sessions", label: "Sessions", icon: Clock },
     ],
