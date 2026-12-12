@@ -16,7 +16,7 @@ import { IsISO4217CurrencyCode, IsOptional, IsString, MaxLength } from "class-va
 import type { Request, Response } from "express";
 import { hashToken, verifyPassword } from "@iinone/core/auth";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { ClientsAllowed, CurrentActor, OperatorAllowed, operatorLogin, Public, SESSION_COOKIE, type Actor } from "./auth.guard.js";
+import { ClientsAllowed, CurrentActor, OperatorAllowed, operatorLogin, PlanExempt, Public, SESSION_COOKIE, type Actor } from "./auth.guard.js";
 import { AuthService, homeFor, RESERVED_SLUGS, setSessionCookie, slugify } from "./auth.service.js";
 
 class LoginDto {
@@ -33,6 +33,7 @@ class SignupDto {
   @IsOptional() @IsString() slug?: string;
   @IsOptional() @IsString() country?: string;
   @IsOptional() @IsISO4217CurrencyCode() currency?: string;
+  @IsOptional() @IsString() planId?: string;
 }
 
 class ForgotDto {
@@ -173,6 +174,7 @@ export class AuthController {
 
   @ClientsAllowed()
   @OperatorAllowed()
+  @PlanExempt()
   @Get("me")
   me(@CurrentActor() actor: Actor) {
     return actor;

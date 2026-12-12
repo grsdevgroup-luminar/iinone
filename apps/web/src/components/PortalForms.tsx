@@ -15,7 +15,8 @@ import {
 } from "@/app/portal-actions";
 import { FINDING_STATES, FINDING_TYPES } from "@iinone/core/domain";
 import { useToast } from "@/components/Toast";
-import { fmtDate, fmtMoney, FINDING_PEN, STATUS_PEN, Tag, Spinner, Req } from "@/components/ui";
+import { fmtDate, fmtMoney, FINDING_PEN, STATUS_PEN, Tag, Req } from "@/components/ui";
+import { SAVED, Submit } from "@/components/ActionForm";
 
 /** A portal action refuses by returning `{ error }` rather than throwing. */
 const failure = (result: unknown): string | null =>
@@ -87,8 +88,13 @@ export function FindingResponse({
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    run(() => clientRespondToFinding(f.id, data), "Response sent. Your auditor will review it.");
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    run(async () => {
+      const result = await clientRespondToFinding(f.id, data);
+      if (!failure(result)) form.dispatchEvent(new Event(SAVED));
+      return result;
+    }, "Response sent. Your auditor will review it.");
   };
 
   return (
@@ -185,10 +191,9 @@ export function FindingResponse({
 
           {f.status !== "CLOSED" && (
             <div className="flex items-center gap-3">
-              <button type="submit" className="btn btn-sm" disabled={pending} aria-busy={pending}>
-                {pending && <Spinner />}
-                {pending ? "Sending…" : answered ? "Update response" : "Submit response"}
-              </button>
+              <Submit className="btn btn-sm" pending={pending} busyText="Sending…">
+                {answered ? "Update response" : "Submit response"}
+              </Submit>
               <span className="help">
                 Your auditor verifies the evidence before this finding is closed.
               </span>
@@ -422,7 +427,7 @@ export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: str
       if (!siteId && !failure(result)) {
         form.reset();
         setAdding(false);
-      }
+      } else if (!failure(result)) form.dispatchEvent(new Event(SAVED));
       return result;
     }, siteId ? "Site saved." : "Site added.");
   };
@@ -443,9 +448,9 @@ export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: str
               <SiteFields site={site} disabled={!!locked} />
               {!locked && (
                 <div className="flex flex-row-reverse items-center gap-3">
-                  <button type="submit" className="btn btn-quiet btn-sm" disabled={pending}>
+                  <Submit className="btn btn-quiet btn-sm" pending={pending}>
                     Save
-                  </button>
+                  </Submit>
                   {!site.isHeadOffice && (
                     <button
                       type="button"
@@ -481,9 +486,9 @@ export function SiteEditor({ sites, locked }: { sites: PortalSite[]; locked: str
           <form onSubmit={save(null)} className="space-y-3 rounded-lg bg-surface-container-low p-4">
             <SiteFields site={null} disabled={false} />
             <div className="flex gap-2">
-              <button type="submit" className="btn btn-sm" disabled={pending}>
+              <Submit className="btn btn-sm" pending={pending}>
                 Add site
-              </button>
+              </Submit>
               <button type="button" className="btn btn-quiet btn-sm" onClick={() => setAdding(false)}>
                 Cancel
               </button>
@@ -561,11 +566,15 @@ export function ContactForm({
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const data = new FormData(form);
     setSaved(false);
     run(async () => {
       const result = await clientSaveContact(data);
-      if (!failure(result)) setSaved(true);
+      if (!failure(result)) {
+        setSaved(true);
+        form.dispatchEvent(new Event(SAVED));
+      }
       return result;
     }, "Contact details saved.");
   };
@@ -598,10 +607,9 @@ export function ContactForm({
         </div>
       ))}
       <div className="flex items-center gap-3 pt-1 sm:col-span-2">
-        <button type="submit" className="btn btn-sm" disabled={pending} aria-busy={pending}>
-          {pending && <Spinner />}
-          {pending ? "Saving…" : "Save details"}
-        </button>
+        <Submit className="btn btn-sm" pending={pending} busyText="Saving…">
+          Save details
+        </Submit>
         <span role="status" className="text-xs text-pen-green">
           {saved ? "Saved." : ""}
         </span>
@@ -708,10 +716,9 @@ export function FileUpload({
       </div>
 
       <div className="flex items-center gap-3">
-        <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
-          {pending && <Spinner />}
-          {pending ? "Uploading…" : "Upload"}
-        </button>
+        <Submit className="btn" pending={pending} busyText="Uploading…">
+          Upload
+        </Submit>
       </div>
       <Error>{error}</Error>
     </form>

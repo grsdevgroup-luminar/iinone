@@ -9,8 +9,8 @@ import { DAY_NAMES, describeWindows, parseWindows, type Window } from "@iinone/c
 import { CopyLink } from "@/components/CopyLink";
 import { useToast } from "@/components/Toast";
 import type { ActionResult } from "@/lib/action-result";
-import { Callout, Empty, Spinner, Tag, Req, Hint } from "@/components/ui";
-import { useAction } from "@/components/ActionForm";
+import { Callout, Empty, Tag, Req, Hint } from "@/components/ui";
+import { Submit, useAction } from "@/components/ActionForm";
 
 export type LinkRow = {
   id: string;
@@ -449,10 +449,9 @@ function LinkEditor({
         </div>
 
         <footer className="flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-          <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
-            {pending && <Spinner />}
-            {pending ? "Saving…" : link ? "Save link" : "Create link"}
-          </button>
+          <Submit className="btn" pending={pending} busyText="Saving…">
+            {link ? "Save link" : "Create link"}
+          </Submit>
           <button className="btn btn-quiet" type="button" onClick={onClose}>
             Cancel
           </button>

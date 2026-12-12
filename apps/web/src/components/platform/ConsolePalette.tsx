@@ -61,7 +61,7 @@ export function ConsolePalette({ hotkey = false }: { hotkey?: boolean }) {
     <>
       <button type="button" className="pc-palette-trigger" onClick={() => dialog.current?.showModal()}>
         <MagnifyingGlass size={16} aria-hidden />
-        <span className="flex-1 text-left">Find a tenant or person</span>
+        <span className="min-w-0 flex-1 truncate text-left">Search</span>
         {hotkey && <kbd>⌘K</kbd>}
       </button>
 

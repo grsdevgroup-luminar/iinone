@@ -744,6 +744,20 @@ model CertificationBody {
   suspendedAt   DateTime?
   suspendReason String    @default("")
 
+  /// Subscription to the platform. No plan: predates billing, full access.
+  /// Stripe owns the truth; the webhook mirrors it here so every request can
+  /// read it without calling Stripe.
+  planId               String?
+  plan                 Plan?     @relation(fields: [planId], references: [id])
+  /// TRIALING | ACTIVE | PAST_DUE | CANCELED | COMPLIMENTARY (core/subscription.ts)
+  subStatus            String    @default("TRIALING")
+  trialEndsAt          DateTime?
+  currentPeriodEnd     DateTime?
+  /// month | year, as the body chose at checkout.
+  billingInterval      String    @default("")
+  stripeCustomerId     String    @default("")
+  stripeSubscriptionId String    @default("")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1059,4 +1073,38 @@ model Earning {
 
   @@unique([bodyId, sourceKey])
   @@index([bodyId, userId, status])
+}
+
+/// A subscription plan the platform sells to certification bodies. Built in
+/// the console; Stripe products and prices are created from it on first
+/// checkout, and replaced (never edited) when a price changes.
+model Plan {
+  id          String  @id @default(cuid())
+  name        String
+  description String  @default("")
+  /// Major units, in `currency`. 0 yearly price: monthly only.
+  monthlyPrice Float
+  yearlyPrice  Float  @default(0)
+  currency     String @default("AUD")
+  trialDays    Int    @default(14)
+  /// Comma list of core/subscription MODULES keys.
+  modules      String @default("")
+  /// 0 = unlimited.
+  maxStaff     Int    @default(0)
+  maxClients   Int    @default(0)
+  /// Listed on the public pricing page and the body's plan picker.
+  public       Boolean @default(true)
+  archived     Boolean @default(false)
+  /// Shown as the recommended plan on the pricing page.
+  featured     Boolean @default(false)
+  sortOrder    Int     @default(0)
+
+  stripeProductId      String @default("")
+  stripeMonthlyPriceId String @default("")
+  stripeYearlyPriceId  String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bodies CertificationBody[]
 }

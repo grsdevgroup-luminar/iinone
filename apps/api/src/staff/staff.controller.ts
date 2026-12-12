@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { IsArray, IsISO8601, IsInt, IsNumber, IsOptional, IsString, ValidateIf } from "class-validator";
-import { CurrentActor, type Actor } from "../auth/auth.guard.js";
+import { Feature, CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { CompetenceService } from "./competence.service.js";
 import { PayoutsService } from "./payouts.service.js";
 
@@ -32,6 +32,7 @@ class RecordDto {
   @IsOptional() @IsString() notes?: string;
 }
 
+@Feature("competence")
 @Controller("competence")
 export class CompetenceController {
   constructor(private readonly competence: CompetenceService) {}
@@ -97,6 +98,7 @@ class AdvanceDto {
   @IsOptional() @IsString() reason?: string;
 }
 
+@Feature("payouts")
 @Controller("payouts")
 export class PayoutsController {
   constructor(private readonly payouts: PayoutsService) {}

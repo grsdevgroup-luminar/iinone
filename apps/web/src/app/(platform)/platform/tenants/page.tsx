@@ -5,6 +5,8 @@ import { Sparkline } from "@/components/platform/Charts";
 import { Empty, PageHeader, Tag, fmtDateIn } from "@/components/ui";
 import { MagnifyingGlass, Plus } from "@/components/icons";
 import { currentActor } from "@/lib/session";
+import { SUB_LABEL, type SubStatus } from "@iinone/core/subscription";
+import { SUB_PEN } from "@/components/platform/SubscriptionPanel";
 
 export const metadata = { title: "Tenants" };
 
@@ -83,6 +85,7 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
                 <tr>
                   <th scope="col">Tenant</th>
                   <th scope="col">Status</th>
+                  <th scope="col">Plan</th>
                   <th scope="col" className="text-right">Staff</th>
                   <th scope="col" className="text-right">Clients</th>
                   <th scope="col" className="text-right">Cycles</th>
@@ -105,6 +108,16 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
                       </div>
                     </td>
                     <td>{b.suspendedAt ? <Tag pen="red">Suspended</Tag> : <Tag pen="green">Active</Tag>}</td>
+                    <td>
+                      {b.plan ? (
+                        <>
+                          <div className="text-sm text-ink">{b.plan.name}</div>
+                          <Tag pen={SUB_PEN[b.subStatus] ?? "muted"}>{SUB_LABEL[b.subStatus as SubStatus] ?? b.subStatus}</Tag>
+                        </>
+                      ) : (
+                        <span className="text-sm text-muted">No plan</span>
+                      )}
+                    </td>
                     <td className="num text-right">{b._count.users}</td>
                     <td className="num text-right">{b._count.organizations}</td>
                     <td className="num text-right">{b._count.cycles}</td>

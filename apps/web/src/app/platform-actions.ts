@@ -87,3 +87,44 @@ export async function consoleSearch(q: string) {
     ...users.slice(0, 6).map((u) => ({ kind: "Person" as const, href: `/platform/tenants/${u.body.id}`, title: u.name, sub: `${u.email} · ${u.body.tradingName || u.body.slug}` })),
   ];
 }
+
+/* ---- Subscription plans and each tenant's subscription ---- */
+
+const planBody = (fd: FormData) => {
+  const n = (k: string) => Number(fd.get(k) || 0);
+  return {
+    name: String(fd.get("name") ?? ""),
+    description: String(fd.get("description") ?? ""),
+    monthlyPrice: n("monthlyPrice"),
+    yearlyPrice: n("yearlyPrice"),
+    currency: String(fd.get("currency") ?? "AUD"),
+    trialDays: n("trialDays"),
+    modules: fd.getAll("modules").map(String),
+    maxStaff: n("maxStaff"),
+    maxClients: n("maxClients"),
+    sortOrder: n("sortOrder"),
+    public: fd.get("public") === "on",
+    featured: fd.get("featured") === "on",
+    archived: fd.get("archived") === "on",
+  };
+};
+
+export async function savePlan(fd: FormData) {
+  const id = String(fd.get("id") ?? "");
+  const r = id ? await send("PATCH", `/platform/plans/${id}`, planBody(fd)) : await send("POST", "/platform/plans", planBody(fd));
+  if ("error" in r) return { error: r.error };
+  refresh();
+  revalidatePath("/pricing");
+}
+
+export async function setSubscription(fd: FormData) {
+  const id = String(fd.get("id"));
+  const plan = String(fd.get("planId") ?? "");
+  const r = await send("PATCH", `/platform/bodies/${id}/subscription`, {
+    planId: plan === "none" ? null : plan || undefined,
+    subStatus: String(fd.get("subStatus") ?? "") || undefined,
+    trialEndsAt: String(fd.get("trialEndsAt") ?? "") || null,
+  });
+  if ("error" in r) return { error: r.error };
+  refresh();
+}

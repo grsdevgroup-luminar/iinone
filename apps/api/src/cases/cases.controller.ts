@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
 import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
 import { CASE_KINDS } from "@iinone/core/cases";
-import { ClientsAllowed, CurrentActor, Public, type Actor } from "../auth/auth.guard.js";
+import { Feature, ClientsAllowed, CurrentActor, Public, type Actor } from "../auth/auth.guard.js";
 import { CasesService } from "./cases.service.js";
 
 class NewCaseDto {
@@ -62,6 +62,7 @@ class LinkDto {
 }
 
 /** The register, for staff. Every rule is in CasesService and @iinone/core/cases. */
+@Feature("cases")
 @Controller("cases")
 export class CasesController {
   constructor(private readonly cases: CasesService) {}
@@ -113,6 +114,7 @@ export class CasesController {
 }
 
 @ClientsAllowed()
+@Feature("cases")
 @Controller("portal/cycles/:cycleId/cases")
 export class PortalCasesController {
   constructor(private readonly cases: CasesService) {}
@@ -130,6 +132,7 @@ export class PortalCasesController {
 
 /** No account needed: anyone may complain or appeal (ISO 17021-1 §9.7, §9.8). */
 @Public()
+@Feature("cases")
 @Controller("public/:body/cases")
 export class PublicCasesController {
   constructor(private readonly cases: CasesService) {}

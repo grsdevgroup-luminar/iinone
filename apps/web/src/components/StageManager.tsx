@@ -6,8 +6,8 @@ import { archiveStage, createStage, reorderStage, updateStage } from "@/app/acti
 import { STAGE_KINDS } from "@iinone/core/pipeline";
 import { STATES, type State } from "@iinone/core/domain";
 import { useToast } from "@/components/Toast";
-import { Callout, Req, Spinner } from "@/components/ui";
-import { useAction } from "@/components/ActionForm";
+import { Callout, Req } from "@/components/ui";
+import { Submit, useAction } from "@/components/ActionForm";
 
 export type StageRow = {
   id: string;
@@ -381,10 +381,9 @@ function StageForm({
       </div>
 
       <footer className="sticky bottom-0 flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-        <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
-          {pending && <Spinner />}
-          {pending ? "Saving…" : stage ? "Save column" : "Add column"}
-        </button>
+        <Submit className="btn" pending={pending} busyText="Saving…">
+          {stage ? "Save column" : "Add column"}
+        </Submit>
 
         {stage && (
           <button

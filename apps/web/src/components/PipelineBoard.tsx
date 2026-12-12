@@ -44,7 +44,8 @@ import {
   type BoardStage,
   type SortKey,
 } from "@iinone/core/pipeline";
-import { fmtMoney, Spinner } from "@/components/ui";
+import { fmtMoney } from "@/components/ui";
+import { Submit } from "@/components/ActionForm";
 
 export type LeadView = {
   id: string;
@@ -961,10 +962,9 @@ function LeadEditor({
       )}
 
       <div className="sticky bottom-0 -mx-6 flex items-center gap-3 border-t border-outline-variant bg-surface-container px-6 py-3">
-        <button className="btn" type="submit" disabled={pending} aria-busy={pending}>
-          {pending && <Spinner />}
-          {pending ? "Saving" : "Save lead"}
-        </button>
+        <Submit className="btn" pending={pending} busyText="Saving">
+          Save lead
+        </Submit>
         {state && "error" in state && (
           <span role="alert" className="text-xs text-pen-red">
             {state.error}

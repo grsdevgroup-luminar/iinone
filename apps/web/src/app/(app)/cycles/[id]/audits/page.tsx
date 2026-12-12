@@ -199,7 +199,7 @@ export default async function AuditsPage({ params }: PageProps<"/cycles/[id]">) 
                     </option>
                   ))}
                 </select>
-                <Submit className="btn btn-quiet" busyText="Appointing…">
+                <Submit className="btn btn-quiet" busyText="Appointing…" always>
                   Appoint
                 </Submit>
               </ActionForm>

@@ -5,11 +5,12 @@ import { renderAppointmentEmail, renderHandoffEmail } from "@iinone/core/email-r
 import { issuerOf } from "@iinone/core/issuer";
 import { mintToken } from "@iinone/core/payments";
 import { isClient, ownsCycle } from "@iinone/core/portal";
-import { appointmentUrl, signInUrl } from "@iinone/core/routes";
+import { appointmentUrl, bookingUrl, enquiryUrl, signInUrl } from "@iinone/core/routes";
 import { DAY_MS, DEFAULT_ZONE, dateTimeIn, instantOf, isValidZone, safeZone, todayIn, zoneOffsetLabel } from "@iinone/core/timezone";
 import type { Actor } from "../auth/auth.guard.js";
 import { EmailService } from "../email/email.service.js";
 import { LeadsService } from "../leads/leads.service.js";
+import { assertRoom } from "../billing/limits.js";
 import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
 
 /**
@@ -208,7 +209,17 @@ export class AppointmentsService {
       db.certificationBody.findFirstOrThrow({ select: { slug: true } }),
       this.zones(actor),
     ]);
-    return { links, users, slug: body.slug, officeZone };
+    // Built here, not in the web app: the API refuses to boot in production without APP_URL.
+    return {
+      links: links.map((l) => ({ ...l, url: bookingUrl(body.slug, l.slug) })),
+      users,
+      enquiry: {
+        website: enquiryUrl(body.slug),
+        signature: enquiryUrl(body.slug, "email signature"),
+        linkedin: enquiryUrl(body.slug, "linkedin"),
+      },
+      officeZone,
+    };
   }
 
   /**
@@ -539,6 +550,7 @@ export class AppointmentsService {
       });
       return;
     }
+    await assertRoom(this.prisma, body.id, "clients");
     const { cycle } = await this.leads.createLead(db, {
       name,
       country: cut(f.country, 80),

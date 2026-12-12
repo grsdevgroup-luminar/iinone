@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { Type } from "class-transformer";
 import { IsArray, IsBoolean, IsNumber, IsOptional, IsString, ValidateNested } from "class-validator";
-import { ClientsAllowed, CurrentActor, Public, type Actor } from "../auth/auth.guard.js";
+import { Feature, ClientsAllowed, CurrentActor, Public, type Actor } from "../auth/auth.guard.js";
 import { AppointmentsService } from "./appointments.service.js";
 
 class ApptDto {
@@ -82,6 +82,7 @@ class MoveDto {
   @IsString() start!: string;
 }
 
+@Feature("appointments")
 @Controller()
 export class AppointmentsController {
   constructor(private readonly appts: AppointmentsService) {}
@@ -170,27 +171,32 @@ export class PublicController {
     return this.appts.verifyCertificate(body, number);
   }
 
+  @Feature("appointments")
   @Get("book/:slug")
   bookingPage(@Param("body") body: string, @Param("slug") slug: string) {
     return this.appts.bookingPage(body, slug);
   }
 
+  @Feature("appointments")
   @Post("book/:slug")
   book(@Param("body") body: string, @Param("slug") slug: string, @Body() dto: BookingDto) {
     // A cycle can only be attached through the portal route, with a session.
     return this.appts.book(body, slug, { ...dto, cycleId: undefined });
   }
 
+  @Feature("appointments")
   @Get("appointment/:token")
   appointment(@Param("body") body: string, @Param("token") token: string) {
     return this.appts.appointmentPage(body, token);
   }
 
+  @Feature("appointments")
   @Post("appointment/:token/cancel")
   cancel(@Param("body") body: string, @Param("token") token: string, @Body() dto: ReasonDto) {
     return this.appts.cancelByToken(body, token, dto.reason);
   }
 
+  @Feature("enquiry")
   @Post("enquire")
   @HttpCode(204)
   enquire(@Param("body") body: string, @Body() dto: EnquiryDto) {

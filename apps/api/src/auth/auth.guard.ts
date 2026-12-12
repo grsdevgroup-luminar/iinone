@@ -4,7 +4,10 @@ import {
   createParamDecorator,
   ExecutionContext,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
+  NotFoundException,
   SetMetadata,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -15,6 +18,7 @@ import { hashToken } from "@iinone/core/auth";
 import { parseRoles, type Role } from "@iinone/core/domain";
 import { isSuperAdmin } from "@iinone/core/platform";
 import { safeZone } from "@iinone/core/timezone";
+import { entitlement, MODULES, type Entitlement, type ModuleKey } from "@iinone/core/subscription";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 export const SESSION_COOKIE = "session";
@@ -72,8 +76,12 @@ function operatorActor(token: string): Actor | null {
     currency: "AUD",
     activitySeenAt: null,
     superAdmin: true,
+    plan: FULL_ACCESS,
   };
 }
+
+/** The operator, sweeps and anything else that is not a body's own session. */
+export const FULL_ACCESS: Entitlement = entitlement({ subStatus: "ACTIVE", trialEndsAt: null }, null);
 
 export type Actor = {
   id: string;
@@ -94,6 +102,8 @@ export type Actor = {
   activitySeenAt: Date | null;
   /** The platform operator (SUPER_ADMIN_EMAIL). Belongs to no body; sees every body through /platform. */
   superAdmin: boolean;
+  /** What the body's subscription allows. The web reads it from /auth/me for nav and banners. */
+  plan: Entitlement;
 };
 
 type AuthedRequest = Request & { actor?: Actor };
@@ -109,6 +119,30 @@ export const ClientsAllowed = () => SetMetadata("clients", true);
 
 /** Platform operators only. Reads across every body, so it is refused to everyone else. */
 export const PlatformOnly = () => SetMetadata("platform", true);
+
+/** The route belongs to a plan module. Public routes find the body from their :body or :slug param. */
+export const Feature = (key: ModuleKey) => SetMetadata("feature", key);
+
+/** Who am I, sign out: answered whatever the plan says, so the web can explain what is off. */
+export const PlanExempt = () => SetMetadata("planExempt", true);
+
+/** Still writable when the body's subscription has lapsed: paying is how they get out of read-only. */
+export const BillingOpen = () => SetMetadata("billingOpen", true);
+
+const PLAN_SELECT = { planId: true, subStatus: true, trialEndsAt: true, plan: { select: { modules: true, maxStaff: true, maxClients: true } } } as const;
+const rulesOf = (b: { subStatus: string; trialEndsAt: Date | null; plan: { modules: string; maxStaff: number; maxClients: number } | null }) =>
+  entitlement(b, b.plan);
+const READS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+function enforce(plan: Entitlement, feature: ModuleKey | undefined, method: string, billingOpen: boolean) {
+  if (feature && !plan.modules.includes(feature))
+    throw new ForbiddenException(`${MODULES[feature].label} is not part of your plan. An admin can change plans under Settings → Subscription.`);
+  if (plan.readOnly && !READS.has(method) && !billingOpen)
+    throw new HttpException(
+      "Your subscription has lapsed, so this account is read-only. An admin can subscribe under Settings → Subscription.",
+      HttpStatus.PAYMENT_REQUIRED,
+    );
+}
 
 /** Lets the operator through as well. The operator belongs to no body, so only routes that need none. */
 export const OperatorAllowed = () => SetMetadata("operator", true);
@@ -133,9 +167,23 @@ export class SessionGuard implements CanActivate {
 
   async canActivate(ctx: ExecutionContext) {
     const meta = (key: string) => this.reflector.getAllAndOverride<boolean>(key, [ctx.getHandler(), ctx.getClass()]);
-    if (meta("public")) return true;
-
     const req = ctx.switchToHttp().getRequest<AuthedRequest>();
+    const feature = this.reflector.getAllAndOverride<ModuleKey | undefined>("feature", [ctx.getHandler(), ctx.getClass()]);
+
+    if (meta("public")) {
+      // A public page of a body: gone if its plan lacks the module, and no new
+      // bookings or enquiries while the body is read-only.
+      const param = (k: string) => (typeof req.params?.[k] === "string" ? (req.params[k] as string) : undefined);
+      const slug = param("body") ?? (feature ? param("slug") : undefined);
+      if (!slug || (!feature && READS.has(req.method))) return true;
+      const b = await this.prisma.certificationBody.findUnique({ where: { slug }, select: PLAN_SELECT });
+      if (!b) return true; // the handler answers its own not-found
+      const plan = rulesOf(b);
+      if (feature && !plan.modules.includes(feature)) throw new NotFoundException();
+      enforce(plan, undefined, param("body") ? req.method : "GET", false);
+      return true;
+    }
+
     const token: string | undefined = req.cookies?.[SESSION_COOKIE];
     if (!token) throw new UnauthorizedException();
 
@@ -149,7 +197,7 @@ export class SessionGuard implements CanActivate {
 
     const s = await this.prisma.session.findUnique({
       where: { tokenHash: hashToken(token) },
-      include: { user: { include: { body: { select: { suspendedAt: true, timeZone: true, baseCurrency: true } } } } },
+      include: { user: { include: { body: { select: { suspendedAt: true, timeZone: true, baseCurrency: true, ...PLAN_SELECT } } } } },
     });
     if (!s || s.expiresAt < new Date()) throw new UnauthorizedException();
 
@@ -169,11 +217,16 @@ export class SessionGuard implements CanActivate {
       currency: u.body.baseCurrency,
       activitySeenAt: u.activitySeenAt,
       superAdmin: false,
+      plan: rulesOf(u.body),
     };
     // Removing every role is how a person is deactivated; it has to mean something.
     if (req.actor.roles.length === 0) throw new ForbiddenException("This account has been deactivated.");
     if (meta("platform")) throw new ForbiddenException();
     if (req.actor.roles.includes("CLIENT") && !meta("clients")) throw new ForbiddenException();
+    if (meta("planExempt")) return true;
+    // A client signs in only through the portal; without it they have nothing here.
+    if (req.actor.roles.includes("CLIENT")) enforce(req.actor.plan, "portal", req.method, meta("billingOpen"));
+    enforce(req.actor.plan, feature, req.method, meta("billingOpen"));
     return true;
   }
 }

@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Put, Query } from "@nestjs/common";
 import { IsArray, IsISO8601, IsIn, IsNumber, IsOptional, IsString, ValidateIf } from "class-validator";
-import { ClientsAllowed, CurrentActor, type Actor } from "../auth/auth.guard.js";
+import { BillingOpen, ClientsAllowed, CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { PipelineService } from "./pipeline.service.js";
 import { WorkService } from "./work.service.js";
 
@@ -93,6 +93,7 @@ export class WorkController {
   }
 
   @ClientsAllowed()
+  @BillingOpen()
   @Post("activity/seen")
   @HttpCode(204)
   seen(@CurrentActor() a: Actor) {

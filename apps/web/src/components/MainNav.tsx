@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ModuleKey } from "@iinone/core/subscription";
 import {
   AddressBook,
   Award,
@@ -27,6 +28,8 @@ type NavLink = {
   label: string;
   icon: Icon;
   also: string[];
+  /** A plan module: hidden when the body's plan does not include it. */
+  module?: ModuleKey;
 };
 
 /**
@@ -38,13 +41,13 @@ type NavLink = {
  * the nouns makes seven different roles share one screen and hunt. What changed
  * since you last looked is the bell in the chrome, not a fourth destination.
  */
-const GROUPS: { label: string; links: NavLink[] }[] = [
+const ALL_GROUPS: { label: string; links: NavLink[] }[] = [
   {
     label: "Work",
     links: [
       { href: "/work", label: "My work", icon: Tray, also: [] },
       { href: "/reviews", label: "Reviews", icon: Gavel, also: [] },
-      { href: "/cases", label: "Appeals & complaints", icon: Scales, also: [] },
+      { href: "/cases", label: "Appeals & complaints", icon: Scales, also: [], module: "cases" },
     ],
   },
   {
@@ -57,9 +60,9 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
       // forecast of visits, so it belongs beside the real ones.
       { href: "/audits", label: "Audits", icon: ShieldCheck, also: ["/schedule"] },
       { href: "/findings", label: "Findings", icon: Flag, also: [] },
-      { href: "/appointments", label: "Diary", icon: CalendarDots, also: [] },
+      { href: "/appointments", label: "Diary", icon: CalendarDots, also: [], module: "appointments" },
       // Who may audit or review what, and the evidence behind it (ISO 17021-1 §7).
-      { href: "/competence", label: "Competence", icon: Award, also: [] },
+      { href: "/competence", label: "Competence", icon: Award, also: [], module: "competence" },
     ],
   },
   {
@@ -67,7 +70,7 @@ const GROUPS: { label: string; links: NavLink[] }[] = [
     links: [
       { href: "/pipeline", label: "Pipeline", icon: Kanban, also: [] },
       { href: "/invoices", label: "Receivables", icon: Receipt, also: [] },
-      { href: "/payouts", label: "Payouts", icon: Wallet, also: [] },
+      { href: "/payouts", label: "Payouts", icon: Wallet, also: [], module: "payouts" },
     ],
   },
   {
@@ -83,7 +86,7 @@ function useActiveHref() {
   const pathname = usePathname();
   // Longest matching prefix wins, so /cycles beats /register.
   let best = "";
-  for (const g of GROUPS)
+  for (const g of ALL_GROUPS)
     for (const l of g.links)
       for (const p of [l.href, ...l.also])
         if ((pathname === p || pathname.startsWith(p + "/")) && p.length > best.length)
@@ -92,8 +95,9 @@ function useActiveHref() {
 }
 
 /** The spine's nav. `horizontal` is the compact mobile strip. */
-export function MainNav({ horizontal = false }: { horizontal?: boolean }) {
+export function MainNav({ horizontal = false, modules }: { horizontal?: boolean; modules: string[] }) {
   const active = useActiveHref();
+  const GROUPS = ALL_GROUPS.map((g) => ({ ...g, links: g.links.filter((l) => !l.module || modules.includes(l.module)) }));
   const activeRef = useRef<HTMLAnchorElement>(null);
   // The strip scrolls sideways; keep the current section in view.
   useEffect(() => {

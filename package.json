@@ -7,6 +7,6 @@
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "db": "pnpm --filter api db:deploy && pnpm --filter api build && pnpm --filter api seed"
+    "db": "pnpm --filter iinone-api db:deploy && pnpm --filter iinone-api build && pnpm --filter iinone-api seed"
   }
 }

@@ -39,3 +39,9 @@ test("the enquiry link tags its source and escapes it", () => {
   assert.ok(enquiryUrl("grs").endsWith("/grs/enquire"));
   assert.ok(enquiryUrl("grs", "email signature").endsWith("/grs/enquire?src=email%20signature"));
 });
+
+test("localPath keeps same-site paths and drops anything a browser could send off-site", async () => {
+  const { localPath } = await import("./routes.ts");
+  assert.equal(localPath("/portal/c1?x=1"), "/portal/c1?x=1");
+  for (const bad of ["//evil.com", "/\\evil.com", "/\t/evil.com", "https://evil.com", "javascript:alert(1)", ""]) assert.equal(localPath(bad), "");
+});

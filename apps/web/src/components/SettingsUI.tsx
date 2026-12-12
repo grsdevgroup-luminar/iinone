@@ -18,6 +18,7 @@ export function Text({
   placeholder,
   step,
   min,
+  max,
   className = "",
 }: {
   name: string;
@@ -29,6 +30,7 @@ export function Text({
   placeholder?: string;
   step?: string;
   min?: string;
+  max?: string;
   className?: string;
 }) {
   return (
@@ -43,6 +45,7 @@ export function Text({
         type={type}
         step={step}
         min={min}
+        max={max}
         required={required}
         placeholder={placeholder}
         defaultValue={defaultValue ?? ""}

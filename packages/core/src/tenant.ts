@@ -42,6 +42,8 @@ export const SCOPE = {
   CompetenceRecord: ["user", "bodyId"],
   Session: null,
   AuthToken: null,
+  // Platform-wide: every body picks from the same plans. Written only from the console.
+  Plan: null,
 } as const satisfies Record<string, readonly string[] | null>;
 
 export type ScopedModel = keyof typeof SCOPE;

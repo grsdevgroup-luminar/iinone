@@ -5,6 +5,7 @@ import { safeZone, todayIn } from "@iinone/core/timezone";
 import { need, refuseOperatorEmail, type Actor } from "../auth/auth.guard.js";
 import { AuthService } from "../auth/auth.service.js";
 import { LeadsService } from "../leads/leads.service.js";
+import { assertRoom } from "../billing/limits.js";
 import { PrismaService, type ScopedPrisma } from "../prisma/prisma.service.js";
 
 /**
@@ -250,6 +251,7 @@ export class ClientsService {
     const name = fields.name.trim();
     if (!name) throw new BadRequestException("A client needs a registered name.");
     const employees = Math.max(1, Number(raw ?? 1));
+    await assertRoom(this.prisma, actor.bodyId, "clients");
     fields.baseCurrency ||= (await db.certificationBody.findFirstOrThrow({ select: { baseCurrency: true } })).baseCurrency;
 
     if (openLead) {

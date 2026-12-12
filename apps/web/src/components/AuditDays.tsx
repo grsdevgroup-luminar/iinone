@@ -4,7 +4,7 @@ import { useActionState, useEffect } from "react";
 import { CalendarPlus, MapPin, Trash } from "@/components/icons";
 import { addAuditDay, removeAuditDay } from "@/app/actions";
 import type { ActionResult } from "@/lib/action-result";
-import { fmtDay, Hint, Spinner, Tag } from "@/components/ui";
+import { fmtDay, Hint, Tag } from "@/components/ui";
 import { ActionForm, Submit } from "@/components/ActionForm";
 import { useToast } from "@/components/Toast";
 
@@ -117,9 +117,9 @@ export function AuditDays({
             aria-label="Mandays"
           />
           <input name="note" className="input" placeholder="Note (optional)" aria-label="Note" maxLength={200} />
-          <button className="btn btn-quiet" type="submit" disabled={pending} aria-busy={pending}>
-            {pending ? <Spinner /> : <CalendarPlus size={14} aria-hidden />} {pending ? "Adding…" : "Add day"}
-          </button>
+          <Submit className="btn btn-quiet" pending={pending} busyText="Adding…">
+            {!pending && <CalendarPlus size={14} aria-hidden />} Add day
+          </Submit>
           {state?.error && (
             <p role="alert" className="text-xs font-medium text-pen-red sm:col-span-5">
               {state.error}

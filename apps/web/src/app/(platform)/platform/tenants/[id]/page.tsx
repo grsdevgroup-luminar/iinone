@@ -1,5 +1,7 @@
 import { api, type Data } from "@/lib/api";
 import type { PlatformService } from "api/platform/platform.service";
+import type { BillingService } from "api/billing/billing.service";
+import { SubscriptionPanel } from "@/components/platform/SubscriptionPanel";
 import { ROLES, STATES, parseRoles, type State } from "@iinone/core/domain";
 import { trend } from "@iinone/core/platform";
 import { AreaChart, CountUp } from "@/components/platform/Charts";
@@ -16,9 +18,10 @@ export const metadata = { title: "Tenant" };
 export default async function TenantPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { zone } = await currentActor();
-  const { body, users, logs, activity, states, collected, openInvoices } = await api<Data<PlatformService["body"]>>(
-    `/platform/bodies/${id}`,
-  );
+  const [{ body, users, logs, activity, states, collected, openInvoices }, { plans }] = await Promise.all([
+    api<Data<PlatformService["body"]>>(`/platform/bodies/${id}`),
+    api<Data<BillingService["plans"]>>("/platform/plans"),
+  ]);
   const name = body.tradingName || body.slug;
   const c = body._count;
 
@@ -64,6 +67,8 @@ export default async function TenantPage({ params }: { params: Promise<{ id: str
           </div>
         ))}
       </dl>
+
+      <SubscriptionPanel body={body} plans={plans} />
 
       <details className="reveal panel pc-disclosure">
         <summary className="panel-head">

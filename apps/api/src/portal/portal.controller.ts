@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, Res, Uploa
 import { FilesInterceptor } from "@nestjs/platform-express";
 import { IsBoolean, IsInt, IsOptional, IsString, IsNumber, Max, Min } from "class-validator";
 import type { Request, Response } from "express";
-import { ClientsAllowed, CurrentActor, type Actor } from "../auth/auth.guard.js";
+import { Feature, ClientsAllowed, CurrentActor, type Actor } from "../auth/auth.guard.js";
 import { PortalService, type Upload } from "./portal.service.js";
 
 class FindingResponseDto {
@@ -95,6 +95,7 @@ export class PortalController {
     return this.portal.invoiceList(a, id);
   }
 
+  @Feature("payments")
   @Post("portal/cycles/:id/invoices/:invoiceId/pay")
   payLink(@CurrentActor() a: Actor, @Param("id") id: string, @Param("invoiceId") invoiceId: string) {
     return this.portal.payLink(a, id, invoiceId);

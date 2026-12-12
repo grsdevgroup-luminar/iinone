@@ -1,7 +1,7 @@
 import { Injectable, Logger, type OnApplicationBootstrap, type OnApplicationShutdown } from "@nestjs/common";
 import { BOOTSTRAP_TEMPLATES } from "@iinone/core/bootstrap";
 import { safeZone } from "@iinone/core/timezone";
-import type { Actor } from "../auth/auth.guard.js";
+import { FULL_ACCESS, type Actor } from "../auth/auth.guard.js";
 import { InvoicesService } from "../invoices/invoices.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { CyclesService } from "./cycles.service.js";
@@ -58,7 +58,7 @@ export class Sweeps implements OnApplicationBootstrap, OnApplicationShutdown {
     for (const { id, timeZone, baseCurrency } of bodies) {
       const zone = safeZone(timeZone);
       // An empty id logs as "the system" (actorId null), never as a person.
-      const actor: Actor = { id: "", name: "Scheduled sweep", email: "", roles: ["ADMIN"], bodyId: id, organizationId: null, timeZone: "", zone, bodyZone: zone, currency: baseCurrency, activitySeenAt: null, superAdmin: false };
+      const actor: Actor = { id: "", name: "Scheduled sweep", email: "", roles: ["ADMIN"], bodyId: id, organizationId: null, timeZone: "", zone, bodyZone: zone, currency: baseCurrency, activitySeenAt: null, superAdmin: false, plan: FULL_ACCESS };
       // Each on its own: one bad invoice must not stop certificates expiring.
       for (const [name, sweep] of [
         ["dunning", () => this.invoices.runDunning(actor)],
