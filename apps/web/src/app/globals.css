@@ -92,6 +92,11 @@
   --color-brass-500: #b58b1f;
   --color-brass-700: light-dark(#7a5c10, #e2c274);
 
+  /* The logo's letters (components/Logo.tsx): forest ink on light ground,
+     cream on dark. Its dots are brass foil, drawn as a gradient in the SVG. */
+  --color-logo: light-dark(#0b3b2f, #f3ecdc);
+  --color-logo-cream: #f3ecdc;
+
   /* Porcelain. The near-whites, cooled. (Name kept for the call sites.) */
   --color-cream-100: light-dark(#fafbfc, #10151f);
   --color-cream-200: light-dark(#f4f6f8, #171f2e);
@@ -3969,68 +3974,33 @@ html {
 }
 
 /*
-  The iinone mark (components/Logo.tsx). Once per load the seal is struck:
-  the ring draws, the two i's rise, one dot visits each i then settles
-  between them, the check lands.
-  Then, alive but quiet, a glint travels the brass ring every few seconds.
-  Keyframes start from the hidden state with fill-mode `both`, so if motion
-  never runs (reduced motion, no animation support) the mark is simply whole.
+  The iinone mark (components/Logo.tsx). Once per load it signs itself: the
+  i's rise, the letters write in one stroke each, then the two brass dots
+  land. Keyframes start hidden with fill-mode `both`, so if motion never runs
+  the mark is simply whole.
 */
 @layer components {
-  .logo-mark .logo-glint {
-    opacity: 0;
-    stroke-dasharray: 0.1 0.9;
-    transform-box: view-box;
-    transform-origin: 32px 32px;
-  }
-  .logo-live .logo-ring { stroke-dasharray: 1; animation: logo-draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both; }
   .logo-live .logo-stem {
     transform-box: fill-box;
     transform-origin: 50% 100%;
-    animation: logo-rise 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.45s both;
+    animation: logo-rise 0.45s cubic-bezier(0.65, 0, 0.35, 1) both;
   }
-  .logo-live .logo-stem-2 { animation-delay: 0.58s; }
-  /* On light ground: a warm brass cast under the mark, like foil on paper. */
-  .logo-lift { filter: drop-shadow(0 3px 6px rgb(122 92 16 / 0.28)) drop-shadow(0 1px 1px rgb(12 17 29 / 0.12)); }
+  .logo-live .logo-stem-2 { animation-delay: 0.12s; }
+  .logo-live .logo-ln { stroke-dasharray: 1; animation: logo-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) both; }
+  .logo-live .logo-ln-1 { animation-delay: 0.25s; }
+  .logo-live .logo-ln-2 { animation-delay: 0.4s; }
+  .logo-live .logo-ln-3 { animation-delay: 0.55s; }
+  .logo-live .logo-ln-4 { animation-delay: 0.7s; }
   .logo-live .logo-dot {
     transform-box: fill-box;
     transform-origin: center;
-    animation: logo-dot 1.5s ease-in-out 0.8s both;
+    animation: logo-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 1.3s both;
   }
-  .logo-live .logo-badge {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: logo-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 2.25s both;
-  }
-  .logo-live .logo-tick { stroke-dasharray: 1; animation: logo-draw 0.4s ease-out 2.55s both; }
-  .logo-live .logo-glint { animation: logo-glint 6s cubic-bezier(0.45, 0, 0.25, 1) 3.2s infinite; }
-  .logo-live .logo-glint-core { stroke-dasharray: 0.05 0.95; animation-name: logo-glint-core; }
+  .logo-live .logo-dot-2 { animation-delay: 1.42s; }
 
-  @keyframes logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes logo-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-  /* One dot visits each i in turn (stems sit 6.5 units either side of
-     centre), then settles between them: two i's, one dot. */
-  @keyframes logo-dot {
-    0% { opacity: 0; transform: translate(-6.5px, -9px); }
-    16% { opacity: 1; transform: translate(-6.5px, 0); }
-    30% { transform: translate(-6.5px, 0); }
-    38% { transform: translate(0, -5px); }
-    46% { transform: translate(6.5px, 0); }
-    62% { transform: translate(6.5px, 0); }
-    86% { transform: translate(-0.6px, 0); }
-    100% { opacity: 1; transform: none; }
-  }
-  @keyframes logo-pop { from { transform: scale(0); } to { transform: scale(1); } }
-  @keyframes logo-glint {
-    0% { opacity: 0; transform: rotate(-100deg); }
-    5%, 24% { opacity: 0.7; }
-    30%, 100% { opacity: 0; transform: rotate(240deg); }
-  }
-  @keyframes logo-glint-core {
-    0% { opacity: 0; transform: rotate(-100deg); }
-    5%, 24% { opacity: 1; }
-    30%, 100% { opacity: 0; transform: rotate(240deg); }
-  }
+  @keyframes logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes logo-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
 
   @media (prefers-reduced-motion: reduce) {
     .logo-mark * { animation: none !important; }
