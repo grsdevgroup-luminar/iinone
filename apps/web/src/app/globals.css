@@ -3975,9 +3975,10 @@ html {
 
 /*
   The iinone mark (components/Logo.tsx). Once per load it signs itself: the
-  i's rise, the letters write in one stroke each, then the two brass dots
-  land. Keyframes start hidden with fill-mode `both`, so if motion never runs
-  the mark is simply whole.
+  i's rise, the letters write in one stroke each, a brass seal certifies the
+  first i and shrinks into its dot, then the second dot lands. Keyframes
+  start hidden with fill-mode `both`, so if motion never runs the mark is
+  simply whole.
 */
 @layer components {
   .logo-live .logo-stem {
@@ -3991,15 +3992,41 @@ html {
   .logo-live .logo-ln-2 { animation-delay: 0.4s; }
   .logo-live .logo-ln-3 { animation-delay: 0.55s; }
   .logo-live .logo-ln-4 { animation-delay: 0.7s; }
+  /* Seal, check and first dot share one 1.6s clock from 0.95s, so the hand-off
+     lands on the same frame: the seal reaches dot size as the dot fades up. */
+  .logo-mark .logo-seal { opacity: 0; }
+  .logo-live .logo-seal {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-seal 1.6s linear 0.95s both;
+  }
+  .logo-live .logo-seal-check { stroke-dasharray: 1; animation: logo-seal-check 1.6s linear 0.95s both; }
   .logo-live .logo-dot {
     transform-box: fill-box;
     transform-origin: center;
-    animation: logo-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 1.3s both;
+    animation: logo-pop 0.6s cubic-bezier(0.34, 1.3, 0.64, 1) 2.6s both;
   }
-  .logo-live .logo-dot-2 { animation-delay: 1.42s; }
+  .logo-live .logo-dot-1 { animation: logo-fade 0.3s ease-in-out 2.27s both; }
 
   @keyframes logo-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   @keyframes logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  /* Ease in with a slight turn, rest, then ease down to dot size (the
+     rosette at 0.72 is the dot's radius) and dissolve into the dot. */
+  @keyframes logo-seal {
+    0% { opacity: 0; transform: scale(0.4) rotate(-25deg); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+    25% { opacity: 1; transform: scale(1) rotate(0deg); }
+    68% { opacity: 1; transform: scale(1); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+    94% { opacity: 1; transform: scale(0.72); animation-timing-function: ease-out; }
+    100% { opacity: 0; transform: scale(0.72); }
+  }
+  /* The check writes in once the seal lands, and leaves before it shrinks. */
+  @keyframes logo-seal-check {
+    0%, 20% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+    44% { stroke-dashoffset: 0; opacity: 1; }
+    60% { stroke-dashoffset: 0; opacity: 1; animation-timing-function: ease-in-out; }
+    72%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  @keyframes logo-fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes logo-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
 
   @media (prefers-reduced-motion: reduce) {
