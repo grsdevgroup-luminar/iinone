@@ -8,7 +8,7 @@ export const metadata = { title: "Template builder" };
 
 export default async function BuilderPage({ params }: PageProps<"/forms/[key]">) {
   const { key } = await params;
-  const { template, inUse } = await api<Data<SettingsAdminService["template"]>>(`/settings/templates/${key}`);
+  const { template, inUse, issuer } = await api<Data<SettingsAdminService["template"]>>(`/settings/templates/${key}`);
 
   const schema: FormSchema = JSON.parse(template.schema);
 
@@ -20,6 +20,7 @@ export default async function BuilderPage({ params }: PageProps<"/forms/[key]">)
         name={template.name}
         schema={schema}
         inUse={inUse}
+        issuer={issuer}
       />
     </div>
   );
