@@ -402,6 +402,47 @@ test("settings: body, fees, tables, people, declarations, templates", async () =
   assert.equal((await call("PUT", "/settings/fees", { dayRate: 1 }, auditor)).status, 403);
 });
 
+test("logo: upload checks the bytes, prints in the issuer block, serves publicly, removes", async () => {
+  const staff = cookieOf(await post("/auth/login", { email: founder.email, password: "password2" }));
+  const upload = (bytes, name, cookie = staff) => {
+    const form = new FormData();
+    form.append("logo", new Blob([bytes]), name);
+    return fetch(`${base}/settings/logo`, { method: "POST", headers: { cookie }, body: form });
+  };
+  const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+
+  // A name is not a format: text called .png is refused, and so is a file over 1 MB.
+  assert.equal((await upload(new TextEncoder().encode("not an image"), "logo.png")).status, 400);
+  assert.equal((await upload(new Uint8Array(1024 * 1024 + 1), "big.png")).status, 400);
+  assert.equal((await upload(png, "logo.png", "")).status, 401);
+
+  const res = await upload(png, "logo.png");
+  assert.equal(res.status, 201);
+  const { logoUrl } = await res.json();
+  assert.match(logoUrl, /^\/api\/public\/[^/]+\/logo\?v=/);
+
+  // The body read never carries the bytes; the builder gets the issuer, logo included.
+  const body = await (await get("/settings/body", staff)).json();
+  assert.equal(body.logoUrl, logoUrl);
+  assert.equal("logoData" in body, false);
+  const { templates } = await (await get("/settings/templates", staff)).json();
+  const tpl = await (await get(`/settings/templates/${templates[0].key}`, staff)).json();
+  assert.equal(tpl.issuer.logo, logoUrl);
+
+  // Served to anyone, no session: payment pages and certificate checks print it.
+  const served = await fetch(`${base}${logoUrl.replace(/^\/api/, "")}`);
+  assert.equal(served.status, 200);
+  assert.equal(served.headers.get("content-type"), "image/png");
+  assert.match(served.headers.get("content-security-policy"), /sandbox/);
+  assert.deepEqual(new Uint8Array(await served.arrayBuffer()), png);
+
+  // SVG is accepted; removing it leaves nothing to serve.
+  assert.equal((await upload(new TextEncoder().encode('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"/>'), "logo.svg")).status, 201);
+  assert.equal((await fetch(`${base}/settings/logo`, { method: "DELETE", headers: { cookie: staff } })).status, 204);
+  assert.equal((await (await get("/settings/body", staff)).json()).logoUrl, "");
+  assert.equal((await fetch(`${base}/public/${body.slug}/logo`)).status, 404);
+});
+
 test("portal: own cycle only, findings, proposal, sites, files", async () => {
   const client = cookieOf(await post("/auth/login", { email: "gil@gamma.example", password: "password1" }));
   const call = (method, path, body, cookie = client) =>

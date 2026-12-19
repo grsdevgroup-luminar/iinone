@@ -9,6 +9,7 @@ import { isPerVisit, prefillApplication, prefillAuditPlan, prefillAuditReport } 
 import { AUDIT_TYPES, SCHEME_NAMES } from "@iinone/core/domain";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
+import { FormHeader } from "@/components/Letterhead";
 import { PrintButton } from "@/components/PrintButton";
 import { BackLink, Callout, Tag, fmtDateIn } from "@/components/ui";
 import { todayIn } from "@iinone/core/timezone";
@@ -134,16 +135,23 @@ export default async function DocumentPage({
           }}
         />
       ) : (
-        <SchemaForm
-          cycleId={cycle.id}
-          templateKey={key}
-          scope={scope}
-          schema={schema}
-          initialData={data}
-          canEdit={canEdit}
-          submittedAt={record?.submittedAt ? fmtDateIn(record.submittedAt, actor.zone) : null}
-          submitLabel={key === APPLICATION_KEY ? "Submit application" : key === AUDIT_PLAN_KEY ? "Submit and send to client" : "Submit"}
-        />
+        <>
+          <FormHeader
+            issuer={issuer}
+            title={visitLabel ? `${template.name} — ${visitLabel}` : template.name}
+            detail={`${cycle.reference} · ${cycle.organization.name}`}
+          />
+          <SchemaForm
+            cycleId={cycle.id}
+            templateKey={key}
+            scope={scope}
+            schema={schema}
+            initialData={data}
+            canEdit={canEdit}
+            submittedAt={record?.submittedAt ? fmtDateIn(record.submittedAt, actor.zone) : null}
+            submitLabel={key === APPLICATION_KEY ? "Submit application" : key === AUDIT_PLAN_KEY ? "Submit and send to client" : "Submit"}
+          />
+        </>
       )}
     </div>
   );

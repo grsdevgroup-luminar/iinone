@@ -46,3 +46,9 @@ dist/
 
 # generated Prisma clients (prisma generate runs on install)
 apps/*/src/generated/
+
+# AI assistant config and installed skills (local only)
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
