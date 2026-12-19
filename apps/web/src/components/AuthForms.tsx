@@ -307,12 +307,38 @@ export function SignupForm({ planId }: { planId?: string }) {
 }
 
 export function ForgotForm() {
-  const [state, action, pending] = useActionState((_: Result, fd: FormData) => enter("/auth/forgot", form(fd)), null as Result);
+  const [sentTo, setSentTo] = useState("");
+  const [state, action, pending] = useActionState(async (_: Result, fd: FormData) => {
+    const r = await enter("/auth/forgot", form(fd));
+    if (r?.ok) setSentTo(String(fd.get("email")).trim());
+    return r;
+  }, null as Result);
+  // Never confirms the account exists: the API sends only to real accounts,
+  // and this screen must read the same either way so it can't be used to probe.
   if (state?.ok)
     return (
-      <Callout tone="success" title="Check your email">
-        If that address has an account, a reset link is on its way. It works once and expires in an hour.
-      </Callout>
+      <div className="space-y-5">
+        <Callout tone="info" title="Check your inbox">
+          If <strong className="font-semibold text-on-surface">{sentTo}</strong> belongs to an iinone account, we have
+          sent it a reset link. The link works once and expires in an hour.
+        </Callout>
+        <ul className="space-y-2 text-sm text-muted">
+          <li>Nothing in a few minutes? Check spam, or that the address is spelled right.</li>
+          <li>
+            No account yet?{" "}
+            <Link href="/signup" className="font-semibold text-primary hover:underline">
+              Create a register
+            </Link>
+          </li>
+        </ul>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="text-sm font-semibold text-primary hover:underline"
+        >
+          Try a different email
+        </button>
+      </div>
     );
   return (
     <form action={action} className="space-y-5">
