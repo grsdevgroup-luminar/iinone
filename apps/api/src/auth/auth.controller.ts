@@ -12,7 +12,7 @@ import {
   Res,
   UnauthorizedException,
 } from "@nestjs/common";
-import { IsISO4217CurrencyCode, IsOptional, IsString, MaxLength } from "class-validator";
+import { IsArray, IsISO4217CurrencyCode, IsOptional, IsString, MaxLength } from "class-validator";
 import type { Request, Response } from "express";
 import { hashToken, verifyPassword } from "@iinone/core/auth";
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -34,6 +34,8 @@ class SignupDto {
   @IsOptional() @IsString() country?: string;
   @IsOptional() @IsISO4217CurrencyCode() currency?: string;
   @IsOptional() @IsString() planId?: string;
+  /** Certification roles the founder performs; Administrator is implied. */
+  @IsOptional() @IsArray() @IsString({ each: true }) roles?: string[];
 }
 
 class ForgotDto {

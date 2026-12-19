@@ -65,12 +65,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
         {/* The actor card. Who is acting is a first-class fact in this trade. */}
         <div className="mx-3 mb-4 mt-8 space-y-2.5 border-t border-spine-line pt-4">
-          <div className="px-1 leading-tight">
-            <div className="text-sm font-semibold text-spine-ink">{actor.name}</div>
-            <div className="mt-0.5 text-[0.6875rem] text-spine-muted">
-              {actor.roles.map((r) => ROLES[r]).join(" · ") || "No role"}
-            </div>
-          </div>
+          <ActorCard name={actor.name} roles={actor.roles.map((r) => ROLES[r])} />
           <form action={logout}>
             <button className="btn btn-sm btn-quiet w-full" type="submit">
               Sign out
@@ -108,6 +103,55 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {children}
         </div>
       </main>
+    </div>
+  );
+}
+
+/**
+ * Name plus one role, not the whole list: an admin holding every role would
+ * otherwise get a paragraph. The lead role is Administrator when held, else
+ * the first; the rest sit behind "+N", which opens the full list on hover or
+ * keyboard focus (and is read out in full to screen readers).
+ */
+function ActorCard({ name, roles }: { name: string; roles: string[] }) {
+  const admin = ROLES.ADMIN as string;
+  const lead = roles.includes(admin) ? admin : roles[0];
+  const more = roles.length - 1;
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+  return (
+    <div className="actor-card group relative flex items-center gap-3 rounded-xl p-2.5">
+      {/* Brass foil ring, the same gold as the wordmark's dots. */}
+      <span aria-hidden className="actor-avatar">
+        <span>{initials || "?"}</span>
+      </span>
+      <div className="min-w-0 flex-1 leading-tight">
+        <div className="truncate text-sm font-semibold tracking-tight text-spine-ink">{name}</div>
+        <div className="mt-1 flex items-center gap-1.5">
+          <span className="truncate text-[0.6875rem] text-spine-muted">{lead ?? "No role"}</span>
+          {more > 0 && (
+            <button type="button" className="actor-more" aria-describedby="actor-roles">
+              +{more}
+            </button>
+          )}
+        </div>
+      </div>
+      {more > 0 && (
+        <div id="actor-roles" role="tooltip" className="actor-pop">
+          <p className="actor-pop-title">{roles.length} roles</p>
+          <ul>
+            {roles.map((r) => (
+              <li key={r} data-lead={r === lead || undefined}>
+                {r}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
