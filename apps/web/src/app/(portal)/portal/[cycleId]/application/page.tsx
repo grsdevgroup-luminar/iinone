@@ -8,6 +8,7 @@ import type { FormSchema } from "@iinone/core/forms";
 import { prefillApplication } from "@iinone/core/bridge";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
+import { FormHeader } from "@/components/Letterhead";
 import { Tag, fmtDateIn } from "@/components/ui";
 
 export const metadata = { title: "Application" };
@@ -60,15 +61,18 @@ export default async function PortalApplicationPage({
           }}
         />
       ) : (
-        <SchemaForm
-          cycleId={cycle.id}
-          templateKey={APPLICATION_KEY}
-          schema={schema}
-          initialData={data}
-          canEdit={canEdit}
-          submittedAt={null}
-          submitLabel="Submit application"
-        />
+        <>
+          <FormHeader issuer={issuer} title={template.name} detail={`${cycle.reference} · ${cycle.organization.name}`} />
+          <SchemaForm
+            cycleId={cycle.id}
+            templateKey={APPLICATION_KEY}
+            schema={schema}
+            initialData={data}
+            canEdit={canEdit}
+            submittedAt={null}
+            submitLabel="Submit application"
+          />
+        </>
       )}
     </div>
   );

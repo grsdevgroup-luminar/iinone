@@ -7,6 +7,7 @@ import {
   canViewSettings,
   declarationBlocks,
   deleteBlockedBy,
+  founderRoles,
 } from "./settings-access.ts";
 
 test("only an administrator edits identity, billing and the fee book", () => {
@@ -45,4 +46,12 @@ test("a declaration bars the person until the cooling-off period lapses", () => 
   assert.equal(declarationBlocks(decls, "lapsed", now), false);
   assert.equal(declarationBlocks(decls, "forever", now), true);
   assert.equal(declarationBlocks(decls, "unrelated", now), false);
+});
+
+test("a founder is always administrator and holds only the certification roles they declare", () => {
+  assert.deepEqual(founderRoles([]), ["ADMIN"]);
+  assert.deepEqual(founderRoles(["AUDITOR", "SALES"]), ["ADMIN", "SALES", "AUDITOR"]);
+  assert.deepEqual(founderRoles(["CLIENT", "ADMIN", "BOGUS"]), ["ADMIN"]);
+  const all = founderRoles();
+  assert.ok(all.includes("ADMIN") && all.includes("DECISION_MAKER") && !all.includes("CLIENT"));
 });

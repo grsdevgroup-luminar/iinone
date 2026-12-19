@@ -10,7 +10,7 @@ import { CommandPalette, CommandTrigger } from "@/components/CommandPalette";
 import { NotificationBell } from "@/components/NotificationBell";
 import { DevReset } from "@/components/DevReset";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { LogoMark } from "@/components/Logo";
+import { Wordmark } from "@/components/Logo";
 import { api } from "@/lib/api";
 import type { Entry } from "@iinone/core/activity";
 
@@ -45,12 +45,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           href="/work"
           className="group mx-3 mt-4 flex items-center gap-2.5 rounded-md px-3 py-2.5 outline-offset-4"
         >
-          <LogoMark className="h-9 w-9 text-white" accent="var(--color-brass-300)" />
           <span className="leading-tight">
-            <span className="block font-display text-[0.9375rem] font-extrabold tracking-tight text-white">
-              iinone
-            </span>
-            <span className="block text-[0.6875rem] text-spine-muted">
+            <Wordmark className="block h-6 text-logo-cream" />
+            <span className="mt-1.5 block text-[0.6875rem] text-spine-muted">
               Certification register
             </span>
           </span>
@@ -68,12 +65,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
         {/* The actor card. Who is acting is a first-class fact in this trade. */}
         <div className="mx-3 mb-4 mt-8 space-y-2.5 border-t border-spine-line pt-4">
-          <div className="px-1 leading-tight">
-            <div className="text-sm font-semibold text-spine-ink">{actor.name}</div>
-            <div className="mt-0.5 text-[0.6875rem] text-spine-muted">
-              {actor.roles.map((r) => ROLES[r]).join(" · ") || "No role"}
-            </div>
-          </div>
+          <ActorCard name={actor.name} roles={actor.roles.map((r) => ROLES[r])} />
           <form action={logout}>
             <button className="btn btn-sm btn-quiet w-full" type="submit">
               Sign out
@@ -87,10 +79,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <header className="no-print sticky top-0 z-20 border-b border-spine-line bg-spine lg:hidden">
         <div className="flex h-14 items-center gap-3 px-4">
           <Link href="/work" className="flex shrink-0 items-center gap-2 outline-offset-4">
-            <LogoMark className="h-8 w-8 text-white" accent="var(--color-brass-300)" />
-            <span className="font-display text-[0.9375rem] font-extrabold tracking-tight text-white">
-              iinone
-            </span>
+            <Wordmark className="h-6 text-logo-cream" />
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <CommandTrigger />
@@ -114,6 +103,55 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {children}
         </div>
       </main>
+    </div>
+  );
+}
+
+/**
+ * Name plus one role, not the whole list: an admin holding every role would
+ * otherwise get a paragraph. The lead role is Administrator when held, else
+ * the first; the rest sit behind "+N", which opens the full list on hover or
+ * keyboard focus (and is read out in full to screen readers).
+ */
+function ActorCard({ name, roles }: { name: string; roles: string[] }) {
+  const admin = ROLES.ADMIN as string;
+  const lead = roles.includes(admin) ? admin : roles[0];
+  const more = roles.length - 1;
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+  return (
+    <div className="actor-card group relative flex items-center gap-3 rounded-xl p-2.5">
+      {/* Brass foil ring, the same gold as the wordmark's dots. */}
+      <span aria-hidden className="actor-avatar">
+        <span>{initials || "?"}</span>
+      </span>
+      <div className="min-w-0 flex-1 leading-tight">
+        <div className="truncate text-sm font-semibold tracking-tight text-spine-ink">{name}</div>
+        <div className="mt-1 flex items-center gap-1.5">
+          <span className="truncate text-[0.6875rem] text-spine-muted">{lead ?? "No role"}</span>
+          {more > 0 && (
+            <button type="button" className="actor-more" aria-describedby="actor-roles">
+              +{more}
+            </button>
+          )}
+        </div>
+      </div>
+      {more > 0 && (
+        <div id="actor-roles" role="tooltip" className="actor-pop">
+          <p className="actor-pop-title">{roles.length} roles</p>
+          <ul>
+            {roles.map((r) => (
+              <li key={r} data-lead={r === lead || undefined}>
+                {r}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

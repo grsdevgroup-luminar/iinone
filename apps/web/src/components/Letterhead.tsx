@@ -9,6 +9,10 @@ import type { Issuer } from "@iinone/core/issuer";
 export function Letterhead({ issuer }: { issuer: Issuer }) {
   return (
     <div>
+      {issuer.logo && (
+        // eslint-disable-next-line @next/next/no-img-element -- served by the API, any aspect ratio, must print
+        <img src={issuer.logo} alt={`${issuer.name} logo`} className="mb-3 h-14 w-auto max-w-[220px] object-contain object-left" />
+      )}
       <div className="font-mono text-lg font-medium tracking-[0.2em]">{issuer.name}</div>
       <div className="stamp mt-1">{issuer.accreditation}</div>
       {issuer.address && (
@@ -41,5 +45,31 @@ export function RemitBlock({ issuer }: { issuer: Issuer }) {
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * The band above a form while it is being filled in, and in the builder's live
+ * preview: whose form this is, and which one. The finished record prints the
+ * full Letterhead instead, through DocumentView.
+ */
+export function FormHeader({ issuer, title, detail }: { issuer: Issuer; title: string; detail?: string }) {
+  return (
+    <header className="panel flex items-center justify-between gap-4 px-5 py-4">
+      <div className="flex min-w-0 items-center gap-3">
+        {issuer.logo && (
+          // eslint-disable-next-line @next/next/no-img-element -- served by the API, any aspect ratio
+          <img src={issuer.logo} alt={`${issuer.name} logo`} className="h-10 w-auto max-w-[160px] shrink-0 object-contain object-left" />
+        )}
+        <div className="min-w-0">
+          <div className="truncate text-sm font-semibold tracking-tight">{issuer.name}</div>
+          <div className="stamp truncate">{issuer.accreditation}</div>
+        </div>
+      </div>
+      <div className="min-w-0 text-right">
+        <div className="eyebrow truncate">{title}</div>
+        {detail && <div className="stamp truncate">{detail}</div>}
+      </div>
+    </header>
   );
 }

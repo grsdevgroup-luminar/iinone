@@ -14,6 +14,8 @@ export type BodyLike = {
   companyRegNo: string;
   taxRegNo: string;
   remitTo: string;
+  /** Served path of the uploaded logo; blank when there is none. */
+  logoUrl?: string;
   baseCurrency: string;
   dayRate: number;
   travelDaysPerVisit: number;
@@ -43,6 +45,8 @@ export const issuerOf = (b: BodyLike) => {
     /** Only when it differs from the trading name, so nothing is printed twice. */
     legalName,
     accreditation,
+    /** The body's own logo, from Settings → Certification body. Blank: print the name alone. */
+    logo: b.logoUrl ?? "",
     address: [b.address, b.country].filter(Boolean).join("\n"),
     contact: [b.email, b.phone, b.website].filter(Boolean).join(" · "),
     registrations: [

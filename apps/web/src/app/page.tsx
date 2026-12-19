@@ -2,13 +2,13 @@ import Link from "next/link";
 import {
   ArrowRight,
   Calendar,
+  CaretUp,
   Certificate,
   ClipboardText,
   ClockCountdown,
   Compass,
   Diamond,
   FlowArrow,
-  Gauge,
   Gavel,
   Grains,
   Handshake,
@@ -21,13 +21,10 @@ import {
   Lock,
   MapPinArea,
   Package,
-  Path,
   PhoneCall,
   Receipt,
   Scales,
   ShieldCheck,
-  Signature,
-  StackSimple,
   Stamp,
   Tray,
   Users,
@@ -39,7 +36,7 @@ import { TABLES } from "@iinone/core/manday";
 import { RetypeStage } from "@/components/site/RetypeStage";
 import { DerivationMachine } from "@/components/site/DerivationMachine";
 import { TemplateBench } from "@/components/site/TemplateBench";
-import { LogoMark } from "@/components/Logo";
+import { Wordmark } from "@/components/Logo";
 
 /*
   ============================================================================
@@ -123,8 +120,7 @@ function SiteHeader() {
 
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5 rounded-lg outline-offset-4">
-          <LogoMark className="logo-lift h-10 w-10" />
-          <span className="font-display text-[0.9375rem] font-extrabold tracking-tight">iinone</span>
+          <Wordmark className="h-7 text-logo" />
         </Link>
 
         <nav className="ml-auto hidden items-center gap-1 md:flex">
@@ -650,10 +646,7 @@ function Closing() {
     <section className="px-6 pb-20">
       <div className="site-machine site-grid relative mx-auto max-w-6xl overflow-hidden rounded-2xl px-8 py-16 text-center">
         <div className="relative mx-auto flex max-w-2xl flex-col items-center">
-          <LogoMark
-            className="h-24 w-24 text-cream-100 drop-shadow-[0_10px_28px_rgb(230_201_118_/_0.35)]"
-            accent="var(--color-brass-300)"
-          />
+          <Wordmark className="h-16 text-logo-cream drop-shadow-[0_10px_28px_rgb(230_201_118_/_0.35)] sm:h-20" />
 
           <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight text-cream-100 sm:text-[2.5rem] sm:leading-[1.1]">
             Run your next certification cycle from one record.
@@ -678,46 +671,62 @@ function Closing() {
   );
 }
 
-const FOOT_LINKS = [
-  { label: "The cycle", href: "#spine", Icon: Path },
-  { label: "Manday engine", href: "#engine", Icon: Gauge },
-  { label: "Templates", href: "#bench", Icon: StackSimple },
-  { label: "Sign in", href: "/login", Icon: Lock },
-  { label: "Create a register", href: "/signup", Icon: Signature },
+const FOOT_COLUMNS = [
+  {
+    title: "Product",
+    links: [
+      { label: "The cycle", href: "#spine" },
+      { label: "Manday engine", href: "#engine" },
+      { label: "Templates", href: "#bench" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "Pricing", href: "/pricing" },
+      { label: "Sign in", href: "/login" },
+    ],
+  },
 ];
 
 function SiteFooter() {
   return (
-    <footer className="border-t border-outline-variant px-6 py-10">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-4">
-        <div>
-          <span className="flex items-center gap-2 font-display text-sm font-extrabold tracking-tight text-ink">
-            <LogoMark className="logo-lift h-7 w-7" />
-            iinone
-          </span>
-          <p className="site-clause mt-1 text-muted">
-            Certification lifecycle management for ISO/IEC 17021-1 bodies
-          </p>
-        </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-muted sm:ml-auto">
-          {FOOT_LINKS.map((l, i) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="site-foot-link site-rise"
-              style={{ "--i": i } as React.CSSProperties}
-            >
-              <span className="site-foot-icon" aria-hidden>
-                <l.Icon size={14} />
-              </span>
-              {/* The label rolls up and its inked twin rolls in behind it. */}
-              <span className="site-foot-roll" data-text={l.label}>
-                <span>{l.label}</span>
-              </span>
-            </Link>
+    <footer className="site-foot border-t border-outline-variant px-6 pt-16 pb-8">
+      <div className="mx-auto max-w-6xl">
+        <div className="grid gap-12 md:grid-cols-[1.6fr_1fr_1fr]">
+          <div className="max-w-sm">
+            <Wordmark className="h-7 text-logo" animated={false} />
+            <p className="mt-4 text-sm leading-relaxed text-muted">
+              Certification lifecycle management for ISO/IEC 17021-1 bodies — from application to
+              decision, on one register.
+            </p>
+            <p className="site-clause mt-6 inline-flex rounded-full border border-outline-variant px-3 py-1 text-muted">
+              Built for ISO/IEC 17021-1
+            </p>
+          </div>
+          {FOOT_COLUMNS.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <p className="site-clause uppercase tracking-[0.14em] text-muted">{col.title}</p>
+              <ul className="mt-4 space-y-3 text-sm font-medium">
+                {col.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="site-foot-link" data-text={l.label}>
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           ))}
-        </nav>
-        <p className="site-clause w-full text-muted">© {new Date().getFullYear()} IINONE</p>
+        </div>
+        <div className="mt-14 flex flex-wrap items-center gap-4 border-t border-outline-variant pt-6">
+          <p className="site-clause text-muted">© {new Date().getFullYear()} IINONE. All rights reserved.</p>
+          <a href="#top" className="site-foot-top ml-auto" aria-label="Back to top">
+            <span className="site-foot-disc" aria-hidden>
+              <CaretUp size={16} />
+            </span>
+          </a>
+        </div>
       </div>
     </footer>
   );

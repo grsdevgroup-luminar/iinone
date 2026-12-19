@@ -3,7 +3,7 @@ import { api } from "@/lib/api";
 import type { Data } from "@/lib/api";
 import type { BillingService } from "api/billing/billing.service";
 import { MODULES, MODULE_KEYS, parseModules } from "@iinone/core/subscription";
-import { LogoMark } from "@/components/Logo";
+import { Wordmark } from "@/components/Logo";
 import { Check, X } from "@/components/icons";
 import { fmtMoney } from "@/components/ui";
 
@@ -23,8 +23,7 @@ export default async function PricingPage() {
       <header className="border-b border-outline-variant bg-surface">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
           <Link href="/" className="flex items-center gap-2.5 rounded-lg outline-offset-4">
-            <LogoMark className="h-10 w-10" />
-            <span className="text-[0.9375rem] font-semibold">iinone</span>
+            <Wordmark className="h-7 text-logo" />
           </Link>
           <Link href="/login" className="btn btn-sm btn-quiet ml-auto">
             Sign in

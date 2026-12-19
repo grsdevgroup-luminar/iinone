@@ -68,9 +68,17 @@ export default async function PortalCycleLayout({
   const state = STATES[cycle.state as keyof typeof STATES] ?? cycle.state;
   const brand = (
     <Link href="/portal" className="flex shrink-0 items-center gap-2.5 rounded-lg outline-offset-4">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-mint-300 font-display text-[0.6875rem] font-bold tracking-tight text-spine">
-        {issuer.name.split(/\s+/).map((w) => w[0]).slice(0, 3).join("").toUpperCase()}
-      </span>
+      {issuer.logo ? (
+        // A white tile, so a dark logo still reads on the portal's dark bar.
+        <span className="flex h-8 max-w-[96px] shrink-0 items-center justify-center rounded-md bg-white px-1.5">
+          {/* eslint-disable-next-line @next/next/no-img-element -- served by the API, any aspect ratio */}
+          <img src={issuer.logo} alt="" className="max-h-6 w-auto max-w-full object-contain" />
+        </span>
+      ) : (
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-mint-300 font-display text-[0.6875rem] font-bold tracking-tight text-spine">
+          {issuer.name.split(/\s+/).map((w) => w[0]).slice(0, 3).join("").toUpperCase()}
+        </span>
+      )}
       <span className="min-w-0 leading-tight">
         <span className="block truncate font-display text-[0.9375rem] font-semibold tracking-tight text-white">{issuer.name}</span>
         <span className="block text-[0.6875rem] text-spine-muted">Client portal</span>
