@@ -10,7 +10,7 @@ import { CommandPalette, CommandTrigger } from "@/components/CommandPalette";
 import { NotificationBell } from "@/components/NotificationBell";
 import { DevReset } from "@/components/DevReset";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { LogoMark } from "@/components/Logo";
+import { Wordmark } from "@/components/Logo";
 import { api } from "@/lib/api";
 import type { Entry } from "@iinone/core/activity";
 
@@ -45,12 +45,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           href="/work"
           className="group mx-3 mt-4 flex items-center gap-2.5 rounded-md px-3 py-2.5 outline-offset-4"
         >
-          <LogoMark className="h-9 w-9 text-white" accent="var(--color-brass-300)" />
           <span className="leading-tight">
-            <span className="block font-display text-[0.9375rem] font-extrabold tracking-tight text-white">
-              iinone
-            </span>
-            <span className="block text-[0.6875rem] text-spine-muted">
+            <Wordmark className="block h-6 text-logo-cream" />
+            <span className="mt-1.5 block text-[0.6875rem] text-spine-muted">
               Certification register
             </span>
           </span>
@@ -87,10 +84,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <header className="no-print sticky top-0 z-20 border-b border-spine-line bg-spine lg:hidden">
         <div className="flex h-14 items-center gap-3 px-4">
           <Link href="/work" className="flex shrink-0 items-center gap-2 outline-offset-4">
-            <LogoMark className="h-8 w-8 text-white" accent="var(--color-brass-300)" />
-            <span className="font-display text-[0.9375rem] font-extrabold tracking-tight text-white">
-              iinone
-            </span>
+            <Wordmark className="h-6 text-logo-cream" />
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <CommandTrigger />

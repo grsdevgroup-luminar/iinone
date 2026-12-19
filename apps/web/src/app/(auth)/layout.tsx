@@ -2,13 +2,12 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { Spotlight } from "@/components/AuthSpotlight";
-import { LogoMark } from "@/components/Logo";
+import { Wordmark } from "@/components/Logo";
 
 function Mark({ className = "" }: { className?: string }) {
   return (
     <Link href="/" className={`flex items-center gap-2.5 outline-offset-4 ${className}`}>
-      <LogoMark className="h-9 w-9" />
-      <span className="font-display text-[0.9375rem] font-extrabold tracking-tight">iinone</span>
+      <Wordmark className="h-7" />
     </Link>
   );
 }
@@ -178,7 +177,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div aria-hidden className="cert-grid absolute inset-0 -z-10" />
         <Spotlight />
         <div aria-hidden className="cert-glow absolute top-1/3 left-1/2 -z-10 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full" />
-        <Mark className="cert-rise text-spine-ink" />
+        <Mark className="cert-rise text-logo-cream" />
         <div className="cert-tilt my-auto space-y-10 [@media(max-height:820px)]:space-y-7" aria-hidden>
           <Orbit />
           <Pipeline />
@@ -187,7 +186,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex flex-col items-center justify-center px-4 py-12 sm:px-8">
-        <Mark className="mb-10 lg:hidden" />
+        <Mark className="mb-10 text-logo lg:hidden" />
         <main id="main" className="auth-enter w-full max-w-[26rem]">
           {children}
         </main>
