@@ -4,7 +4,7 @@ import { currentActor } from "@/lib/session";
 import { logout } from "@/app/auth-actions";
 import { PlatformNav } from "@/components/platform/PlatformNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { LogoMark } from "@/components/Logo";
+import { Wordmark } from "@/components/Logo";
 import { StatusRail } from "@/components/platform/StatusRail";
 import { ConsolePalette } from "@/components/platform/ConsolePalette";
 
@@ -27,10 +27,9 @@ export default async function PlatformLayout({ children }: { children: React.Rea
 
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto border-r border-spine-line bg-spine lg:flex">
         <Link href="/platform" className="mx-3 mt-4 flex items-center gap-2.5 rounded-md px-3 py-2.5 outline-offset-4">
-          <LogoMark className="h-9 w-9 text-ink" accent="var(--color-brass-500)" />
           <span className="leading-tight">
-            <span className="block text-[0.9375rem] font-semibold text-ink">iinone</span>
-            <span className="block text-[0.6875rem] text-spine-muted">Platform console</span>
+            <Wordmark className="block h-6 text-logo" />
+            <span className="mt-1.5 block text-[0.6875rem] text-spine-muted">Platform console</span>
           </span>
         </Link>
 

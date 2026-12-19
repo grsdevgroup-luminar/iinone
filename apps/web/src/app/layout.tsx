@@ -28,22 +28,25 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  // Share cards (og:image) need absolute URLs; set SITE_URL in production.
+  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  applicationName: "iinone",
   // Every screen names itself, so tabs, history and screen readers can tell
   // Findings from Invoices. The default is the front door's own line.
   title: {
-    default: "IINONE — one record, the whole certification cycle",
-    template: "%s · IINONE",
+    default: "iinone — one record, the whole certification cycle",
+    template: "%s · iinone",
   },
   description:
     "Certification lifecycle management for ISO 17021 certification bodies. Enter the client once; the application, audit programme, proposal, audit reports and certificate all derive from it.",
   openGraph: {
     type: "website",
-    siteName: "IINONE",
-    title: "IINONE — one record, the whole certification cycle",
+    siteName: "iinone",
+    title: "iinone — one record, the whole certification cycle",
     description:
       "Lead to certificate for ISO/IEC 17021-1 certification bodies: audit programme, IAF manday engine, proposals, audits, decision and certificate from one client record.",
   },
-  twitter: { card: "summary" },
+  twitter: { card: "summary_large_image" },
 };
 
 /*
