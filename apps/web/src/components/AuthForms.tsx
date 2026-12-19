@@ -7,6 +7,8 @@ import type { ActionResult } from "@/lib/action-result";
 import { localPath } from "@iinone/core/routes";
 import { Callout, Spinner } from "@/components/ui";
 import { CurrencyPicker } from "@/components/CurrencyPicker";
+import { Check } from "@/components/icons";
+import { ROLES, type Role } from "@iinone/core/domain";
 
 type Result = ActionResult | null;
 
@@ -248,7 +250,11 @@ function PasswordMeter({ value }: { value: string }) {
 }
 
 export function SignupForm({ planId }: { planId?: string }) {
-  const [state, action, pending] = useActionState((_: Result, fd: FormData) => enter("/auth/signup", form(fd)), null as Result);
+  // Checkboxes repeat a name, which Object.fromEntries would collapse to one.
+  const [state, action, pending] = useActionState(
+    (_: Result, fd: FormData) => enter("/auth/signup", { ...form(fd), roles: fd.getAll("roles") }),
+    null as Result,
+  );
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
   const [password, setPassword] = useState("");
@@ -301,8 +307,57 @@ export function SignupForm({ planId }: { planId?: string }) {
         <PasswordMeter value={password} />
       </Section>
 
+      <FounderRoles />
+
       <Submit pending={pending}>Create account</Submit>
     </form>
+  );
+}
+
+/** What each certification role does, in one line, for someone choosing their own. */
+const ROLE_BLURB: Partial<Record<Role, string>> = {
+  SALES: "Enquiries, proposals and contracts",
+  APP_REVIEWER: "Reviews applications before contract",
+  SCHEME_MANAGER: "Owns schemes, plans audits, appoints teams",
+  AUDITOR: "Conducts audits and writes reports",
+  TECHNICAL_REVIEWER: "Independently reviews audit outcomes",
+  DECISION_MAKER: "Grants, maintains or withdraws certification",
+};
+
+/**
+ * The founder runs the account as Administrator. The certification roles are
+ * declared, not assumed: ISO/IEC 17021-1 ties them to competence.
+ */
+function FounderRoles() {
+  return (
+    <fieldset>
+      <legend className="text-sm font-semibold text-on-surface">Your roles</legend>
+      <p className="mt-1 text-sm text-muted">
+        You will run the account as administrator. Tick the certification work you also do yourself. You can change
+        this later in Settings, and invite colleagues for the rest.
+      </p>
+      <div className="mt-4 space-y-2">
+        <div className="flex items-center gap-3 rounded-lg border border-primary/40 bg-primary/5 px-3.5 py-2.5">
+          <Check size={16} className="shrink-0 text-primary" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">{ROLES.ADMIN}</span>
+            <span className="block text-xs text-muted">Settings, people, billing. Always yours.</span>
+          </span>
+        </div>
+        {(Object.keys(ROLE_BLURB) as Role[]).map((r) => (
+          <label
+            key={r}
+            className="flex cursor-pointer items-center gap-3 rounded-lg border border-outline-variant px-3.5 py-2.5 transition-colors hover:bg-primary/5 has-[:checked]:border-primary/40 has-[:checked]:bg-primary/5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary"
+          >
+            <input type="checkbox" name="roles" value={r} className="shrink-0 accent-primary" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">{ROLES[r]}</span>
+              <span className="block text-xs text-muted">{ROLE_BLURB[r]}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

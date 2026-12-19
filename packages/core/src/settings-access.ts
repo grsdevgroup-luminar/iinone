@@ -1,4 +1,4 @@
-import type { Role } from "./domain.ts";
+import { ROLES, type Role } from "./domain.ts";
 import { isStaff } from "./portal.ts";
 
 /**
@@ -17,6 +17,20 @@ export const canEditSettings = (roles: Role[]) => roles.includes("ADMIN");
  */
 export const canSignOffTables = (roles: Role[]) =>
   roles.includes("ADMIN") || roles.includes("SCHEME_MANAGER");
+
+const STAFF_ROLES = (Object.keys(ROLES) as Role[]).filter((r) => r !== "CLIENT");
+
+/**
+ * The founder of a new body. Administrator always: it runs the account and
+ * cannot be self-removed. Certification roles only as the founder declares
+ * them, since ISO/IEC 17021-1 ties those to competence, not to who signed up.
+ * `picked` absent (platform console, older callers): every staff role, the
+ * one-person-body default. Unknown and CLIENT entries are dropped.
+ */
+export const founderRoles = (picked?: string[]): Role[] =>
+  picked === undefined
+    ? STAFF_ROLES
+    : ["ADMIN", ...STAFF_ROLES.filter((r) => r !== "ADMIN" && picked.includes(r))];
 
 /** Any certification body staff may read configuration. Clients may not. */
 export const canViewSettings = (roles: Role[]) => isStaff(roles);

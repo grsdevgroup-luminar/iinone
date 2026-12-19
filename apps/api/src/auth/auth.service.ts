@@ -2,7 +2,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import type { Response } from "express";
 import { hashPassword, hashToken, isLive, MIN_PASSWORD, mintToken, tokenExpiry } from "@iinone/core/auth";
 import { BOOTSTRAP_STAGES, BOOTSTRAP_TEMPLATES } from "@iinone/core/bootstrap";
-import { ROLES } from "@iinone/core/domain";
+import { founderRoles } from "@iinone/core/settings-access";
 import { renderAuthEmail } from "@iinone/core/email-render";
 import { issuerOf } from "@iinone/core/issuer";
 import { appUrl } from "@iinone/core/routes";
@@ -18,10 +18,6 @@ import { refuseOperatorEmail, SESSION_COOKIE } from "./auth.guard.js";
  * unscoped client and looks people up by the one globally unique thing they
  * have — their email. The moment a body is known, work moves to `scoped()`.
  */
-
-const STAFF_ROLES = Object.keys(ROLES)
-  .filter((r) => r !== "CLIENT")
-  .join(",");
 
 export const slugify = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
@@ -52,6 +48,8 @@ export type SignupInput = {
   /** Picked on the pricing page. Unknown or private: the default plan. */
   planId?: string;
   currency?: string;
+  /** Certification roles the founder performs. Absent: every staff role. */
+  roles?: string[];
 };
 
 @Injectable()
@@ -109,9 +107,9 @@ export class AuthService {
           ...(await this.billing.startingPlan(input.planId)),
         },
       });
-      // The founder wears every hat until they invite colleagues.
+      // Administrator plus the certification roles the founder declared.
       const user = await tx.user.create({
-        data: { bodyId: body.id, name, email, roles: STAFF_ROLES, passwordHash },
+        data: { bodyId: body.id, name, email, roles: founderRoles(input.roles).join(","), passwordHash },
       });
       await tx.pipelineStage.createMany({ data: BOOTSTRAP_STAGES.map((s) => ({ ...s, bodyId: body.id })) });
       for (const t of BOOTSTRAP_TEMPLATES) await tx.formTemplate.create({ data: { ...t, bodyId: body.id } });
