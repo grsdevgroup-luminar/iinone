@@ -19,7 +19,7 @@ export function DocumentView({
   schema: FormSchema;
   data: FormData;
   header?: { title: string; reference: string; client: string; meta?: string };
-  /** Omitted only by the template builder's preview, which issues nothing. */
+  /** The body issuing it: logo, name and accreditation at the head of the page. */
   issuer?: Issuer;
   /** Builder preview: show every section and conditional question, answered or not. */
   showHidden?: boolean;

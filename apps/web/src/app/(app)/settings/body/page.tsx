@@ -7,6 +7,7 @@ import { Area, Group, Text } from "@/components/SettingsUI";
 import { SaveBar, SettingsForm } from "@/components/SettingsForm";
 import { ZoneSelect } from "@/components/ZoneSelect";
 import { Callout } from "@/components/ui";
+import { LogoUpload } from "@/components/LogoUpload";
 
 export const metadata = { title: "Certification body" };
 
@@ -15,75 +16,86 @@ export default async function BodyPage() {
   const editable = canEditSettings(actor.roles);
 
   return (
-    <SettingsForm action={saveIdentity} className="panel">
-      <div className="panel-head">
-        <h2 className="panel-title">Certification body</h2>
-      </div>
+    <div className="space-y-4">
+      <section className="panel">
+        <div className="panel-head">
+          <h2 className="panel-title">Logo</h2>
+        </div>
+        <div className="panel-body">
+          <LogoUpload logo={body.logoUrl} name={body.tradingName || body.legalName} editable={editable} />
+        </div>
+      </section>
 
-      <fieldset disabled={!editable} className="panel-body space-y-8">
-        {!body.legalName && (
-          <Callout tone="warn" title="Add your legal name">
-            Certificates, proposals and invoices are issued in this name.
-          </Callout>
-        )}
+      <SettingsForm action={saveIdentity} className="panel">
+        <div className="panel-head">
+          <h2 className="panel-title">Certification body</h2>
+        </div>
 
-        {body.legalName && !body.accreditationBody && (
-          <Callout tone="warn" title="Add your accreditation">
-            ISO/IEC 17021-1 §8.3 requires it to be identifiable on every certificate.
-          </Callout>
-        )}
+        <fieldset disabled={!editable} className="panel-body space-y-8">
+          {!body.legalName && (
+            <Callout tone="warn" title="Add your legal name">
+              Certificates, proposals and invoices are issued in this name.
+            </Callout>
+          )}
 
-        <Group
-          title="Identity"
-          hint="Printed on every proposal, invoice, certificate and email."
-        >
-          <Text name="legalName" label="Registered legal name" defaultValue={body.legalName} required />
-          <Text
-            name="tradingName"
-            label="Trading name"
-            help="Left blank, the legal name is used."
-            defaultValue={body.tradingName}
-          />
-          <div className="sm:col-span-2">
-            <Area name="address" label="Registered address" defaultValue={body.address} rows={3} />
-          </div>
-          <Text name="country" label="Country" defaultValue={body.country} />
-          <Text name="website" label="Website" type="url" defaultValue={body.website} placeholder="https://" />
-          <Text name="email" label="General email" type="email" defaultValue={body.email} />
-          <Text name="phone" label="Telephone" defaultValue={body.phone} />
-        </Group>
+          {body.legalName && !body.accreditationBody && (
+            <Callout tone="warn" title="Add your accreditation">
+              ISO/IEC 17021-1 §8.3 requires it to be identifiable on every certificate.
+            </Callout>
+          )}
 
-        <Group
-          title="Timezone"
-          hint="Used for booking pages, the diary and appointment emails."
-        >
-          <ZoneSelect
-            value={body.timeZone}
-            label="Office timezone"
-            help="Staff elsewhere get their own under Settings → People."
-          />
-        </Group>
+          <Group
+            title="Identity"
+            hint="Printed on every proposal, invoice, certificate and email."
+          >
+            <Text name="legalName" label="Registered legal name" defaultValue={body.legalName} required />
+            <Text
+              name="tradingName"
+              label="Trading name"
+              help="Left blank, the legal name is used."
+              defaultValue={body.tradingName}
+            />
+            <div className="sm:col-span-2">
+              <Area name="address" label="Registered address" defaultValue={body.address} rows={3} />
+            </div>
+            <Text name="country" label="Country" defaultValue={body.country} />
+            <Text name="website" label="Website" type="url" defaultValue={body.website} placeholder="https://" />
+            <Text name="email" label="General email" type="email" defaultValue={body.email} />
+            <Text name="phone" label="Telephone" defaultValue={body.phone} />
+          </Group>
 
-        <Group title="Registration" hint="Shown on invoices where the jurisdiction requires it.">
-          <Text name="companyRegNo" label="Company registration number" defaultValue={body.companyRegNo} />
-          <Text name="taxRegNo" label="ABN / tax registration number" defaultValue={body.taxRegNo} />
-        </Group>
+          <Group
+            title="Timezone"
+            hint="Used for booking pages, the diary and appointment emails."
+          >
+            <ZoneSelect
+              value={body.timeZone}
+              label="Office timezone"
+              help="Staff elsewhere get their own under Settings → People."
+            />
+          </Group>
 
-        <Group
-          title="Accreditation"
-          hint="Shown on certificates."
-        >
-          <Text
-            name="accreditationBody"
-            label="Accreditation body"
-            defaultValue={body.accreditationBody}
-            placeholder="e.g. UKAS, ANAB, JAS-ANZ"
-          />
-          <Text name="accreditationNo" label="Accreditation number" defaultValue={body.accreditationNo} />
-        </Group>
-      </fieldset>
+          <Group title="Registration" hint="Shown on invoices where the jurisdiction requires it.">
+            <Text name="companyRegNo" label="Company registration number" defaultValue={body.companyRegNo} />
+            <Text name="taxRegNo" label="ABN / tax registration number" defaultValue={body.taxRegNo} />
+          </Group>
 
-      {editable && <SaveBar note="Applies to documents issued from now on." />}
-    </SettingsForm>
+          <Group
+            title="Accreditation"
+            hint="Shown on certificates."
+          >
+            <Text
+              name="accreditationBody"
+              label="Accreditation body"
+              defaultValue={body.accreditationBody}
+              placeholder="e.g. UKAS, ANAB, JAS-ANZ"
+            />
+            <Text name="accreditationNo" label="Accreditation number" defaultValue={body.accreditationNo} />
+          </Group>
+        </fieldset>
+
+        {editable && <SaveBar note="Applies to documents issued from now on." />}
+      </SettingsForm>
+    </div>
   );
 }

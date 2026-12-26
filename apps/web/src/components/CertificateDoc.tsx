@@ -181,7 +181,11 @@ export function CertificateDoc({
         <VoidStamp status={cert.status} />
 
         <div className="absolute inset-x-[10%] top-[9.5%] bottom-[9%] flex flex-col items-center text-center">
-          <header>
+          <header className="flex flex-col items-center">
+            {issuer.logo && (
+              // eslint-disable-next-line @next/next/no-img-element -- served by the API, any aspect ratio, must print
+              <img src={issuer.logo} alt={`${issuer.name} logo`} className="mb-[0.8cqw] h-[4cqw] w-auto max-w-[18cqw] object-contain" />
+            )}
             <div className="font-mono text-[1.25cqw] font-medium uppercase tracking-[0.35em]" style={{ color: FOREST }}>
               {issuer.name}
             </div>

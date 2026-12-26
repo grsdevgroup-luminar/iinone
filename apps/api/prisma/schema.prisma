@@ -702,7 +702,13 @@ model CertificationBody {
   companyRegNo      String @default("")
   accreditationBody String @default("")
   accreditationNo   String @default("")
+  /// Where the logo is served, versioned (/api/public/<slug>/logo?v=…) so a
+  /// replacement is never hidden behind a cached copy. Blank means no logo.
   logoUrl           String @default("")
+  /// The uploaded logo itself. Omitted from every read unless asked for by
+  /// name (see PrismaService), so the issuer block never carries the bytes.
+  logoData          Bytes?
+  logoMime          String @default("")
 
   /// The body's own clock: an IANA zone. Office hours, the diary and every
   /// appointment are read in it unless something more specific applies, so it
