@@ -6,6 +6,7 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "../dist/app.module.js";
 import { PrismaService } from "../dist/prisma/prisma.service.js";
 import { setup } from "../dist/setup.js";
+import { captureCodes, claim as signInInvited, signup } from "./sign-in.mjs";
 import { Sweeps } from "../dist/cycles/sweeps.js";
 
 /**
@@ -29,8 +30,9 @@ before(async () => {
   await app.listen(0);
   base = `${await app.getUrl()}/api`;
   db = app.get(PrismaService);
+  captureCodes(app);
 
-  const res = await call("POST", "/auth/signup", { bodyName: "ZZ Workflow Cert", name: "Imran", email: "imran@zz.example", password: "password1" });
+  const res = await signup(base, { bodyName: "ZZ Workflow Cert", name: "Imran", email: "imran@zz.example" });
   who.imran = cookieOf(res);
   ({ bodyId, id: ids.imran } = await ok("GET", "/auth/me", undefined, "imran"));
   for (const [key, roles, competences] of [
@@ -64,9 +66,7 @@ async function attempt(method, path, body, as) {
   return { status: res.status, text: await res.text() };
 }
 async function claim(person, email) {
-  const mail = await db.emailMessage.findFirstOrThrow({ where: { to: email, kind: "AUTH" }, orderBy: { createdAt: "desc" } });
-  const res = await call("POST", "/auth/set-password", { token: mail.bodyHtml.match(/set-password\/([\w-]+)/)[1], password: "password1" });
-  assert.equal(res.status, 200, `${person} set a password`);
+  const res = await signInInvited(base, db, email);
   who[person] = cookieOf(res);
   ids[person] = (await ok("GET", "/auth/me", undefined, person)).id;
 }

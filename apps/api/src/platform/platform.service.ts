@@ -41,6 +41,9 @@ function byCurrency(rows: { amount: number; invoice: { currency: string } }[]) {
   return [...m].map(([currency, amount]) => ({ currency, amount })).sort((a, b) => b.amount - a.amount);
 }
 
+/** passwordHash marks people who joined before sign-in went passwordless. */
+const NEVER_JOINED = { passwordHash: null, lastLoginAt: null };
+
 @Injectable()
 export class PlatformService {
   constructor(
@@ -196,8 +199,8 @@ export class PlatformService {
 
     return {
       body,
-      // The hash itself never leaves; only whether one has been set.
-      users: users.map(({ passwordHash, ...u }) => ({ ...u, invited: !passwordHash })),
+      // The hash itself never leaves; only whether they have ever joined.
+      users: users.map(({ passwordHash, ...u }) => ({ ...u, invited: !passwordHash && !u.lastLoginAt })),
       logs,
       activity: bucket(activity.map((a) => ({ at: a.at })), "day", 90, now),
       states: states.map((s) => ({ state: s.state, count: s._count._all })).sort((a, b) => b.count - a.count),
@@ -210,7 +213,7 @@ export class PlatformService {
     const term = search(q);
     const rows = await this.prisma.user.findMany({
       where: {
-        ...(invited ? { passwordHash: null } : {}),
+        ...(invited ? NEVER_JOINED : {}),
         ...(term
           ? {
               OR: [
@@ -233,8 +236,8 @@ export class PlatformService {
         passwordHash: true,
       },
     });
-    // The hash itself never leaves; only whether one has been set.
-    return rows.map(({ passwordHash, ...u }) => ({ ...u, invited: !passwordHash }));
+    // The hash itself never leaves; only whether they have ever joined.
+    return rows.map(({ passwordHash, ...u }) => ({ ...u, invited: !passwordHash && !u.lastLoginAt }));
   }
 
   /** The console's status rail: the handful of numbers that say whether anything needs the operator now. */
@@ -248,16 +251,16 @@ export class PlatformService {
       db.session.count({ where: { expiresAt: { gt: now } } }),
       db.emailMessage.count({ where: { status: "FAILED", createdAt: { gte: since7 } } }),
       db.emailMessage.count({ where: { status: "PENDING" } }),
-      db.user.count({ where: { passwordHash: null } }),
+      db.user.count({ where: NEVER_JOINED }),
     ]);
     return { bodies, suspended, liveSessions, failedEmails, pendingEmails, pendingInvites };
   }
 
-  /** A tenant made by the operator: the founder gets an invite rather than a password. */
+  /** A tenant made by the operator: the founder gets an invite. */
   async createBody(input: { bodyName: string; name: string; email: string; slug?: string; country?: string; currency?: string }, op: Actor) {
-    const user = await this.auth.createBody(input, null, op.email);
-    const url = await this.auth.sendAuthLink(user.id, "INVITE");
-    return { id: user.bodyId, url };
+    const user = await this.auth.createBody(input, op.email);
+    await this.auth.sendInvite(user.id);
+    return { id: user.bodyId };
   }
 
   async updateBody(id: string, patch: BodyPatch, op: Actor) {
@@ -381,11 +384,10 @@ export class PlatformService {
     await this.log(id, op, "account reactivated");
   }
 
-  async resetLink(userId: string, op: Actor) {
+  async resendInvite(userId: string, op: Actor) {
     const u = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
-    const url = await this.auth.sendAuthLink(u.id, "RESET");
-    await this.log(u.bodyId, op, "password reset sent", u.email);
-    return { url };
+    await this.auth.sendInvite(u.id);
+    await this.log(u.bodyId, op, "invite resent", u.email);
   }
 
   async signOut(userId: string, op: Actor) {

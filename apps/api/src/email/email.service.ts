@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Resend } from "resend";
 import { PrismaService } from "../prisma/prisma.service.js";
 
@@ -38,7 +38,34 @@ export type SendResult = { id: string; status: "SENT" | "PENDING" | "FAILED"; er
 
 @Injectable()
 export class EmailService {
+  private readonly logger = new Logger(EmailService.name);
+
   constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * Bypasses the outbox: a stored sign-in code would let whoever reads the
+   * outbox sign in as a colleague. Returns whether the transport took it.
+   */
+  async sendUnrecorded(to: string, fromName: string, message: SendArgs["message"]): Promise<boolean> {
+    const key = process.env.RESEND_API_KEY;
+    if (!key) {
+      this.logger.error("RESEND_API_KEY is not set: a sign-in code could not be sent.");
+      return false;
+    }
+    try {
+      const { error } = await new Resend(key).emails.send({
+        from: fromHeader(fromName, process.env.EMAIL_FROM || process.env.INVOICE_FROM_EMAIL || "no-reply@example.invalid"),
+        to: [to],
+        subject: message.subject,
+        html: message.bodyHtml,
+      });
+      if (error) throw new Error(error.message);
+      return true;
+    } catch (e) {
+      this.logger.error(`A sign-in code could not be sent: ${e instanceof Error ? e.message : String(e)}`);
+      return false;
+    }
+  }
 
   async send(bodyId: string, { to, cc = "", invoiceId, kind, message, attachment }: SendArgs): Promise<SendResult> {
     const db = this.prisma.scoped(bodyId);

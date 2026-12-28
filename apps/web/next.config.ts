@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "11mb" },
   },
+  // Emails sent before sign-in went passwordless still link to these.
+  async redirects() {
+    return [
+      { source: "/forgot", destination: "/login", permanent: false },
+      { source: "/set-password/:token", destination: "/login", permanent: false },
+    ];
+  },
   // The browser only ever talks to this origin; /api/* goes on to Nest, so the
   // session cookie stays first-party.
   async rewrites() {

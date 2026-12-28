@@ -14,7 +14,7 @@ try {
 if (process.env.NODE_ENV === "production") {
   if (!process.env.APP_URL) throw new Error("APP_URL must be set in production: emailed links are built from it.");
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)
-    console.warn("RESEND_API_KEY or EMAIL_FROM is not set: emails will be recorded in the outbox but not sent.");
+    console.warn("RESEND_API_KEY or EMAIL_FROM is not set: nobody can sign in, because sign-in codes cannot be sent. Other emails are recorded in the outbox.");
 }
 
 // rawBody: payment webhooks verify signatures over the exact bytes sent.

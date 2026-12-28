@@ -19,7 +19,7 @@ pnpm test      # core logic, API end-to-end (incl. cross-tenant), web utilities
 ```
 
 Stack: Next.js (App Router) for the web app, NestJS for the API, Prisma on
-Postgres, pnpm workspaces. Passwords are `crypto.scrypt`, sessions are a table
+Postgres, pnpm workspaces. Sign-in is by emailed code (no passwords), sessions are a table
 and an httpOnly cookie.
 
 | Package | What |
@@ -42,7 +42,7 @@ and an httpOnly cookie.
 - Every query behind a session goes through `prisma.scoped(bodyId)`, which
   confines it to one certification body (`packages/core/src/tenant.ts`). A
   foreign or missing id is a 404.
-- Password hashes and uploaded file bytes are omitted from every query unless
+- Legacy password hashes and uploaded file bytes are omitted from every query unless
   one asks for them by name.
 
 ### Schema changes
@@ -59,7 +59,10 @@ fixed at build time.
 
 Multi-tenant: every certification body is its own register, and nothing
 crosses the line. Create one at `/signup`, or use the seeded demo body
-(slug `grs`) — every seeded person has the password `password`.
+(slug `grs`). There are no passwords: enter an email at `/login` and type the
+six-digit code it is sent. In development with no `RESEND_API_KEY`, the code is
+printed in the API's terminal instead. Anywhere else, a missing or broken email
+transport means nobody can sign in.
 
 | Who | Email |
 |---|---|
@@ -77,17 +80,16 @@ crosses the line. Create one at `/signup`, or use the seeded demo body
 
 `/platform` is the SaaS operator's view across every certification body:
 usage, money and lifecycle charts, every tenant and person, and the account
-controls — suspend or reactivate a body, send a reset link, sign someone out
+controls — suspend or reactivate a body, resend an invite, sign someone out
 everywhere, or sign in as them for support. Every one of those is written into
 the tenant's own audit trail. The operator is not a
-tenant account: sign in at `/login` with `SUPER_ADMIN_EMAIL` and
-`SUPER_ADMIN_PASSWORD` from the `.env` and you land on `/platform`. Leave either
+tenant account: sign in at `/login` with `SUPER_ADMIN_EMAIL` and the
+code sent to it, and you land on `/platform`. `SUPER_ADMIN_PASSWORD` is never
+typed; it signs the operator's session, so keep it long and random. Leave either
 blank to switch the console off. Everyone else gets a 404.
 
 Staff are added from Settings › People and clients from their record
-("Invite to the portal"); both get a single-use set-password link. With no
-`RESEND_API_KEY` the link is recorded in the outbox and shown on the person's
-page until it is claimed, so the whole flow works on an empty `.env`.
+("Invite to the portal"); both get an email pointing at the sign-in page.
 
 Public pages live under the body's slug: `/grs/enquire`, `/grs/book/<link>`.
 

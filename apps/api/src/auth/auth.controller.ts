@@ -14,22 +14,25 @@ import {
 } from "@nestjs/common";
 import { IsArray, IsISO4217CurrencyCode, IsOptional, IsString, MaxLength } from "class-validator";
 import type { Request, Response } from "express";
-import { hashToken, verifyPassword } from "@iinone/core/auth";
+import { hashToken } from "@iinone/core/auth";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { ClientsAllowed, CurrentActor, OperatorAllowed, operatorLogin, PlanExempt, Public, SESSION_COOKIE, type Actor } from "./auth.guard.js";
+import { ClientsAllowed, CurrentActor, OperatorAllowed, operatorSession, PlanExempt, Public, SESSION_COOKIE, type Actor } from "./auth.guard.js";
 import { AuthService, homeFor, RESERVED_SLUGS, setSessionCookie, slugify } from "./auth.service.js";
 
-class LoginDto {
+class CodeDto {
   // Any stored address must be able to sign in; login trims and compares.
   @IsString() @MaxLength(320) email!: string;
-  @IsString() password!: string;
 }
 
-class SignupDto {
+class LoginDto extends CodeDto {
+  @IsString() @MaxLength(64) challenge!: string;
+  @IsString() @MaxLength(32) code!: string;
+}
+
+class SignupCodeDto {
   @IsString() bodyName!: string;
   @IsString() name!: string;
-  @IsString() email!: string;
-  @IsString() password!: string;
+  @IsString() @MaxLength(320) email!: string;
   @IsOptional() @IsString() slug?: string;
   @IsOptional() @IsString() country?: string;
   @IsOptional() @IsISO4217CurrencyCode() currency?: string;
@@ -38,13 +41,9 @@ class SignupDto {
   @IsOptional() @IsArray() @IsString({ each: true }) roles?: string[];
 }
 
-class ForgotDto {
-  @IsString() email!: string;
-}
-
-class SetPasswordDto {
-  @IsString() token!: string;
-  @IsString() password!: string;
+class SignupDto extends SignupCodeDto {
+  @IsString() @MaxLength(64) challenge!: string;
+  @IsString() @MaxLength(32) code!: string;
 }
 
 class DevLoginDto {
@@ -82,9 +81,16 @@ function limiter(limit: number, windowMs: number) {
     clear: (key: string) => hits.delete(key),
   };
 }
-const TOO_MANY = () => new HttpException("Too many attempts. Wait 15 minutes and try again.", HttpStatus.TOO_MANY_REQUESTS);
-const failedLogins = limiter(10, 15 * 60_000);
-const resetMails = limiter(5, 60 * 60_000);
+/** Five guesses a code and ten codes an hour: fifty tries at a million, per address. */
+const loginMails = limiter(10, 60 * 60_000);
+const signupMails = limiter(10, 60 * 60_000);
+const countCode = (mails: ReturnType<typeof limiter>, email: string) => {
+  // Counted for unknown addresses too, so a 429 says nothing about who has an account.
+  if (mails.blocked(email))
+    throw new HttpException("Too many codes requested. Wait an hour and try again.", HttpStatus.TOO_MANY_REQUESTS);
+  mails.hit(email);
+};
+const normal = (email: string) => email.trim().toLowerCase();
 
 @Controller("auth")
 export class AuthController {
@@ -94,29 +100,32 @@ export class AuthController {
   ) {}
 
   @Public()
+  @Post("code")
+  @HttpCode(200)
+  code(@Body() dto: CodeDto) {
+    const email = normal(dto.email);
+    countCode(loginMails, email);
+    return this.auth.requestLoginCode(email);
+  }
+
+  @Public()
   @Post("login")
   @HttpCode(200)
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
-    const email = dto.email.trim().toLowerCase();
-    if (failedLogins.blocked(email)) throw TOO_MANY();
-    const op = operatorLogin(email, dto.password);
+    const email = normal(dto.email);
+    await this.auth.redeemCode(dto.challenge, email, "LOGIN", dto.code);
+    loginMails.clear(email);
+    const op = operatorSession(email);
     if (op) {
-      failedLogins.clear(email);
       setSessionCookie(res, op.token, op.expires);
       return { home: "/platform" };
     }
     const user = await this.prisma.user.findUnique({
       where: { email },
-      omit: { passwordHash: false },
       include: { body: { select: { suspendedAt: true } } },
     });
-    // One message for both failures: which half was wrong is not the caller's business.
-    if (!user || !(await verifyPassword(dto.password, user.passwordHash))) {
-      failedLogins.hit(email);
-      throw new UnauthorizedException("Email or password is incorrect.");
-    }
-    failedLogins.clear(email);
-    // Said only after the password checks out, so it reveals nothing to a guesser.
+    if (!user) throw new UnauthorizedException("This account no longer exists.");
+    // Said only after the code checks out, so it reveals nothing to a guesser.
     if (user.body.suspendedAt)
       throw new UnauthorizedException("This account is suspended. Contact support to restore access.");
     await this.auth.startSession(res, user.id);
@@ -124,9 +133,18 @@ export class AuthController {
   }
 
   @Public()
+  @Post("signup/code")
+  @HttpCode(200)
+  async signupCode(@Body() dto: SignupCodeDto) {
+    const { email } = await this.auth.checkBody(dto);
+    countCode(signupMails, email);
+    return this.auth.requestSignupCode(email);
+  }
+
+  @Public()
   @Post("signup")
   async signup(@Body() dto: SignupDto, @Res({ passthrough: true }) res: Response) {
-    const user = await this.auth.signup(dto);
+    const user = await this.auth.signup(dto, dto.challenge, dto.code);
     await this.auth.startSession(res, user.id);
     return { home: "/work" };
   }
@@ -141,28 +159,6 @@ export class AuthController {
       RESERVED_SLUGS.has(slug) ||
       !!(await this.prisma.certificationBody.findUnique({ where: { slug }, select: { id: true } }));
     return { slug, available: !taken };
-  }
-
-  @Public()
-  @Post("forgot")
-  @HttpCode(204)
-  async forgot(@Body() dto: ForgotDto) {
-    const email = dto.email.trim().toLowerCase();
-    // Silently: a 429 here would say the address is being asked about.
-    if (resetMails.blocked(email)) return;
-    resetMails.hit(email);
-    const user = await this.prisma.user.findUnique({ where: { email } });
-    // Identical either way: the form must not reveal which addresses have accounts.
-    if (user) await this.auth.sendAuthLink(user.id, "RESET");
-  }
-
-  @Public()
-  @Post("set-password")
-  @HttpCode(200)
-  async setPassword(@Body() dto: SetPasswordDto, @Res({ passthrough: true }) res: Response) {
-    const user = await this.auth.setPassword(dto.token, dto.password);
-    await this.auth.startSession(res, user.id);
-    return { home: homeFor(user.roles) };
   }
 
   @Public()

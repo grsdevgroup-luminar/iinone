@@ -113,9 +113,9 @@ export class PlatformController {
     return this.platform.users(q, status === "invited");
   }
 
-  @Post("users/:id/reset")
-  reset(@Param("id") id: string, @CurrentActor() a: Actor) {
-    return this.platform.resetLink(id, a);
+  @Post("users/:id/invite")
+  invite(@Param("id") id: string, @CurrentActor() a: Actor) {
+    return this.platform.resendInvite(id, a);
   }
 
   @Post("users/:id/sign-out")

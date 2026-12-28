@@ -139,7 +139,7 @@ export class ClientsService {
               auditEvents: { include: { findings: true } },
             },
           },
-          users: { select: { id: true, name: true, email: true, passwordHash: true } },
+          users: { select: { id: true, name: true, email: true, passwordHash: true, lastLoginAt: true } },
           appointments: {
             where: upcoming(),
             orderBy: { start: "asc" },
@@ -150,7 +150,7 @@ export class ClientsService {
       }),
     );
     // The hash never leaves the API; the screen only needs to know whether one is set.
-    const users = client.users.map(({ passwordHash, ...u }) => ({ ...u, active: Boolean(passwordHash) }));
+    const users = client.users.map(({ passwordHash, lastLoginAt, ...u }) => ({ ...u, active: Boolean(lastLoginAt || passwordHash) }));
     return { ...client, users };
   }
 
@@ -361,7 +361,7 @@ export class ClientsService {
 
   /**
    * Opens the portal to the organisation's named contact: a CLIENT user scoped
-   * to them, and an invite to choose a password. Email is globally unique, so
+   * to them, and an invite to sign in. Email is globally unique, so
    * it is checked across every body.
    */
   async invite(actor: Actor, organizationId: string) {
@@ -377,7 +377,7 @@ export class ClientsService {
     const user = await db.user.create({
       data: { name: org.contactName || org.name, email, roles: "CLIENT", organizationId },
     });
-    await this.auth.sendAuthLink(user.id, "INVITE");
+    await this.auth.sendInvite(user.id);
     await db.auditLog.create({
       data: {
         actorId: actor.id,

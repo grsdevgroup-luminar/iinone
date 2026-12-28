@@ -108,7 +108,7 @@ export class SettingsAdminService {
       db.organization.findMany({ orderBy: { name: "asc" } }),
     ]);
     // The hash never leaves this method; the list only needs to know an invite is still open.
-    return { users: users.map(({ passwordHash, ...u }) => ({ ...u, active: Boolean(passwordHash) })), organizations };
+    return { users: users.map(({ passwordHash, ...u }) => ({ ...u, active: Boolean(u.lastLoginAt || passwordHash) })), organizations };
   }
 
   async person(actor: Actor, id: string) {
@@ -125,19 +125,7 @@ export class SettingsAdminService {
       db.organization.findMany({ orderBy: { name: "asc" } }),
     ]);
     const { passwordHash, ...rest } = user;
-    // With no transport the outbox is the only copy of an invite, so hand it
-    // over — until an email was actually delivered, when it is nobody else's.
-    let pendingLink: string | null = null;
-    // The link is a way into the account: only for whoever may administer people.
-    if (!passwordHash && canEditSettings(actor.roles)) {
-      const last = await db.emailMessage.findFirst({
-        where: { kind: "AUTH", to: user.email },
-        orderBy: { createdAt: "desc" },
-        select: { status: true, bodyHtml: true },
-      });
-      if (last && last.status !== "SENT") pendingLink = last.bodyHtml.match(/href="([^"]+)"/)?.[1] ?? null;
-    }
-    return { user: { ...rest, active: Boolean(passwordHash) }, organizations, pendingLink };
+    return { user: { ...rest, active: Boolean(user.lastLoginAt || passwordHash) }, organizations };
   }
 
   schemes(actor: Actor) {
@@ -358,18 +346,16 @@ export class SettingsAdminService {
     const user = await db.user.create({
       data: { name, email, roles: roles.join(","), organizationId: await this.scope(db, roles, f.organizationId), timeZone: zoneOr(f.timeZone, ""), competences: (f.competences ?? []).filter((c) => c in SCHEME_NAMES).join(",") },
     });
-    // The invite is how they get a password; the outbox holds the link if no transport is configured.
-    await this.auth.sendAuthLink(user.id, "INVITE");
+    await this.auth.sendInvite(user.id);
     await this.log(db, actor, "User invited", `${name} <${email}>`);
     return { id: user.id };
   }
 
   async resendInvite(actor: Actor, id: string) {
     const db = this.admin(actor);
-    const user = await db.user.findUniqueOrThrow({ where: { id }, omit: { passwordHash: false } });
-    const kind = user.passwordHash ? "RESET" : "INVITE";
-    await this.auth.sendAuthLink(user.id, kind);
-    await this.log(db, actor, user.passwordHash ? "Password reset sent" : "Invite resent", user.email);
+    const user = await db.user.findUniqueOrThrow({ where: { id } });
+    await this.auth.sendInvite(user.id);
+    await this.log(db, actor, "Invite resent", user.email);
   }
 
   async updateUser(actor: Actor, id: string, f: PersonInput) {

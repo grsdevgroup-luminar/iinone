@@ -9,7 +9,7 @@ import type { PlatformService } from "api/platform/platform.service";
  * operator, so these hold no authorisation of their own.
  */
 
-export type Result = { error?: string; url?: string; done?: string; id?: string } | null;
+export type Result = { error?: string; done?: string; id?: string } | null;
 
 const refresh = () => revalidatePath("/platform", "layout");
 
@@ -26,11 +26,11 @@ export async function reactivateBody(fd: FormData) {
   refresh();
 }
 
-export async function resetUser(_: Result, fd: FormData): Promise<Result> {
-  const r = await send<{ url: string }>("POST", `/platform/users/${fd.get("id")}/reset`);
+export async function inviteUser(_: Result, fd: FormData): Promise<Result> {
+  const r = await send("POST", `/platform/users/${fd.get("id")}/invite`);
   if ("error" in r) return { error: r.error };
   refresh();
-  return { url: r.data.url };
+  return { done: "Invite sent." };
 }
 
 export async function signOutUser(_: Result, fd: FormData): Promise<Result> {
@@ -43,7 +43,7 @@ export async function signOutUser(_: Result, fd: FormData): Promise<Result> {
 
 export async function createBody(_: Result, fd: FormData): Promise<Result> {
   const field = (k: string) => String(fd.get(k) ?? "");
-  const r = await send<{ id: string; url: string }>("POST", "/platform/bodies", {
+  const r = await send<{ id: string }>("POST", "/platform/bodies", {
     bodyName: field("bodyName"),
     name: field("name"),
     email: field("email"),
@@ -53,7 +53,7 @@ export async function createBody(_: Result, fd: FormData): Promise<Result> {
   });
   if ("error" in r) return { error: r.error };
   refresh();
-  return { id: r.data.id, url: r.data.url };
+  return { id: r.data.id };
 }
 
 export async function updateBody(fd: FormData) {

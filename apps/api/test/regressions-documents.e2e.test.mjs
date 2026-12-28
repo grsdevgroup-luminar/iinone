@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
-import { hashPassword } from "@iinone/core/auth";
 import { AppModule } from "../dist/app.module.js";
 import { PrismaService } from "../dist/prisma/prisma.service.js";
 import { setup } from "../dist/setup.js";
+import { captureCodes, login, signup } from "./sign-in.mjs";
 
 /** Bug repros: documents, forms, proposals, invoicing. Each test asserts the CORRECT behaviour. */
 const schema = `test_zzdoc_${process.pid}`;
@@ -30,7 +30,8 @@ before(async () => {
   await app.listen(0);
   base = `${await app.getUrl()}/api`;
   db = app.get(PrismaService);
-  const res = await call("POST", "/auth/signup", { bodyName: "Doc Cert", name: "Dee", email: "dee@doc.example", password: "password1" });
+  captureCodes(app);
+  const res = await signup(base, { bodyName: "Doc Cert", name: "Dee", email: "dee@doc.example" });
   admin = cookieOf(res);
   slug = (await db.certificationBody.findFirstOrThrow()).slug;
 });
@@ -49,9 +50,9 @@ async function clientOf(cycleId) {
   const cycle = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId }, include: { organization: true } });
   const email = `c${++n}@client.example`;
   await db.user.create({
-    data: { bodyId: cycle.bodyId, organizationId: cycle.organizationId, name: "Cli", email, roles: "CLIENT", passwordHash: await hashPassword("password1") },
+    data: { bodyId: cycle.bodyId, organizationId: cycle.organizationId, name: "Cli", email, roles: "CLIENT" },
   });
-  return cookieOf(await call("POST", "/auth/login", { email, password: "password1" }, ""));
+  return cookieOf(await login(base, email));
 }
 
 const input = { schemes: [{ scheme: "ISO9001", complexity: "MEDIUM" }], sites: [], shifts: { count: 1, identical: true }, adjustments: [], integrated: false };

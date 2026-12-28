@@ -1,10 +1,10 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import Link from "next/link";
 
 import type { ActionResult } from "@/lib/action-result";
 import { localPath } from "@iinone/core/routes";
+import { CODE_LENGTH, CODE_MINUTES } from "@iinone/core/sign-in-code";
 import { Callout, Spinner } from "@/components/ui";
 import { CurrencyPicker } from "@/components/CurrencyPicker";
 import { Check } from "@/components/icons";
@@ -12,71 +12,47 @@ import { ROLES, type Role } from "@iinone/core/domain";
 
 type Result = ActionResult | null;
 
+async function post<T>(path: string, body: unknown): Promise<{ data: T } | { error: string }> {
+  const res = await fetch(`/api${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  }).catch(() => null);
+  if (!res) return { error: "We could not reach the server. Check your connection and try again." };
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return { error: typeof data.message === "string" ? data.message : "Something went wrong. Try again." };
+  return { data };
+}
+
 /**
  * Posts to the API from the browser, so the session cookie it sets lands here
  * (through the /api rewrite). On success, a full load to `next` or the
  * person's home, so every server component renders with the new cookie.
  */
 async function enter(path: string, body: unknown, next = ""): Promise<Result> {
-  const res = await fetch(`/api${path}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    const { message } = await res.json().catch(() => ({}));
-    return { error: typeof message === "string" ? message : "Something went wrong. Try again." };
-  }
-  if (res.status === 204) return { ok: true };
-  const { home } = (await res.json()) as { home: string };
-  window.location.assign(localPath(next) || home);
+  const r = await post<{ home: string }>(path, body);
+  if ("error" in r) return r;
+  window.location.assign(localPath(next) || r.data.home);
   return null;
 }
 
-const form = (fd: FormData) => Object.fromEntries(fd);
-
-/** One field, the house way: label above, input below, ids matching. Passwords get a show/hide toggle. */
+/** One field, the house way: label above, input below, ids matching. */
 function Field({
   id,
   label,
-  required,
   help,
-  type,
   ...input
 }: React.InputHTMLAttributes<HTMLInputElement> & {
   id: string;
   label: string;
   help?: string;
 }) {
-  const [shown, setShown] = useState(false);
-  const isPassword = type === "password";
   return (
     <div>
       <label className="label" htmlFor={id}>
         {label}
       </label>
-      <div className="relative">
-        <input
-          id={id}
-          name={id}
-          className={isPassword ? "input pr-16" : "input"}
-          type={isPassword && shown ? "text" : type}
-          required={required}
-          aria-describedby={help ? `${id}-help` : undefined}
-          {...input}
-        />
-        {isPassword && (
-          <button
-            type="button"
-            onClick={() => setShown((v) => !v)}
-            aria-label={shown ? "Hide password" : "Show password"}
-            aria-pressed={shown}
-            className="absolute inset-y-1 right-1 rounded-md px-3 text-xs font-semibold text-muted hover:bg-surface-variant hover:text-on-surface"
-          >
-            {shown ? "Hide" : "Show"}
-          </button>
-        )}
-      </div>
+      <input id={id} name={id} className="input" aria-describedby={help ? `${id}-help` : undefined} {...input} />
       {help && (
         <p id={`${id}-help`} className="help mt-1.5">
           {help}
@@ -95,26 +71,126 @@ function Submit({ pending, children }: { pending: boolean; children: React.React
   );
 }
 
-export function LoginForm({ next = "" }: { next?: string }) {
-  const [state, action, pending] = useActionState(
-    (_: Result, fd: FormData) =>
-      enter("/auth/login", { email: fd.get("email"), password: fd.get("password") }, String(fd.get("next") ?? "")),
-    null as Result,
+const RESEND_SECONDS = 30;
+
+/**
+ * Step two of both doors. `resend` asks for a fresh code and returns its
+ * challenge; `path` and `body` are what the code is posted with.
+ */
+function CodeStep({
+  email,
+  challenge: first,
+  path,
+  body,
+  next = "",
+  submit,
+  resend,
+  onBack,
+  children,
+}: {
+  email: string;
+  challenge: string;
+  path: string;
+  body: object;
+  next?: string;
+  submit: string;
+  resend: () => Promise<{ data: { challenge: string } } | { error: string }>;
+  onBack: () => void;
+  children?: React.ReactNode;
+}) {
+  const [challenge, setChallenge] = useState(first);
+  const [wait, setWait] = useState(RESEND_SECONDS);
+  const [note, setNote] = useState<Result>(null);
+  const [state, action, pending] = useActionState((_: Result, fd: FormData) => {
+    setNote(null);
+    return enter(path, { ...body, challenge, code: fd.get("code") }, next);
+  }, null as Result);
+
+  useEffect(() => {
+    if (wait <= 0) return;
+    const t = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  async function again() {
+    setWait(RESEND_SECONDS);
+    const r = await resend();
+    if ("error" in r) return setNote(r);
+    setChallenge(r.data.challenge);
+    setNote({ ok: true });
+  }
+
+  const error = note?.error ?? (note ? undefined : state?.error);
+  return (
+    <form action={action} className="space-y-5">
+      {error && <Callout tone="danger">{error}</Callout>}
+      {note?.ok && <Callout tone="info">We sent a new code. Use the newest one.</Callout>}
+      <p className="text-sm text-muted">
+        {children} <strong className="font-semibold text-on-surface">{email}</strong>. It expires in {CODE_MINUTES} minutes.
+      </p>
+      <Field
+        id="code"
+        label={`${CODE_LENGTH}-digit code`}
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="[\d\s\-]*"
+        title={`The ${CODE_LENGTH} digits from the email`}
+        maxLength={CODE_LENGTH + 4}
+        required
+        autoFocus
+        help="Nothing after a minute? Check your spam folder."
+      />
+      <Submit pending={pending}>{submit}</Submit>
+      <div className="flex justify-between text-sm">
+        <button type="button" onClick={onBack} className="font-semibold text-primary hover:underline">
+          Change email
+        </button>
+        <button
+          type="button"
+          onClick={again}
+          disabled={wait > 0}
+          className="font-semibold text-primary hover:underline disabled:text-muted disabled:no-underline"
+        >
+          {wait > 0 ? `Send again in ${wait}s` : "Send a new code"}
+        </button>
+      </div>
+    </form>
   );
+}
+
+export function LoginForm({ next = "" }: { next?: string }) {
+  const [sent, setSent] = useState<{ email: string; challenge: string } | null>(null);
+  const [email, setEmail] = useState("");
+  const ask = (to: string) => post<{ challenge: string }>("/auth/code", { email: to });
+  const [state, action, pending] = useActionState(async (_: Result, fd: FormData): Promise<Result> => {
+    const to = String(fd.get("email")).trim();
+    setEmail(to);
+    const r = await ask(to);
+    if ("error" in r) return r;
+    setSent({ email: to, challenge: r.data.challenge });
+    return null;
+  }, null as Result);
+
+  // Never confirms the account exists: this must read the same either way, so it can't be used to probe.
+  if (sent)
+    return (
+      <CodeStep
+        {...sent}
+        path="/auth/login"
+        body={{ email: sent.email }}
+        next={next}
+        submit="Sign in"
+        resend={() => ask(sent.email)}
+        onBack={() => setSent(null)}
+      >
+        If an account exists, we have emailed a code to
+      </CodeStep>
+    );
   return (
     <form action={action} className="space-y-5">
       {state?.error && <Callout tone="danger">{state.error}</Callout>}
-      {next && <input type="hidden" name="next" value={next} />}
-      <Field id="email" label="Email" type="email" autoComplete="email" required autoFocus />
-      <div>
-        <Field id="password" label="Password" type="password" autoComplete="current-password" required />
-        <div className="mt-2 flex justify-end">
-          <Link className="text-sm font-medium text-muted transition-colors hover:text-primary" href="/forgot">
-            Forgot your password?
-          </Link>
-        </div>
-      </div>
-      <Submit pending={pending}>Sign in</Submit>
+      <Field id="email" label="Email" type="email" autoComplete="email" defaultValue={email} required autoFocus />
+      <Submit pending={pending}>Email me a code</Submit>
     </form>
   );
 }
@@ -223,44 +299,43 @@ function SlugField({ value, onChange }: { value: string; onChange: (v: string) =
   );
 }
 
-/** Length and variety, scored 0–4. A nudge, not a rule: the API only enforces 8+. */
-function strength(pw: string) {
-  if (pw.length < 8) return 0;
-  return Math.min(4, 1 + Number(pw.length >= 12) + Number(/[a-z]/.test(pw) && /[A-Z]/.test(pw) && /\d/.test(pw)) + Number(/[^A-Za-z0-9]/.test(pw)));
-}
-const STRENGTH = ["Too short", "Weak", "Fair", "Good", "Strong"];
-const STRENGTH_TONE = ["bg-error", "bg-error", "bg-warning", "bg-success", "bg-success"];
-
-function PasswordMeter({ value }: { value: string }) {
-  const score = strength(value);
-  if (!value) return null;
-  return (
-    <div className="mt-2 flex items-center gap-3" aria-live="polite">
-      <div className="flex flex-1 gap-1">
-        {[1, 2, 3, 4].map((i) => (
-          <span
-            key={i}
-            className={`h-1 flex-1 rounded-full transition-colors duration-300 ${i <= Math.max(score, 1) ? STRENGTH_TONE[score] : "bg-charcoal-200"}`}
-          />
-        ))}
-      </div>
-      <span className="w-16 text-right text-xs font-medium text-muted">{STRENGTH[score]}</span>
-    </div>
-  );
-}
-
 export function SignupForm({ planId }: { planId?: string }) {
-  // Checkboxes repeat a name, which Object.fromEntries would collapse to one.
-  const [state, action, pending] = useActionState(
-    (_: Result, fd: FormData) => enter("/auth/signup", { ...form(fd), roles: fd.getAll("roles") }),
-    null as Result,
-  );
+  const [sent, setSent] = useState<{ body: { email: string }; challenge: string } | null>(null);
+  const ask = (body: object) => post<{ challenge: string }>("/auth/signup/code", body);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  // onSubmit, not action: React clears an action's fields, and "Change email" has to find them as they were.
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    // Checkboxes repeat a name, which Object.fromEntries would collapse to one.
+    const body = { ...Object.fromEntries(fd), email: String(fd.get("email")).trim(), roles: fd.getAll("roles") };
+    setPending(true);
+    setError("");
+    const r = await ask(body);
+    setPending(false);
+    if ("error" in r) return setError(r.error);
+    setSent({ body, challenge: r.data.challenge });
+  }
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
-  const [password, setPassword] = useState("");
   return (
-    <form action={action} className="space-y-7">
-      {state?.error && <Callout tone="danger">{state.error}</Callout>}
+    <>
+    {sent && (
+      <CodeStep
+        email={sent.body.email}
+        challenge={sent.challenge}
+        path="/auth/signup"
+        body={sent.body}
+        submit="Create account"
+        resend={() => ask(sent.body)}
+        onBack={() => setSent(null)}
+      >
+        We have emailed a code to
+      </CodeStep>
+    )}
+    <form onSubmit={submit} className="space-y-7" hidden={Boolean(sent)}>
+      {error && <Callout tone="danger">{error}</Callout>}
       {planId && <input type="hidden" name="planId" value={planId} />}
 
       <Section title="Your certification body">
@@ -294,23 +369,13 @@ export function SignupForm({ planId }: { planId?: string }) {
       <Section title="Your account">
         <Field id="name" label="Full name" required autoComplete="name" />
         <Field id="email" label="Work email" type="email" required autoComplete="email" />
-        <Field
-          id="password"
-          label="Password"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          placeholder="8+ characters"
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <PasswordMeter value={password} />
       </Section>
 
       <FounderRoles />
 
-      <Submit pending={pending}>Create account</Submit>
+      <Submit pending={pending}>Continue</Submit>
     </form>
+    </>
   );
 }
 
@@ -358,79 +423,6 @@ function FounderRoles() {
         ))}
       </div>
     </fieldset>
-  );
-}
-
-export function ForgotForm() {
-  const [sentTo, setSentTo] = useState("");
-  const [state, action, pending] = useActionState(async (_: Result, fd: FormData) => {
-    const r = await enter("/auth/forgot", form(fd));
-    if (r?.ok) setSentTo(String(fd.get("email")).trim());
-    return r;
-  }, null as Result);
-  // Never confirms the account exists: the API sends only to real accounts,
-  // and this screen must read the same either way so it can't be used to probe.
-  if (state?.ok)
-    return (
-      <div className="space-y-5">
-        <Callout tone="info" title="Check your inbox">
-          If <strong className="font-semibold text-on-surface">{sentTo}</strong> belongs to an iinone account, we have
-          sent it a reset link. The link works once and expires in an hour.
-        </Callout>
-        <ul className="space-y-2 text-sm text-muted">
-          <li>Nothing in a few minutes? Check spam, or that the address is spelled right.</li>
-          <li>
-            No account yet?{" "}
-            <Link href="/signup" className="font-semibold text-primary hover:underline">
-              Create a register
-            </Link>
-          </li>
-        </ul>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="text-sm font-semibold text-primary hover:underline"
-        >
-          Try a different email
-        </button>
-      </div>
-    );
-  return (
-    <form action={action} className="space-y-5">
-      {state?.error && <Callout tone="danger">{state.error}</Callout>}
-      <Field id="email" label="Email" type="email" autoComplete="email" required autoFocus />
-      <Submit pending={pending}>Send a reset link</Submit>
-    </form>
-  );
-}
-
-export function SetPasswordForm({ token }: { token: string }) {
-  const [state, action, pending] = useActionState(
-    (_: Result, fd: FormData) => enter("/auth/set-password", { token, password: fd.get("password") }),
-    null as Result,
-  );
-  return (
-    <form action={action} className="space-y-5">
-      {state?.error && (
-        <Callout tone="danger">
-          {state.error}{" "}
-          <Link href="/forgot" className="underline">
-            Request a new link
-          </Link>
-        </Callout>
-      )}
-      <Field
-        id="password"
-        label="New password"
-        type="password"
-        required
-        minLength={8}
-        autoComplete="new-password"
-        help="At least 8 characters."
-        autoFocus
-      />
-      <Submit pending={pending}>Set password and sign in</Submit>
-    </form>
   );
 }
 

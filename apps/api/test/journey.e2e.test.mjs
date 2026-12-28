@@ -6,6 +6,7 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "../dist/app.module.js";
 import { PrismaService } from "../dist/prisma/prisma.service.js";
 import { setup } from "../dist/setup.js";
+import { captureCodes, claim as signInInvited, signup } from "./sign-in.mjs";
 
 /**
  * One client, start to finish, through the API exactly as each person uses it:
@@ -37,6 +38,7 @@ before(async () => {
   await app.listen(0);
   base = `${await app.getUrl()}/api`;
   db = app.get(PrismaService);
+  captureCodes(app);
 });
 after(async () => {
   await db.$executeRawUnsafe(`DROP SCHEMA "${schema}" CASCADE`);
@@ -63,13 +65,8 @@ async function refused(method, path, body, as, why) {
 }
 const move = (to, as) => ok("POST", `/cycles/${cycleId}/transition`, { to }, as);
 const state = async () => (await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } })).state;
-const linkFor = async (email) => {
-  const mail = await db.emailMessage.findFirstOrThrow({ where: { to: email, kind: "AUTH" }, orderBy: { createdAt: "desc" } });
-  return mail.bodyHtml.match(/set-password\/([\w-]+)/)[1];
-};
 async function claim(person, email) {
-  const res = await call("POST", "/auth/set-password", { token: await linkFor(email), password: "password1" });
-  assert.equal(res.status, 200, `${person} set a password`);
+  const res = await signInInvited(base, db, email);
   who[person] = cookieOf(res);
   ids[person] = (await ok("GET", "/auth/me", undefined, person)).id;
   return res;
@@ -111,7 +108,7 @@ async function settleAllInvoices(as = "imran") {
 // ---------------------------------------------------------------- the body
 
 test("a certification body signs up and invites its team", async () => {
-  const res = await call("POST", "/auth/signup", { bodyName: "Journey Cert", name: "Imran", email: "imran@journey.example", password: "password1" });
+  const res = await signup(base, { bodyName: "Journey Cert", name: "Imran", email: "imran@journey.example" });
   assert.equal(res.status, 201);
   who.imran = cookieOf(res);
   ({ bodyId: ids.body, id: ids.imran } = await ok("GET", "/auth/me", undefined, "imran"));
