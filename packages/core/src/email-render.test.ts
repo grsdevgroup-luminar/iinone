@@ -132,7 +132,7 @@ test("the audit plan email names the team and the right to object", async () => 
 });
 
 test("each certification body's emails carry only its own name, footer and links", async () => {
-  const { renderAuthEmail } = await import("./email-render.ts");
+  const { renderCodeEmail, renderInviteEmail } = await import("./email-render.ts");
   const { issuerOf } = await import("./issuer.ts");
   const { payUrl, signInUrl } = await import("./routes.ts");
   const base = { legalName: "", accreditationNo: "", address: "", country: "", phone: "", website: "", companyRegNo: "", taxRegNo: "", remitTo: "", baseCurrency: "AUD", dayRate: 0, travelDaysPerVisit: 0, travelDayRate: 0, expensesPerVisit: 0, annualFee: 0, applicationFee: 0, certificateFee: 0, annualIncreasePercent: 0 };
@@ -145,8 +145,8 @@ test("each certification body's emails carry only its own name, footer and links
     const sender = { issuerName: b.name, issuerFooter: b.footer };
     const mails = [
       renderInvoiceEmail({ ...inv, ...sender }, payUrl(slug, "tok")),
-      renderAuthEmail({ recipientName: "Ann", kind: "INVITE", ...sender }, "https://x.test/set-password/t"),
-      renderAuthEmail({ recipientName: "Ann", kind: "RESET", ...sender }, "https://x.test/set-password/t"),
+      renderInviteEmail({ recipientName: "Ann", ...sender }, "ann@x.test", "https://x.test/login"),
+      renderCodeEmail("012345", { name: sender.issuerName, footer: sender.issuerFooter }),
     ];
     for (const m of mails) {
       assert.match(m.bodyHtml, new RegExp(b.name));
@@ -160,9 +160,9 @@ test("each certification body's emails carry only its own name, footer and links
 });
 
 test("names people typed cannot inject HTML into the shell", async () => {
-  const { renderAuthEmail } = await import("./email-render.ts");
+  const { renderInviteEmail } = await import("./email-render.ts");
   const evil = { ...inv, organizationName: "<img src=x onerror=1>", issuerName: "A&B <script>", issuerFooter: "<b>f</b>" };
-  for (const m of [renderInvoiceEmail(evil), renderReceiptEmail(evil, 1), renderAuthEmail({ recipientName: "<i>x</i>", kind: "INVITE", issuerName: evil.issuerName, issuerFooter: evil.issuerFooter }, "https://x.test/\"onclick=1")]) {
+  for (const m of [renderInvoiceEmail(evil), renderReceiptEmail(evil, 1), renderInviteEmail({ recipientName: "<i>x</i>", issuerName: evil.issuerName, issuerFooter: evil.issuerFooter }, "<i>e</i>@x.test", "https://x.test/\"onclick=1")]) {
     assert.doesNotMatch(m.bodyHtml, /<img|<script|<b>|<i>|"onclick/);
     assert.match(m.bodyHtml, /A&amp;B &lt;script&gt;/);
   }

@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
-import { hashPassword } from "@iinone/core/auth";
 import { AppModule } from "../dist/app.module.js";
 import { PrismaService } from "../dist/prisma/prisma.service.js";
 import { CyclesService } from "../dist/cycles/cycles.service.js";
 import { setup } from "../dist/setup.js";
+import { captureCodes, login, signup } from "./sign-in.mjs";
 
 /** Competence (IAF code allocation, evidence, the review gate) and payouts (accrual, approval, payment). */
 const schema = `test_staff_${process.pid}`;
@@ -23,7 +23,8 @@ before(async () => {
   await app.listen(0);
   base = `${await app.getUrl()}/api`;
   db = app.get(PrismaService);
-  const res = await call("POST", "/auth/signup", { bodyName: "Staff Cert", name: "Sam", email: "sam@staff.example", password: "password1" });
+  captureCodes(app);
+  const res = await signup(base, { bodyName: "Staff Cert", name: "Sam", email: "sam@staff.example" });
   admin = res.headers.getSetCookie()[0].split(";")[0];
   me = await (await call("GET", "/auth/me")).json();
   bodyId = (await db.user.findUniqueOrThrow({ where: { id: me.id } })).bodyId;
@@ -153,8 +154,7 @@ test("commission is raised on cash received for the cycle's owner", async () => 
 });
 
 test("a non-administrator sees only their own statement", async () => {
-  await db.user.update({ where: { id: ids.aud }, data: { passwordHash: await hashPassword("password1") } });
-  const res = await call("POST", "/auth/login", { email: "aud@staff.example", password: "password1" });
+  const res = await login(base, "aud@staff.example");
   const aud = res.headers.getSetCookie()[0].split(";")[0];
   assert.equal((await call("GET", `/payouts/${ids.aud}`, undefined, aud)).status, 200);
   assert.equal((await call("GET", `/payouts/${me.id}`, undefined, aud)).status, 403);

@@ -1,6 +1,5 @@
 import { pathToFileURL } from "node:url";
 import { bootstrapBody, prisma, rawPrisma, withBody } from "./db.js";
-import { hashPassword } from "@iinone/core/auth";
 import { APPLICATION_FORM, AUDIT_REPORT_FORM } from "@iinone/core/forms";
 import { computeAudit } from "@iinone/core/manday";
 import { computeFees, type FeeInput, type FeeSchedule } from "@iinone/core/manday/fees";
@@ -222,7 +221,6 @@ async function main() {
 
 /** Every demo row, inside the body's own scope. Every person's password is "password". */
 async function seedDemo(bodyId: string) {
-  const PW = await hashPassword("password");
   const stages = await prisma.pipelineStage.findMany();
   const stageByName = new Map(stages.map((s) => [s.name, s]));
   const stageId = (name: string) => stageByName.get(name)!.id;
@@ -237,7 +235,7 @@ async function seedDemo(bodyId: string) {
       { name: "Nadia Islam", email: "nadia@grs.example", roles: "AUDITOR", timeZone: "Europe/London", competences: "ISO9001,ISO22000,ISO27001,ISO45001", auditDayRate: 220 },
       { name: "Tanvir Chowdhury", email: "tanvir@grs.example", roles: "TECHNICAL_REVIEWER", reviewFee: 120 },
       { name: "Rashed Karim", email: "rashed@grs.example", roles: "DECISION_MAKER" },
-    ].map((data) => prisma.user.create({ data: { ...data, passwordHash: PW } })),
+    ].map((data) => prisma.user.create({ data: { ...data, lastLoginAt: new Date() } })),
   );
   const [sara, imran, farhana, kamal, nadia, tanvir, rashed] = users;
   await seedCompetence({ farhana, kamal, nadia, tanvir, rashed });
@@ -842,7 +840,7 @@ async function seedDemo(bodyId: string) {
       { name: "Anwar Kabir", email: "anwar@murraytex.example", roles: "CLIENT", organizationId: meghna.id },
       { name: "Rifat Zaman", email: "rifat@deltasystems.example", roles: "CLIENT", organizationId: delta.id },
       { name: "Shirin Akter", email: "shirin@ddfoods.example", roles: "CLIENT", organizationId: bengal.id },
-    ].map((data) => prisma.user.create({ data: { ...data, passwordHash: PW } })),
+    ].map((data) => prisma.user.create({ data: { ...data, lastLoginAt: new Date() } })),
   );
 
   // Bengal: year 1 settled, year 2 part paid, year 3 badly overdue with a

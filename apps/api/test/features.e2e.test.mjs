@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
-import { hashPassword } from "@iinone/core/auth";
 import { AppModule } from "../dist/app.module.js";
 import { PrismaService } from "../dist/prisma/prisma.service.js";
 import { setup } from "../dist/setup.js";
+import { captureCodes, codesFor, login as codeLogin, requestCode, send, signup, throughResend } from "./sign-in.mjs";
 
 /**
  * The routes the other suites leave out: logout, invites, link misuse, the
@@ -26,6 +26,7 @@ before(async () => {
   await app.listen(0);
   base = `${await app.getUrl()}/api`;
   db = app.get(PrismaService);
+  captureCodes(app);
 });
 after(async () => {
   await db.$executeRawUnsafe(`DROP SCHEMA "${schema}" CASCADE`);
@@ -35,23 +36,22 @@ after(async () => {
 const call = (method, path, body, cookie = "") =>
   fetch(`${base}${path}`, { method, headers: { "content-type": "application/json", cookie }, body: body && JSON.stringify(body) });
 const cookieOf = (res) => res.headers.getSetCookie()[0].split(";")[0];
-const login = async (email, password = "password1") => cookieOf(await call("POST", "/auth/login", { email, password }));
-const linkFor = async (email) => {
-  const mail = await db.emailMessage.findFirstOrThrow({ where: { to: email, kind: "AUTH" }, orderBy: { createdAt: "desc" } });
-  return mail.bodyHtml.match(/set-password\/([\w-]+)/)[1];
-};
+const login = async (email) => cookieOf(await codeLogin(base, email));
+const wrongFor = (code) => String((Number(code) + 1) % 1e6).padStart(6, "0");
 
 let admin;
 
 test("signup validates its input", async () => {
-  const ok = { bodyName: "Feat Cert", name: "Fay", email: "fay@feat.example", password: "password1" };
-  assert.equal((await call("POST", "/auth/signup", { ...ok, password: "short" })).status, 400);
-  assert.equal((await call("POST", "/auth/signup", { ...ok, email: "not-an-email" })).status, 400);
-  assert.equal((await call("POST", "/auth/signup", { ...ok, bodyName: "  " })).status, 400);
-  const res = await call("POST", "/auth/signup", ok);
+  const ok = { bodyName: "Feat Cert", name: "Fay", email: "fay@feat.example" };
+  assert.equal((await call("POST", "/auth/signup/code", { ...ok, email: "not-an-email" })).status, 400);
+  assert.equal((await call("POST", "/auth/signup/code", { ...ok, bodyName: "  " })).status, 400);
+  assert.equal((await call("POST", "/auth/signup/code", { ...ok, slug: "signup" })).status, 400);
+  assert.equal((await call("POST", "/auth/signup", ok)).status, 400, "no code, no account");
+  assert.equal(codesFor(ok.email).length, 0, "a refused form sends nothing");
+  const res = await signup(base, ok);
   assert.equal(res.status, 201);
   admin = cookieOf(res);
-  const taken = await call("POST", "/auth/signup", { ...ok, email: "x@feat.example" });
+  const taken = await signup(base, { ...ok, email: "x@feat.example" });
   assert.match((await taken.json()).message, /web address is taken/);
 });
 
@@ -65,24 +65,21 @@ test("login ignores email case; logout kills the session server-side", async () 
   assert.equal((await call("POST", "/auth/logout")).status, 204); // no cookie is fine
 });
 
-test("a reset link refuses a short password and a garbage token, and signs other devices out", async () => {
-  const other = await login("fay@feat.example");
-  assert.equal((await call("POST", "/auth/forgot", { email: "FAY@feat.example" })).status, 204);
-  const token = await linkFor("fay@feat.example");
-  assert.equal((await call("POST", "/auth/set-password", { token: "nope", password: "password9" })).status, 400);
-  assert.equal((await call("POST", "/auth/set-password", { token, password: "short" })).status, 400);
-  const set = await call("POST", "/auth/set-password", { token, password: "password1" }); // short attempt did not burn it
-  assert.equal(set.status, 200);
-  assert.equal((await set.json()).home, "/work");
-  assert.equal((await call("GET", "/auth/me", undefined, other)).status, 401);
-  admin = cookieOf(set);
+test("a garbage code is refused without burning the real one, which may be typed with spaces or dashes", async () => {
+  const mine = await requestCode(base, "FAY@feat.example");
+  for (const code of ["nope", "", wrongFor(mine.code)])
+    assert.equal((await send(base, "/auth/login", { ...mine, code })).status, 401, code);
+  const spaced = ` ${mine.code.slice(0, 3)}-${mine.code.slice(3)} `;
+  const res = await send(base, "/auth/login", { ...mine, code: spaced });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).home, "/work");
+  admin = cookieOf(res);
 });
 
-test("an expired reset link is refused", async () => {
-  await call("POST", "/auth/forgot", { email: "fay@feat.example" });
-  const token = await linkFor("fay@feat.example");
-  await db.authToken.updateMany({ where: { usedAt: null }, data: { expiresAt: new Date(Date.now() - 1000) } });
-  assert.equal((await call("POST", "/auth/set-password", { token, password: "password1" })).status, 400);
+test("an expired code is refused", async () => {
+  const mine = await requestCode(base, "fay@feat.example");
+  await db.loginCode.update({ where: { id: mine.challenge }, data: { expiresAt: new Date(Date.now() - 1000) } });
+  assert.equal((await send(base, "/auth/login", mine)).status, 401);
 });
 
 test("an expired session is refused", async () => {
@@ -95,21 +92,25 @@ test("an expired session is refused", async () => {
 
 let audId;
 
-test("people: invite → set password → sign in; resend; edit roles; delete", async () => {
+test("people: invite → sign in with a code; resend; edit roles; delete", async () => {
   const dupe = await call("POST", "/settings/people", { name: "Fay2", email: "fay@feat.example", roles: ["AUDITOR"] }, admin);
   assert.equal(dupe.status, 400);
 
   ({ id: audId } = await (await call("POST", "/settings/people", { name: "Aud", email: "aud@feat.example", roles: ["AUDITOR"] }, admin)).json());
-  assert.equal((await call("POST", "/auth/login", { email: "aud@feat.example", password: "" })).status, 401);
+  const person = async () => (await call("GET", `/settings/people/${audId}`, undefined, admin)).json();
+  const invited = await person();
+  assert.equal(invited.user.active, false);
+  assert.equal("pendingLink" in invited, false);
 
-  const set = await call("POST", "/auth/set-password", { token: await linkFor("aud@feat.example"), password: "password1" });
-  assert.equal(set.status, 200);
+  const invite = await db.emailMessage.findFirstOrThrow({ where: { to: "aud@feat.example", kind: "AUTH" } });
+  assert.match(invite.bodyHtml, /\/login"/);
+  assert.equal((await codeLogin(base, "aud@feat.example")).status, 200);
   assert.equal((await (await call("GET", `/settings/people/${audId}`, undefined, admin)).json()).user.active, true);
 
-  // Resend to an active person is a reset, not an invite.
+  const count = () => db.emailMessage.count({ where: { to: "aud@feat.example", kind: "AUTH" } });
+  const sentBefore = await count();
   assert.equal((await call("POST", `/settings/people/${audId}/invite`, undefined, admin)).status, 204);
-  const mail = await db.emailMessage.findFirstOrThrow({ where: { to: "aud@feat.example" }, orderBy: { createdAt: "desc" } });
-  assert.match(mail.subject, /Reset/);
+  assert.equal(await count(), sentBefore + 1);
 
   assert.equal(
     (await call("PUT", `/settings/people/${audId}`, { name: "Aud Two", email: "aud@feat.example", roles: ["AUDITOR", "TECHNICAL_REVIEWER"], competences: ["ISO9001"] }, admin)).status,
@@ -179,7 +180,7 @@ test("platform: every route is refused to a tenant admin", async () => {
     ["POST", `/platform/bodies/${me.bodyId}/suspend`],
     ["POST", `/platform/bodies/${me.bodyId}/reactivate`],
     ["GET", "/platform/users"],
-    ["POST", `/platform/users/${me.id}/reset`],
+    ["POST", `/platform/users/${me.id}/invite`],
     ["POST", `/platform/users/${me.id}/sign-out`],
     ["POST", `/platform/users/${me.id}/impersonate`],
   ])
@@ -189,12 +190,12 @@ test("platform: every route is refused to a tenant admin", async () => {
 const operator = async () => {
   process.env.SUPER_ADMIN_EMAIL = "root@platform.example";
   process.env.SUPER_ADMIN_PASSWORD = "operator-secret";
-  return cookieOf(await call("POST", "/auth/login", { email: "root@platform.example", password: "operator-secret" }));
+  return login("root@platform.example");
 };
 
-test("platform: body detail, user search, reset link, sign-out everywhere", async () => {
+test("platform: body detail, user search, resend invite, sign-out everywhere", async () => {
   // A plain tenant; later tests use it as one.
-  await call("POST", "/auth/signup", { bodyName: "Platform HQ", name: "Ops", email: "ops@platform.example", password: "password1" });
+  await signup(base, { bodyName: "Platform HQ", name: "Ops", email: "ops@platform.example" });
   const ops = await operator();
   assert.equal((await (await call("GET", "/auth/me", undefined, ops)).json()).superAdmin, true);
 
@@ -209,8 +210,13 @@ test("platform: body detail, user search, reset link, sign-out everywhere", asyn
   assert.ok(users.every((u) => !("passwordHash" in u)));
 
   const aud = await login("aud@feat.example");
-  const reset = await (await call("POST", `/platform/users/${users[0].id}/reset`, undefined, ops)).json();
-  assert.match(reset.url, /\/set-password\//);
+  const invites = () => db.emailMessage.count({ where: { to: "aud@feat.example", kind: "AUTH" } });
+  const sentBefore = await invites();
+  const resent = await call("POST", `/platform/users/${users[0].id}/invite`, undefined, ops);
+  assert.ok(resent.ok, `resend → ${resent.status}`);
+  assert.equal(await resent.text(), "");
+  assert.equal(await invites(), sentBefore + 1);
+  assert.equal((await call("POST", `/platform/users/${users[0].id}/reset`, undefined, ops)).status, 404);
 
   const out = await (await call("POST", `/platform/users/${users[0].id}/sign-out`, undefined, ops)).json();
   assert.ok(out.count >= 1);
@@ -233,9 +239,9 @@ test("an operator impersonating keeps the console, and logout ends it", async ()
 test("a hand-made client user lands on the portal", async () => {
   const org = await db.organization.findFirstOrThrow({ where: { name: "Delta Ltd" } });
   await db.user.create({
-    data: { bodyId: org.bodyId, organizationId: org.id, name: "Del", email: "del@delta.example", roles: "CLIENT", passwordHash: await hashPassword("password1") },
+    data: { bodyId: org.bodyId, organizationId: org.id, name: "Del", email: "del@delta.example", roles: "CLIENT" },
   });
-  const res = await call("POST", "/auth/login", { email: "del@delta.example", password: "password1" });
+  const res = await codeLogin(base, "del@delta.example");
   assert.equal((await res.json()).home, "/portal");
   assert.equal((await call("GET", "/settings/body", undefined, cookieOf(res))).status, 403);
 });
@@ -248,31 +254,23 @@ test("SaaS mail: each body sends under its own name, replies go to its own inbox
   const ops = await login("ops@platform.example");
   await call("PUT", "/settings/identity", { tradingName: "Platform HQ", email: "help@hq.example" }, ops);
 
-  // Catch what would reach Resend instead of sending it.
-  const sent = [];
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async (url, init) => {
-    if (String(url).includes("api.resend.com")) {
-      sent.push(JSON.parse(init.body));
-      return new Response(JSON.stringify({ id: "re_test" }), { status: 200, headers: { "content-type": "application/json" } });
-    }
-    return realFetch(url, init);
-  };
-  process.env.RESEND_API_KEY = "re_test_key";
-  process.env.EMAIL_FROM = "mail@iinone.example";
-  try {
-    await call("POST", "/auth/forgot", { email: "aud@feat.example" });
-    await call("POST", "/auth/forgot", { email: "ops@platform.example" });
-  } finally {
-    globalThis.fetch = realFetch;
-    delete process.env.RESEND_API_KEY;
-    delete process.env.EMAIL_FROM;
-  }
-  const [a, b] = sent;
+  const idOf = async (email) => (await db.user.findUniqueOrThrow({ where: { email } })).id;
+  const aud = await idOf("aud@feat.example");
+  const hq = await idOf("ops@platform.example");
+  const sent = await throughResend(4, async () => {
+    assert.equal((await call("POST", `/settings/people/${aud}/invite`, undefined, fay)).status, 204);
+    assert.equal((await call("POST", `/settings/people/${hq}/invite`, undefined, ops)).status, 204);
+    await call("POST", "/auth/code", { email: "aud@feat.example" });
+    // Codes go out in the background, so wait for the first to keep the order.
+    await new Promise((r) => setTimeout(r, 500));
+    await call("POST", "/auth/code", { email: "ops@platform.example" });
+  });
+  const [a, b, codeA, codeB] = sent;
   assert.equal(a.from, '"Feat Cert" <mail@iinone.example>');
   assert.equal(a.reply_to ?? a.replyTo, "office@feat.example");
   assert.equal(b.from, '"Platform HQ" <mail@iinone.example>');
   assert.equal(b.reply_to ?? b.replyTo, "help@hq.example");
+  assert.deepEqual([codeA.from, codeB.from], [a.from, b.from]);
 
   // Each body's outbox holds only its own mail.
   const { bodyId } = await db.user.findUniqueOrThrow({ where: { email: "fay@feat.example" } });

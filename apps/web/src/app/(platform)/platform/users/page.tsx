@@ -20,7 +20,7 @@ export default async function PlatformUsersPage({ searchParams }: { searchParams
       <PageHeader
         eyebrow="Platform console"
         title="People"
-        lead={invited ? "Invited but no password set yet, across every tenant." : "Everyone with a sign-in, across every tenant."}
+        lead={invited ? "Invited but never signed in, across every tenant." : "Everyone with a sign-in, across every tenant."}
       />
 
       <form className="flex max-w-md items-center gap-2" role="search">

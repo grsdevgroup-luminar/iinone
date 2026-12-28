@@ -8,6 +8,7 @@
 
 import type { NoticeKey } from "./audit-reminders.ts";
 import type { Tone } from "./dunning.ts";
+import { CODE_MINUTES } from "./sign-in-code.ts";
 
 const fmtMoney = (n: number, currency: string) =>
   new Intl.NumberFormat("en-AU", { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
@@ -494,37 +495,31 @@ export function renderCaseEmail(c: RenderCase, step: CaseStep, portalUrl?: strin
   };
 }
 
-// ------------------------------------------------------------ sign-in links
+// ------------------------------------------------------- invites and sign-in codes
 
-export type RenderAuthLink = {
-  recipientName: string;
-  /** INVITE: a new staff member or portal client. RESET: a forgotten password. */
-  kind: "INVITE" | "RESET";
-  issuerName: string;
-  issuerFooter: string;
-};
+export type RenderInvite = { recipientName: string; issuerName: string; issuerFooter: string };
 
 /**
- * Invite and password-reset letters. Sent under the body's own name, like
- * every other email: a body's client should never learn which platform it runs on.
+ * Sent under the body's own name, like every other email: a body's client
+ * should never learn which platform it runs on.
  */
-export function renderAuthEmail(a: RenderAuthLink, url: string): Rendered {
-  const invite = a.kind === "INVITE";
+export function renderInviteEmail(a: RenderInvite, email: string, url: string): Rendered {
   const body = `
     <p style="font-size:14px;line-height:1.6">Dear ${esc(a.recipientName || "colleague")},</p>
-    <p style="font-size:14px;line-height:1.6">${
-      invite
-        ? `${esc(a.issuerName)} has set up an account for you. Choose a password to sign in.`
-        : `We received a request to reset your password. If it was not you, ignore this email and nothing will change.`
-    }</p>
-    <p style="font-size:13px;line-height:1.6;color:#6b6b6b">The link works once and expires ${invite ? "in 7 days" : "in an hour"}.</p>`;
+    <p style="font-size:14px;line-height:1.6">${esc(a.issuerName)} has set up an account for you. Sign in with <strong>${esc(email)}</strong> and we will email you a code. There is no password.</p>`;
   return {
-    subject: invite ? `${a.issuerName} has invited you to sign in` : `Reset your ${a.issuerName} password`,
-    bodyHtml: shell(invite ? "Your account is ready" : "Reset your password", body, {
-      label: invite ? "Set your password" : "Choose a new password",
-      url,
-    }, { name: a.issuerName, footer: a.issuerFooter }),
+    subject: `${a.issuerName} has invited you to sign in`,
+    bodyHtml: shell("Your account is ready", body, { label: "Sign in", url }, { name: a.issuerName, footer: a.issuerFooter }),
   };
+}
+
+/** The code stays out of the subject: subjects show on lock screens and in delivery logs. */
+export function renderCodeEmail(code: string, from: Sender): Rendered {
+  const body = `
+    <p style="font-size:14px;line-height:1.6">Enter this code to continue:</p>
+    <p style="font-size:32px;line-height:1.3;font-weight:700;letter-spacing:8px;margin:16px 0">${esc(code)}</p>
+    <p style="font-size:13px;line-height:1.6;color:#6b6b6b">It works once and expires in ${CODE_MINUTES} minutes. Never share it: nobody from ${esc(from.name)} will ask you for it. If you did not request it, ignore this email.</p>`;
+  return { subject: `Your ${from.name} sign-in code`, bodyHtml: shell("Your sign-in code", body, undefined, from) };
 }
 
 // ------------------------------------------------------------- staff handoffs
