@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { parseRoles, ROLES, SCHEME_NAMES, type Role } from "@iinone/core/domain";
 import { STEPS } from "@iinone/core/dunning";
 import { emptySchema, hasErrors, lintSchema, slug, type FormSchema } from "@iinone/core/forms";
@@ -39,6 +39,24 @@ const zoneOr = (zone: string | undefined, fallback: string) => {
 };
 
 const t = (v: string | undefined) => (v ?? "").trim();
+
+/** A logo prints at letterhead size; anything near this is an unoptimised original. */
+export const MAX_LOGO = 1024 * 1024;
+export type LogoUpload = { originalname: string; mimetype: string; size: number; buffer: Buffer };
+
+/**
+ * What the file is, from its bytes rather than its name or the browser's word
+ * for it. Only formats every browser and print path renders.
+ */
+export const logoTypeOf = (b: Buffer): string | null => {
+  if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.length >= 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return "image/webp";
+  // SVG is text: an optional XML prolog, comments or doctype, then the root element.
+  const head = b.toString("utf8", 0, Math.min(b.length, 2048)).replace(/^\uFEFF/, "");
+  if (/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*|<!DOCTYPE[^>]*>\s*)*<svg[\s>]/i.test(head)) return "image/svg+xml";
+  return null;
+};
 
 export type PersonInput = { name?: string; email?: string; roles?: string[]; organizationId?: string; timeZone?: string; competences?: string[] };
 
@@ -90,7 +108,7 @@ export class SettingsAdminService {
       db.organization.findMany({ orderBy: { name: "asc" } }),
     ]);
     // The hash never leaves this method; the list only needs to know an invite is still open.
-    return { users: users.map(({ passwordHash, ...u }) => ({ ...u, active: Boolean(passwordHash) })), organizations };
+    return { users: users.map(({ passwordHash, ...u }) => ({ ...u, active: Boolean(u.lastLoginAt || passwordHash) })), organizations };
   }
 
   async person(actor: Actor, id: string) {
@@ -107,19 +125,7 @@ export class SettingsAdminService {
       db.organization.findMany({ orderBy: { name: "asc" } }),
     ]);
     const { passwordHash, ...rest } = user;
-    // With no transport the outbox is the only copy of an invite, so hand it
-    // over — until an email was actually delivered, when it is nobody else's.
-    let pendingLink: string | null = null;
-    // The link is a way into the account: only for whoever may administer people.
-    if (!passwordHash && canEditSettings(actor.roles)) {
-      const last = await db.emailMessage.findFirst({
-        where: { kind: "AUTH", to: user.email },
-        orderBy: { createdAt: "desc" },
-        select: { status: true, bodyHtml: true },
-      });
-      if (last && last.status !== "SENT") pendingLink = last.bodyHtml.match(/href="([^"]+)"/)?.[1] ?? null;
-    }
-    return { user: { ...rest, active: Boolean(passwordHash) }, organizations, pendingLink };
+    return { user: { ...rest, active: Boolean(user.lastLoginAt || passwordHash) }, organizations };
   }
 
   schemes(actor: Actor) {
@@ -145,7 +151,8 @@ export class SettingsAdminService {
       db.formTemplate.findFirstOrThrow({ where: { key } }),
       db.formRecord.count({ where: { templateKey: key } }),
     ]);
-    return { template, inUse };
+    // The builder previews the document as it will print, letterhead included.
+    return { template, inUse, issuer: await this.settings.issuer(db) };
   }
 
   async saveIdentity(actor: Actor, f: Record<string, string | undefined>) {
@@ -166,6 +173,37 @@ export class SettingsAdminService {
       timeZone: zoneOr(f.timeZone, "UTC"),
     });
     await this.log(db, actor, "Certification body details changed");
+  }
+
+  /** Replaces the logo printed on every form, proposal, invoice and certificate. */
+  async saveLogo(actor: Actor, file: LogoUpload | undefined) {
+    const db = this.admin(actor);
+    if (!file || file.size === 0) throw new BadRequestException("Choose an image to upload.");
+    if (file.size > MAX_LOGO) throw new BadRequestException("That logo is over 1 MB. Export it smaller, or as SVG, and try again.");
+    const mime = logoTypeOf(file.buffer);
+    if (!mime) throw new BadRequestException("Upload the logo as a PNG, JPG, WebP or SVG image.");
+    const { id, slug } = await db.certificationBody.findFirstOrThrow({ select: { id: true, slug: true } });
+    // A fresh query string per upload: the old one stays cached forever, the new one is fetched at once.
+    const logoUrl = `/api/public/${encodeURIComponent(slug)}/logo?v=${Date.now().toString(36)}`;
+    await db.certificationBody.update({ where: { id }, data: { logoData: new Uint8Array(file.buffer), logoMime: mime, logoUrl } });
+    await this.log(db, actor, "Logo changed", file.originalname);
+    return { logoUrl };
+  }
+
+  async removeLogo(actor: Actor) {
+    const db = this.admin(actor);
+    await this.saveBody(db, { logoData: null, logoMime: "", logoUrl: "" });
+    await this.log(db, actor, "Logo removed");
+  }
+
+  /** Public: the logo prints on pages nobody signs in to see (payment links, certificate checks). */
+  async logo(slug: string) {
+    const b = await this.prisma.certificationBody.findUnique({
+      where: { slug },
+      select: { logoData: true, logoMime: true },
+    });
+    if (!b?.logoData || !b.logoMime) throw new NotFoundException();
+    return { data: Buffer.from(b.logoData), mime: b.logoMime };
   }
 
   async saveBilling(actor: Actor, f: { baseCurrency?: string; invoicePrefix?: string; paymentTermsDays?: number; remitTo?: string; offsets?: number[] }) {
@@ -308,18 +346,16 @@ export class SettingsAdminService {
     const user = await db.user.create({
       data: { name, email, roles: roles.join(","), organizationId: await this.scope(db, roles, f.organizationId), timeZone: zoneOr(f.timeZone, ""), competences: (f.competences ?? []).filter((c) => c in SCHEME_NAMES).join(",") },
     });
-    // The invite is how they get a password; the outbox holds the link if no transport is configured.
-    await this.auth.sendAuthLink(user.id, "INVITE");
+    await this.auth.sendInvite(user.id);
     await this.log(db, actor, "User invited", `${name} <${email}>`);
     return { id: user.id };
   }
 
   async resendInvite(actor: Actor, id: string) {
     const db = this.admin(actor);
-    const user = await db.user.findUniqueOrThrow({ where: { id }, omit: { passwordHash: false } });
-    const kind = user.passwordHash ? "RESET" : "INVITE";
-    await this.auth.sendAuthLink(user.id, kind);
-    await this.log(db, actor, user.passwordHash ? "Password reset sent" : "Invite resent", user.email);
+    const user = await db.user.findUniqueOrThrow({ where: { id } });
+    await this.auth.sendInvite(user.id);
+    await this.log(db, actor, "Invite resent", user.email);
   }
 
   async updateUser(actor: Actor, id: string, f: PersonInput) {

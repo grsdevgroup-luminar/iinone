@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { send } from "@/lib/api";
+import { send, sendForm } from "@/lib/api";
 import type { ActionResult } from "@/lib/action-result";
 import { STEPS } from "@iinone/core/dunning";
 import { TABLES } from "@iinone/core/manday/tables";
@@ -34,6 +34,19 @@ const done = (r: { data: unknown } | { error: string }): ActionResult => {
 export async function saveIdentity(_: Prev, formData: FormData): Promise<ActionResult> {
   const keys = ["legalName", "tradingName", "address", "country", "website", "email", "phone", "taxRegNo", "companyRegNo", "accreditationBody", "accreditationNo", "timeZone"];
   return done(await send("PUT", "/settings/identity", Object.fromEntries(keys.map((k) => [k, str(formData, k)]))));
+}
+
+/** The file goes on to the API untouched; it checks the bytes, not the name. */
+export async function uploadLogo(formData: FormData): Promise<ActionResult> {
+  const file = formData.get("logo");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose an image to upload." };
+  const form = new FormData();
+  form.append("logo", file, file.name);
+  return done(await sendForm("/settings/logo", form));
+}
+
+export async function removeLogo(): Promise<ActionResult> {
+  return done(await send("DELETE", "/settings/logo"));
 }
 
 export async function saveBilling(_: Prev, formData: FormData): Promise<ActionResult> {

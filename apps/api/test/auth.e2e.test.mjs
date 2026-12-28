@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
-import { hashPassword } from "@iinone/core/auth";
 import { AppModule } from "../dist/app.module.js";
 import { PrismaService } from "../dist/prisma/prisma.service.js";
 import { setup } from "../dist/setup.js";
+import { allCodes, captureCodes, codesFor, login, requestCode, send, signup, throughResend } from "./sign-in.mjs";
 
 /**
  * The front door, end to end over HTTP, in a throwaway Postgres schema built
@@ -26,6 +26,7 @@ before(async () => {
   await app.listen(0);
   base = `${await app.getUrl()}/api`;
   db = app.get(PrismaService);
+  captureCodes(app);
 });
 after(async () => {
   await db.$executeRawUnsafe(`DROP SCHEMA "${schema}" CASCADE`);
@@ -41,51 +42,181 @@ const post = (path, body, cookie = "") =>
 const get = (path, cookie = "") => fetch(`${base}${path}`, { headers: { cookie } });
 const cookieOf = (res) => res.headers.getSetCookie()[0].split(";")[0];
 
-const founder = { bodyName: "Acme Cert", name: "Ada", email: "ada@acme.example", password: "password1" };
+const founder = { bodyName: "Acme Cert", name: "Ada", email: "ada@acme.example" };
+const wrongFor = (code) => String((Number(code) + 1) % 1e6).padStart(6, "0");
+const tryCode = (attempt) => send(base, "/auth/login", attempt);
+/** A user with an account and no history of code requests, so limits start from zero. */
+const member = async (email) => {
+  const { bodyId } = await db.user.findUniqueOrThrow({ where: { email: founder.email } });
+  return db.user.create({ data: { bodyId, name: "Mem", email, roles: "AUDITOR" } });
+};
 
 test("signup creates a body, signs the founder in, and refuses a duplicate", async () => {
-  const res = await post("/auth/signup", founder);
+  const res = await signup(base, founder);
   assert.equal(res.status, 201);
+  assert.equal((await res.json()).home, "/work");
   const me = await (await get("/auth/me", cookieOf(res))).json();
   assert.equal(me.email, founder.email);
   assert.ok(!me.roles.includes("CLIENT"));
   assert.equal(await db.pipelineStage.count({ where: { bodyId: me.bodyId } }) > 0, true);
 
-  const dup = await post("/auth/signup", { ...founder, bodyName: "Other" });
+  const dup = await signup(base, { ...founder, bodyName: "Other" });
   assert.equal(dup.status, 400);
   assert.match((await dup.json()).message, /already has an account/);
 });
 
 test("no session is refused", async () => {
   assert.equal((await get("/clients")).status, 401);
-  assert.equal((await post("/auth/login", { ...founder, password: "wrong-one" })).status, 401);
+  assert.equal((await tryCode({ email: founder.email, challenge: "none", code: "000000" })).status, 401);
 });
 
-test("forgot → outbox link → set password → old password dead", async () => {
-  assert.equal((await post("/auth/forgot", { email: "nobody@x.example" })).status, 204);
-  assert.equal((await post("/auth/forgot", { email: founder.email })).status, 204);
-  const mail = await db.emailMessage.findFirstOrThrow({ where: { to: founder.email, kind: "AUTH" } });
-  const token = mail.bodyHtml.match(/set-password\/([\w-]+)/)[1];
+test("login round trip; a wrong code is refused and the right one works exactly once", async () => {
+  const mine = await requestCode(base, founder.email);
+  assert.match(mine.code, /^\d{6}$/);
+  const row = await db.loginCode.findUniqueOrThrow({ where: { id: mine.challenge } });
+  assert.ok(!row.codeHash.includes(mine.code));
 
-  const set = await post("/auth/set-password", { token, password: "password2" });
-  assert.equal(set.status, 200);
-  assert.equal((await post("/auth/set-password", { token, password: "password3" })).status, 400);
-  assert.equal((await post("/auth/login", { email: founder.email, password: "password1" })).status, 401);
-  assert.equal((await post("/auth/login", { email: founder.email, password: "password2" })).status, 200);
+  const wrong = await tryCode({ ...mine, code: wrongFor(mine.code) });
+  assert.equal(wrong.status, 401);
+  const res = await tryCode(mine);
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).home, "/work");
+  assert.equal((await (await get("/auth/me", cookieOf(res))).json()).email, founder.email);
+
+  const reused = await tryCode(mine);
+  assert.equal(reused.status, 401);
+  assert.equal((await reused.json()).message, (await wrong.json()).message);
+});
+
+test("parallel submissions of the right code open one session", async () => {
+  const mine = await requestCode(base, founder.email);
+  const statuses = (await Promise.all(Array.from({ length: 4 }, () => tryCode(mine)))).map((r) => r.status);
+  assert.deepEqual(statuses.sort(), [200, 401, 401, 401]);
+});
+
+test("an unknown email gets the same answer and no code", async () => {
+  const known = await send(base, "/auth/code", { email: founder.email });
+  const unknown = await send(base, "/auth/code", { email: "nobody@x.example" });
+  assert.deepEqual([known.status, unknown.status], [200, 200]);
+  const [a, b] = [await known.json(), await unknown.json()];
+  assert.deepEqual(Object.keys(b), Object.keys(a));
+  assert.equal(b.challenge.length, a.challenge.length);
+  // Nothing signals that the background work for an unknown address is over.
+  await new Promise((r) => setTimeout(r, 500));
+  assert.equal(await db.loginCode.count({ where: { email: "nobody@x.example" } }), 0);
+  assert.equal(codesFor("nobody@x.example").length, 0);
+});
+
+for (const [how, guess] of [
+  ["one at a time", async (n, attempt) => {
+    for (let i = 0; i < n; i++) assert.equal((await tryCode(attempt)).status, 401);
+  }],
+  ["in parallel", async (n, attempt) => {
+    const all = await Promise.all(Array.from({ length: n }, () => tryCode(attempt)));
+    assert.ok(all.every((r) => r.status === 401));
+  }],
+]) {
+  test(`five wrong guesses ${how} kill the code`, async () => {
+    const mine = await requestCode(base, founder.email);
+    await guess(5, { ...mine, code: wrongFor(mine.code) });
+    assert.equal((await tryCode(mine)).status, 401);
+    assert.equal((await db.loginCode.findUniqueOrThrow({ where: { id: mine.challenge } })).attempts, 5);
+    assert.equal((await tryCode(await requestCode(base, founder.email))).status, 200);
+  });
+}
+
+test("four wrong guesses leave the code usable", async () => {
+  const mine = await requestCode(base, founder.email);
+  for (let i = 0; i < 4; i++) await tryCode({ ...mine, code: wrongFor(mine.code) });
+  assert.equal((await tryCode(mine)).status, 200);
+});
+
+test("a code and its challenge belong to one person, and guesses elsewhere do not burn mine", async () => {
+  await member("other@acme.example");
+  const mine = await requestCode(base, founder.email);
+  const theirs = await requestCode(base, "other@acme.example");
+  for (const stolen of [
+    { ...mine, challenge: theirs.challenge },
+    { ...theirs, email: mine.email },
+    { ...mine, email: theirs.email },
+  ])
+    assert.equal((await tryCode(stolen)).status, 401);
+  for (let i = 0; i < 6; i++) await tryCode({ ...theirs, code: wrongFor(theirs.code) });
+  assert.equal((await tryCode(theirs)).status, 401);
+  assert.equal((await tryCode(mine)).status, 200);
+});
+
+test("an expired code is refused", async () => {
+  const mine = await requestCode(base, founder.email);
+  await db.loginCode.update({ where: { id: mine.challenge }, data: { expiresAt: new Date(Date.now() - 1000) } });
+  assert.equal((await tryCode(mine)).status, 401);
+});
+
+test("a code serves only the purpose and the address it was sent for", async () => {
+  const gone = await member("gone@acme.example");
+  const loginCode = await requestCode(base, gone.email);
+  await db.user.delete({ where: { id: gone.id } });
+  const fields = { bodyName: "Purpose Cert", name: "Gone", email: gone.email };
+  assert.equal((await send(base, "/auth/signup", { ...fields, ...loginCode })).status, 401);
+
+  const asked = await send(base, "/auth/signup/code", fields);
+  assert.equal(asked.status, 200);
+  const signupCode = { email: gone.email, challenge: (await asked.json()).challenge, code: codesFor(gone.email).at(-1) };
+  assert.equal((await tryCode(signupCode)).status, 401);
+  assert.equal((await send(base, "/auth/signup", { ...fields, ...signupCode, email: "else@acme.example" })).status, 401);
+  assert.equal(await db.certificationBody.count({ where: { slug: "purpose-cert" } }), 0);
+  assert.equal((await send(base, "/auth/signup", { ...fields, ...signupCode })).status, 201);
+});
+
+test("the eleventh code request in an hour is refused, for known and unknown addresses alike", async () => {
+  await member("often@acme.example");
+  const messages = [];
+  let last;
+  for (const email of ["often@acme.example", "stranger@x.example"]) {
+    for (let i = 0; i < 10; i++) {
+      if (email.startsWith("often")) last = await requestCode(base, email);
+      else assert.equal((await send(base, "/auth/code", { email })).status, 200, `request ${i + 1}`);
+    }
+    const over = await send(base, "/auth/code", { email: ` ${email.toUpperCase()} ` });
+    assert.equal(over.status, 429);
+    messages.push((await over.json()).message);
+  }
+  assert.equal(messages[0], messages[1]);
+  // Signing in clears the count.
+  assert.equal((await tryCode(last)).status, 200);
+  await requestCode(base, "often@acme.example");
+});
+
+test("exhausting the signup limit for an address does not block its sign-in codes", async () => {
+  const fields = { bodyName: "Limit Cert", name: "Lim", email: "limit@acme.example" };
+  for (let i = 0; i < 10; i++) assert.equal((await send(base, "/auth/signup/code", fields)).status, 200, `request ${i + 1}`);
+  assert.equal((await send(base, "/auth/signup/code", fields)).status, 429);
+  assert.equal((await send(base, "/auth/code", { email: fields.email })).status, 200);
+});
+
+test("refused signup forms never use up the limit", async () => {
+  const fields = { bodyName: "Patient Cert", name: "Pat", email: "patient@acme.example" };
+  for (let i = 0; i < 15; i++) assert.equal((await send(base, "/auth/signup/code", { ...fields, slug: "signup" })).status, 400);
+  assert.equal((await send(base, "/auth/signup/code", fields)).status, 200);
+});
+
+test("the old sign-in routes are gone", async () => {
+  assert.equal((await post("/auth/forgot", { email: founder.email })).status, 404);
+  assert.equal((await post("/auth/set-password", { token: "x" })).status, 404);
 });
 
 test("a portal client cannot read staff routes, but can read itself", async () => {
   const { bodyId } = await db.user.findUniqueOrThrow({ where: { email: founder.email } });
   await db.user.create({
-    data: { bodyId, name: "Cli", email: "cli@x.example", roles: "CLIENT", passwordHash: await hashPassword("password1") },
+    data: { bodyId, name: "Cli", email: "cli@x.example", roles: "CLIENT" },
   });
-  const cookie = cookieOf(await post("/auth/login", { email: "cli@x.example", password: "password1" }));
+  const cookie = cookieOf(await login(base, "cli@x.example"));
   assert.equal((await get("/clients", cookie)).status, 403);
   assert.equal((await get("/auth/me", cookie)).status, 200);
 });
 
 test("staff read the client register", async () => {
-  const cookie = cookieOf(await post("/auth/login", { email: founder.email, password: "password2" }));
+  const cookie = cookieOf(await login(base, founder.email));
   assert.equal((await get("/clients", cookie)).status, 200);
 });
 
@@ -95,7 +226,7 @@ test("dev routes do not exist outside development", async () => {
 });
 
 test("client file: create, edit, sites, cycle, invite — and another body cannot see it", async () => {
-  const cookie = cookieOf(await post("/auth/login", { email: founder.email, password: "password2" }));
+  const cookie = cookieOf(await login(base, founder.email));
   const send = (method, path, body) =>
     fetch(`${base}${path}`, { method, headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
 
@@ -121,14 +252,14 @@ test("client file: create, edit, sites, cycle, invite — and another body canno
   assert.equal("passwordHash" in overview.users[0], false);
 
   const other = cookieOf(
-    await post("/auth/signup", { bodyName: "Other Cert", name: "Oz", email: "oz@other.example", password: "password1" }),
+    await signup(base, { bodyName: "Other Cert", name: "Oz", email: "oz@other.example" }),
   );
   assert.equal((await get(`/clients/${id}`, other)).status, 404);
   assert.equal((await get("/clients", other).then((r) => r.json())).length, 0);
 });
 
 test("cycle lifecycle through the workflow guards", async () => {
-  const staff = cookieOf(await post("/auth/login", { email: founder.email, password: "password2" }));
+  const staff = cookieOf(await login(base, founder.email));
   const call = (method, path, body, cookie = staff) =>
     fetch(`${base}${path}`, { method, headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
 
@@ -141,9 +272,9 @@ test("cycle lifecycle through the workflow guards", async () => {
   // The client fills in and submits their own application, and nothing else.
   const { organizationId, bodyId } = await db.certificationCycle.findUniqueOrThrow({ where: { id } });
   await db.user.create({
-    data: { bodyId, organizationId, name: "Gil", email: "gil@gamma.example", roles: "CLIENT", passwordHash: await hashPassword("password1") },
+    data: { bodyId, organizationId, name: "Gil", email: "gil@gamma.example", roles: "CLIENT" },
   });
-  const client = cookieOf(await post("/auth/login", { email: "gil@gamma.example", password: "password1" }));
+  const client = cookieOf(await login(base, "gil@gamma.example"));
   assert.equal((await call("PUT", `/cycles/${id}/forms/application`, { data: { name: "Gamma" } }, client)).status, 204);
   assert.equal((await call("PUT", `/cycles/${id}/forms/audit-report`, { data: {} }, client)).status, 403);
   assert.equal((await call("GET", `/cycles/${id}`, undefined, client)).status, 403);
@@ -194,7 +325,7 @@ test("cycle lifecycle through the workflow guards", async () => {
   assert.equal(finding.reference, "S1-01");
 
   // Another body sees none of it, and cannot touch it by id.
-  const other = cookieOf(await post("/auth/login", { email: "oz@other.example", password: "password1" }));
+  const other = cookieOf(await login(base, "oz@other.example"));
   assert.equal((await call("GET", `/cycles/${id}`, undefined, other)).status, 404);
   assert.equal((await call("POST", `/findings/${finding.id}`, { status: "CLOSED" }, other)).status, 404);
   assert.equal((await call("POST", `/audits/${visit.id}/team`, { userId: me.id }, other)).status, 404);
@@ -202,7 +333,7 @@ test("cycle lifecycle through the workflow guards", async () => {
 });
 
 test("invoicing: issue, pay, credit, PDF, pay link, webhook replay", async () => {
-  const staff = cookieOf(await post("/auth/login", { email: founder.email, password: "password2" }));
+  const staff = cookieOf(await login(base, founder.email));
   const call = (method, path, body, cookie = staff) =>
     fetch(`${base}${path}`, { method, headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
 
@@ -242,14 +373,14 @@ test("invoicing: issue, pay, credit, PDF, pay link, webhook replay", async () =>
   assert.ok(note.id);
 
   // A portal client of another org may not read it; an auditor-only user may not bill.
-  const outsider = cookieOf(await post("/auth/login", { email: "cli@x.example", password: "password1" }));
+  const outsider = cookieOf(await login(base, "cli@x.example"));
   assert.equal((await call("GET", `/invoices/${id}/pdf`, undefined, outsider)).status, 403);
-  const other = cookieOf(await post("/auth/login", { email: "oz@other.example", password: "password1" }));
+  const other = cookieOf(await login(base, "oz@other.example"));
   assert.equal((await call("GET", `/invoices/${id}`, undefined, other)).status, 404);
 });
 
 test("work lists, search, activity and the sales board", async () => {
-  const staff = cookieOf(await post("/auth/login", { email: founder.email, password: "password2" }));
+  const staff = cookieOf(await login(base, founder.email));
   const call = (method, path, body, cookie = staff) =>
     fetch(`${base}${path}`, { method, headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
   const json = async (method, path, body, cookie) => (await call(method, path, body, cookie)).json();
@@ -260,7 +391,7 @@ test("work lists, search, activity and the sales board", async () => {
 
   const hits = await json("GET", "/search?q=gamma");
   assert.ok(hits.some((h) => h.title === "Gamma Foods"));
-  const client = cookieOf(await post("/auth/login", { email: "gil@gamma.example", password: "password1" }));
+  const client = cookieOf(await login(base, "gil@gamma.example"));
   assert.equal((await call("GET", "/search?q=gamma", undefined, client)).status, 403);
 
   // A client's feed is their own organisation only.
@@ -284,11 +415,11 @@ test("work lists, search, activity and the sales board", async () => {
 });
 
 test("appointments: diary, booking links, the public doors, client self-service", async () => {
-  const staff = cookieOf(await post("/auth/login", { email: founder.email, password: "password2" }));
+  const staff = cookieOf(await login(base, founder.email));
   const call = (method, path, body, cookie = staff) =>
     fetch(`${base}${path}`, { method, headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
   const json = async (...a) => (await call(...a)).json();
-  const { slug: body } = await json("GET", "/booking-links");
+  const { body: { slug: body } } = await db.user.findUniqueOrThrow({ where: { email: founder.email }, include: { body: true } });
   assert.ok((await json("GET", "/appointments")).appointments);
 
   // A link open every day, all day, from the founder's diary.
@@ -327,13 +458,13 @@ test("appointments: diary, booking links, the public doors, client self-service"
   assert.ok(pb.issuer.name && !("dayRate" in pb));
 
   // Portal: the owning client books against their cycle, then moves and cancels it.
-  const client = cookieOf(await post("/auth/login", { email: "gil@gamma.example", password: "password1" }));
+  const client = cookieOf(await login(base, "gil@gamma.example"));
   const own = await (await call("POST", `/portal/book/${body}/intro-call`, { start: page.slots[3], contactName: "Gil", contactEmail: "gil@gamma.example", cycleId: cycle.id }, client)).json();
   assert.equal(own.cycleId, cycle.id);
   const appt = await db.appointment.findFirstOrThrow({ where: { token: own.token } });
   assert.equal((await call("POST", `/appointments/${appt.id}/client-reschedule`, { start: page.slots[4] }, client)).status, 201);
   assert.equal((await call("POST", `/appointments/${appt.id}/client-cancel`, { reason: "" }, client)).status, 201);
-  const outsider = cookieOf(await post("/auth/login", { email: "cli@x.example", password: "password1" }));
+  const outsider = cookieOf(await login(base, "cli@x.example"));
   assert.equal((await call("POST", `/appointments/${appt.id}/client-cancel`, {}, outsider)).status, 403);
 
   // Staff diary: a typed wall-clock time is read in the reader's zone; links with history are kept.
@@ -343,7 +474,7 @@ test("appointments: diary, booking links, the public doors, client self-service"
 });
 
 test("settings: body, fees, tables, people, declarations, templates", async () => {
-  const staff = cookieOf(await post("/auth/login", { email: founder.email, password: "password2" }));
+  const staff = cookieOf(await login(base, founder.email));
   const call = (method, path, body, cookie = staff) =>
     fetch(`${base}${path}`, { method, headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
   const json = async (...a) => (await call(...a)).json();
@@ -366,12 +497,12 @@ test("settings: body, fees, tables, people, declarations, templates", async () =
   assert.equal((await call("PUT", "/settings/schemes/ISO9001", { bandOverrides: '[{"upTo":10,"days":1.5}]', notes: "" })).status, 204);
   assert.equal((await json("GET", "/settings/schemes/ISO9001")).verifiedAt, null);
 
-  // People: invite, the outbox link handed over, no hash ever sent.
+  // People: invite, no link handed over, no hash ever sent.
   assert.equal((await call("POST", "/settings/people", { name: "No Role", email: "nr@acme.example", roles: [] })).status, 400);
   const { id } = await json("POST", "/settings/people", { name: "Aud", email: "aud@acme.example", roles: ["AUDITOR"] });
   const person = await json("GET", `/settings/people/${id}`);
   assert.equal(person.user.active, false);
-  assert.match(person.pendingLink, /\/set-password\//);
+  assert.equal("pendingLink" in person, false);
   assert.equal("passwordHash" in person.user, false);
   assert.ok((await json("GET", "/settings/people")).users.every((u) => !("passwordHash" in u)));
 
@@ -397,13 +528,53 @@ test("settings: body, fees, tables, people, declarations, templates", async () =
   assert.equal((await call("POST", "/settings/templates/application/archive")).status, 400); // in use
 
   // A non-admin cannot change the rules.
-  const aud = await db.user.update({ where: { id }, data: { passwordHash: await hashPassword("password1") } });
-  const auditor = cookieOf(await post("/auth/login", { email: aud.email, password: "password1" }));
+  const auditor = cookieOf(await login(base, "aud@acme.example"));
   assert.equal((await call("PUT", "/settings/fees", { dayRate: 1 }, auditor)).status, 403);
 });
 
+test("logo: upload checks the bytes, prints in the issuer block, serves publicly, removes", async () => {
+  const staff = cookieOf(await login(base, founder.email));
+  const upload = (bytes, name, cookie = staff) => {
+    const form = new FormData();
+    form.append("logo", new Blob([bytes]), name);
+    return fetch(`${base}/settings/logo`, { method: "POST", headers: { cookie }, body: form });
+  };
+  const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+
+  // A name is not a format: text called .png is refused, and so is a file over 1 MB.
+  assert.equal((await upload(new TextEncoder().encode("not an image"), "logo.png")).status, 400);
+  assert.equal((await upload(new Uint8Array(1024 * 1024 + 1), "big.png")).status, 400);
+  assert.equal((await upload(png, "logo.png", "")).status, 401);
+
+  const res = await upload(png, "logo.png");
+  assert.equal(res.status, 201);
+  const { logoUrl } = await res.json();
+  assert.match(logoUrl, /^\/api\/public\/[^/]+\/logo\?v=/);
+
+  // The body read never carries the bytes; the builder gets the issuer, logo included.
+  const body = await (await get("/settings/body", staff)).json();
+  assert.equal(body.logoUrl, logoUrl);
+  assert.equal("logoData" in body, false);
+  const { templates } = await (await get("/settings/templates", staff)).json();
+  const tpl = await (await get(`/settings/templates/${templates[0].key}`, staff)).json();
+  assert.equal(tpl.issuer.logo, logoUrl);
+
+  // Served to anyone, no session: payment pages and certificate checks print it.
+  const served = await fetch(`${base}${logoUrl.replace(/^\/api/, "")}`);
+  assert.equal(served.status, 200);
+  assert.equal(served.headers.get("content-type"), "image/png");
+  assert.match(served.headers.get("content-security-policy"), /sandbox/);
+  assert.deepEqual(new Uint8Array(await served.arrayBuffer()), png);
+
+  // SVG is accepted; removing it leaves nothing to serve.
+  assert.equal((await upload(new TextEncoder().encode('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"/>'), "logo.svg")).status, 201);
+  assert.equal((await fetch(`${base}/settings/logo`, { method: "DELETE", headers: { cookie: staff } })).status, 204);
+  assert.equal((await (await get("/settings/body", staff)).json()).logoUrl, "");
+  assert.equal((await fetch(`${base}/public/${body.slug}/logo`)).status, 404);
+});
+
 test("portal: own cycle only, findings, proposal, sites, files", async () => {
-  const client = cookieOf(await post("/auth/login", { email: "gil@gamma.example", password: "password1" }));
+  const client = cookieOf(await login(base, "gil@gamma.example"));
   const call = (method, path, body, cookie = client) =>
     fetch(`${base}${path}`, { method, headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
   const json = async (...a) => (await call(...a)).json();
@@ -448,11 +619,25 @@ test("portal: own cycle only, findings, proposal, sites, files", async () => {
   assert.equal(dl.headers.get("content-disposition"), "attachment; filename*=UTF-8''ca.pdf");
   assert.equal(dl.headers.get("x-content-type-options"), "nosniff");
   assert.equal(await dl.text(), "%PDF-1.4 test");
-  const outsider = cookieOf(await post("/auth/login", { email: "cli@x.example", password: "password1" }));
+  const outsider = cookieOf(await login(base, "cli@x.example"));
   assert.equal((await call("GET", `/files/${file.id}`, undefined, outsider)).status, 403);
   assert.equal((await call("DELETE", `/portal/files/${file.id}`, undefined, outsider)).status, 404); // not theirs: not found
   assert.equal((await call("DELETE", `/portal/files/${file.id}`)).status, 200);
 
   // Staff portal routes still refuse a client.
   assert.equal((await call("GET", `/cycles/${gamma.id}`)).status, 403);
+});
+
+// Last, so that it covers everything sent above. Real delivery, so the storage path is the production one.
+test("no code is ever written to the outbox", async () => {
+  const before = await db.emailMessage.count();
+  const sent = await throughResend(1, () => send(base, "/auth/code", { email: founder.email }));
+  const delivered = sent[0].html.match(/letter-spacing:8px[^>]*>(\d{6})</)[1];
+  assert.equal(await db.emailMessage.count(), before);
+
+  const rows = await db.emailMessage.findMany();
+  for (const code of [...allCodes(), delivered]) {
+    const found = new RegExp(`(?<![#\\w])${code}(?!\\w)`);
+    assert.ok(rows.every((m) => !found.test(JSON.stringify(m))), "a code is in the outbox");
+  }
 });

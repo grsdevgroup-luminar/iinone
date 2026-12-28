@@ -10,7 +10,7 @@ export default function NewTenantPage() {
       <Breadcrumb items={[{ href: "/platform/tenants", label: "Tenants" }, { label: "Create tenant" }]} />
       <PageHeader
         title="Create a tenant"
-        lead="Sets up the certification body with the standard stages and forms, and emails its founder a link to choose a password."
+        lead="Sets up the certification body with the standard stages and forms, and emails its founder an invite to sign in."
       />
       <CreateTenantForm currencies={CURRENCIES} />
     </div>

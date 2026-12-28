@@ -22,6 +22,7 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
       omit: {
         user: { passwordHash: true, auditDayRate: true, reviewFee: true, commissionPercent: true },
         clientFile: { data: true },
+        certificationBody: { logoData: true },
       },
     });
   }

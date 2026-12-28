@@ -1,8 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Res, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import type { Response } from "express";
 import { IsArray, IsISO4217CurrencyCode, IsBoolean, IsISO8601, IsNumber, IsObject, IsOptional, IsString, ValidateIf } from "class-validator";
 import type { FormSchema } from "@iinone/core/forms";
-import { CurrentActor, type Actor } from "../auth/auth.guard.js";
-import { SettingsAdminService } from "./admin.service.js";
+import { CurrentActor, Public, type Actor } from "../auth/auth.guard.js";
+import { MAX_LOGO, SettingsAdminService, type LogoUpload } from "./admin.service.js";
 
 class IdentityDto {
   @IsOptional() @IsString() legalName?: string;
@@ -95,6 +97,19 @@ export class SettingsController {
   @HttpCode(204)
   identity(@CurrentActor() a: Actor, @Body() dto: IdentityDto) {
     return this.admin.saveIdentity(a, { ...dto });
+  }
+
+  /** One byte over the limit gets through, so the service can refuse it in words rather than a bare 413. */
+  @Post("logo")
+  @UseInterceptors(FileInterceptor("logo", { limits: { fileSize: MAX_LOGO + 1 } }))
+  logo(@CurrentActor() a: Actor, @UploadedFile() file?: LogoUpload) {
+    return this.admin.saveLogo(a, file);
+  }
+
+  @Delete("logo")
+  @HttpCode(204)
+  removeLogo(@CurrentActor() a: Actor) {
+    return this.admin.removeLogo(a);
   }
 
   @Put("billing")
@@ -223,5 +238,25 @@ export class SettingsController {
   @HttpCode(204)
   archive(@CurrentActor() a: Actor, @Param("key") key: string) {
     return this.admin.archiveTemplate(a, key);
+  }
+}
+
+/** The body's logo, for every page that prints it, signed in or not. */
+@Public()
+@Controller("public/:body")
+export class PublicLogoController {
+  constructor(private readonly admin: SettingsAdminService) {}
+
+  @Get("logo")
+  async logo(@Param("body") body: string, @Res() res: Response) {
+    const { data, mime } = await this.admin.logo(body);
+    res
+      .type(mime)
+      // The URL changes with every upload (?v=…), so a copy never goes stale.
+      .set("Cache-Control", "public, max-age=31536000, immutable")
+      .set("X-Content-Type-Options", "nosniff")
+      // An SVG opened on its own must not run script inside our origin.
+      .set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox")
+      .send(data);
   }
 }

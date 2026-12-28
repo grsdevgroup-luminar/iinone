@@ -19,7 +19,7 @@ model User {
   id                String            @id @default(cuid())
   name              String
   email             String            @unique
-  /// scrypt `salt:hash`. Null until an invited person sets one.
+  /// Unused since sign-in went passwordless; still says who had joined before then. Drop in a later release.
   passwordHash      String?
   /// Comma-separated Role codes.
   roles             String
@@ -702,7 +702,13 @@ model CertificationBody {
   companyRegNo      String @default("")
   accreditationBody String @default("")
   accreditationNo   String @default("")
+  /// Where the logo is served, versioned (/api/public/<slug>/logo?v=…) so a
+  /// replacement is never hidden behind a cached copy. Blank means no logo.
   logoUrl           String @default("")
+  /// The uploaded logo itself. Omitted from every read unless asked for by
+  /// name (see PrismaService), so the issuer block never carries the bytes.
+  logoData          Bytes?
+  logoMime          String @default("")
 
   /// The body's own clock: an IANA zone. Office hours, the diary and every
   /// appointment are read in it unless something more specific applies, so it
@@ -916,6 +922,23 @@ model Session {
   expiresAt DateTime
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// A six-digit code emailed to prove an address, for sign-in or signup. The id is
+/// the browser's challenge: a code only works for whoever asked for it.
+model LoginCode {
+  id        String    @id
+  email     String
+  /// LOGIN | SIGNUP
+  purpose   String
+  /// scrypt `salt:hash`
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([expiresAt])
 }
 
 /// Single-use link: an invite to set a first password, or a reset.

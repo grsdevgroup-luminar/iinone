@@ -6,6 +6,7 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "../dist/app.module.js";
 import { PrismaService } from "../dist/prisma/prisma.service.js";
 import { setup } from "../dist/setup.js";
+import { captureCodes, signup } from "./sign-in.mjs";
 import { Sweeps } from "../dist/cycles/sweeps.js";
 import { InvoicesService } from "../dist/invoices/invoices.service.js";
 
@@ -24,7 +25,8 @@ before(async () => {
   await app.listen(0);
   base = `${await app.getUrl()}/api`;
   db = app.get(PrismaService);
-  const res = await call("POST", "/auth/signup", { bodyName: "Auto Cert", name: "Ann", email: "ann@auto.example", password: "password1" });
+  captureCodes(app);
+  const res = await signup(base, { bodyName: "Auto Cert", name: "Ann", email: "ann@auto.example" });
   cookie = res.headers.getSetCookie()[0].split(";")[0];
   me = await (await call("GET", "/auth/me")).json();
   const b = await db.certificationBody.findFirstOrThrow();

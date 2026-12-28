@@ -31,6 +31,8 @@ export function refuseOperatorEmail(email: string) {
 /**
  * The platform operator is not a user: SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD
  * in the env are the whole account, and either one left blank switches it off.
+ * They sign in with an emailed code like everyone else; the password is never
+ * typed, it only signs the session.
  * Its session is a signed cookie, not a Session row, so changing either value
  * signs it out everywhere.
  * ponytail: the password is also the signing key, so a stolen cookie can be
@@ -51,10 +53,12 @@ const same = (a: string, b: string) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
-/** A session token if these are the operator's credentials, else null. */
-export function operatorLogin(email: string, password: string) {
+export const isOperator = (email: string) => operatorEnv()?.email === email;
+
+/** Only for an address whose emailed code has been checked. */
+export function operatorSession(email: string) {
   const op = operatorEnv();
-  if (!op || email.trim().toLowerCase() !== op.email || !same(password, op.password)) return null;
+  if (!op || email !== op.email) return null;
   const expires = new Date(Date.now() + OPERATOR_HOURS * 3_600_000);
   return { token: `${OPERATOR_TOKEN}${expires.getTime()}.${sign(op.password, `${op.email}.${expires.getTime()}`)}`, expires };
 }

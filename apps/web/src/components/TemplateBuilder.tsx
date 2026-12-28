@@ -52,6 +52,8 @@ import { KNOWN_FIELDS } from "@iinone/core/bridge";
 import { saveTemplate } from "@/app/actions";
 import { SchemaForm } from "@/components/SchemaForm";
 import { DocumentView } from "@/components/DocumentView";
+import { FormHeader } from "@/components/Letterhead";
+import type { Issuer } from "@iinone/core/issuer";
 import { PrintButton } from "@/components/PrintButton";
 import { useToast } from "@/components/Toast";
 import { Callout } from "@/components/ui";
@@ -190,11 +192,14 @@ export function TemplateBuilder({
   name: initialName,
   schema: initialSchema,
   inUse,
+  issuer,
 }: {
   templateKey: string;
   name: string;
   schema: FormSchema;
   inUse: number;
+  /** From Settings → Certification body: the logo and name the form is issued under. */
+  issuer: Issuer;
 }) {
   const history = useHistory(initialSchema);
   const { state: schema, set: edit, undo, redo } = history;
@@ -533,6 +538,7 @@ export function TemplateBuilder({
           <DocumentView
             schema={shown}
             data={previewData}
+            issuer={issuer}
             showHidden
             header={{
               title: name,
@@ -727,6 +733,9 @@ export function TemplateBuilder({
           <div className="panel-head panel mb-3">
             <span className="eyebrow">Live preview</span>
             <span className="stamp">Fully interactive · nothing is saved</span>
+          </div>
+          <div className="mb-3">
+            <FormHeader issuer={issuer} title={name || "Untitled form"} detail={`v${shown.version}`} />
           </div>
           <SchemaForm
             previewOnly
