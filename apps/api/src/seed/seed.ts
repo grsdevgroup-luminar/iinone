@@ -219,7 +219,7 @@ async function main() {
   await withBody(body.id, () => seedDemo(body.id));
 }
 
-/** Every demo row, inside the body's own scope. Every person's password is "password". */
+/** Every demo row, inside the body's own scope. */
 async function seedDemo(bodyId: string) {
   const stages = await prisma.pipelineStage.findMany();
   const stageByName = new Map(stages.map((s) => [s.name, s]));
