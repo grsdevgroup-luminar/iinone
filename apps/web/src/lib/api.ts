@@ -36,7 +36,12 @@ async function call(path: string, init: RequestInit) {
   });
 }
 
-const parse = async (res: Response) => (res.status === 204 ? undefined : JSON.parse(await res.text(), revive));
+// Nest answers a handler that returned null with a 200 and an empty body.
+const parse = async (res: Response) => {
+  if (res.status === 204) return undefined;
+  const text = await res.text();
+  return text ? JSON.parse(text, revive) : null;
+};
 
 /** For pages: 401 goes to login, 404 is a not-found page, anything else unexpected throws. */
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {

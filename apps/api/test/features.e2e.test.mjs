@@ -171,6 +171,20 @@ test("a non-admin can read settings but change none of it", async () => {
   for (const [m, p, b] of writes) assert.equal((await call(m, p, b, aud)).status, 403, `${m} ${p}`);
 });
 
+test("duration tables: a scheme manager signs off; other roles read them and are told why not", async () => {
+  await call("POST", "/settings/people", { name: "Sam", email: "sam@feat.example", roles: ["SCHEME_MANAGER"] }, admin);
+  const sm = await login("sam@feat.example");
+  assert.equal((await call("POST", "/settings/schemes/ISO9001/sign-off", { controlledCopy: "x" }, sm)).status, 204);
+
+  await call("POST", "/settings/people", { name: "Rev", email: "rev@feat.example", roles: ["APP_REVIEWER"] }, admin);
+  const rev = await login("rev@feat.example");
+  assert.equal((await call("GET", "/settings/schemes/ISO9001", undefined, rev)).status, 200);
+  const refused = await call("POST", "/settings/schemes/ISO9001/sign-off", { controlledCopy: "x" }, rev);
+  assert.equal(refused.status, 403);
+  assert.match((await refused.json()).message, /Certification Administrator or a Scheme Manager/);
+  assert.equal((await call("PUT", "/settings/schemes/ISO9001", { bandOverrides: "", notes: "" }, rev)).status, 403);
+});
+
 test("platform: every route is refused to a tenant admin", async () => {
   const me = await (await call("GET", "/auth/me", undefined, admin)).json();
   for (const [m, p] of [

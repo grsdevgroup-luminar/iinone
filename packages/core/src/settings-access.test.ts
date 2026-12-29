@@ -16,10 +16,12 @@ test("only an administrator edits identity, billing and the fee book", () => {
   assert.equal(canEditSettings(["AUDITOR", "SALES"]), false);
 });
 
-test("the scheme manager signs tables off, because they hold the standards", () => {
-  assert.equal(canSignOffTables(["SCHEME_MANAGER"]), true);
+test("an administrator or a scheme manager changes duration tables, nobody else", () => {
   assert.equal(canSignOffTables(["ADMIN"]), true);
-  assert.equal(canSignOffTables(["AUDITOR"]), false);
+  assert.equal(canSignOffTables(["SCHEME_MANAGER"]), true);
+  assert.equal(canSignOffTables(["APP_REVIEWER", "SCHEME_MANAGER"]), true);
+  assert.equal(canSignOffTables(["APP_REVIEWER", "AUDITOR", "TECHNICAL_REVIEWER", "DECISION_MAKER", "SALES"]), false);
+  assert.equal(canSignOffTables(["CLIENT"]), false);
 });
 
 test("staff read settings, clients never do", () => {
