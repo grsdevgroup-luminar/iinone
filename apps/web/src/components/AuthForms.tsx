@@ -3,12 +3,10 @@
 import { useActionState, useEffect, useState } from "react";
 
 import type { ActionResult } from "@/lib/action-result";
-import { localPath } from "@iinone/core/routes";
+import { landing } from "@iinone/core/routes";
 import { CODE_LENGTH, CODE_MINUTES } from "@iinone/core/sign-in-code";
 import { Callout, Spinner } from "@/components/ui";
 import { CurrencyPicker } from "@/components/CurrencyPicker";
-import { Check } from "@/components/icons";
-import { ROLES, type Role } from "@iinone/core/domain";
 
 type Result = ActionResult | null;
 
@@ -32,8 +30,10 @@ async function post<T>(path: string, body: unknown): Promise<{ data: T } | { err
 async function enter(path: string, body: unknown, next = ""): Promise<Result> {
   const r = await post<{ home: string }>(path, body);
   if ("error" in r) return r;
-  window.location.assign(localPath(next) || r.data.home);
-  return null;
+  window.addEventListener("pageshow", (e) => e.persisted && window.location.reload());
+  window.location.assign(landing(next, r.data.home));
+  // Never resolves, so the form stays busy until the browser leaves the page.
+  return new Promise(() => {});
 }
 
 /** One field, the house way: label above, input below, ids matching. */
@@ -62,11 +62,11 @@ function Field({
   );
 }
 
-function Submit({ pending, children }: { pending: boolean; children: React.ReactNode }) {
+function Submit({ pending, busy = "Please wait…", children }: { pending: boolean; busy?: string; children: React.ReactNode }) {
   return (
     <button className="btn btn-lg w-full" type="submit" disabled={pending} aria-busy={pending}>
       {pending && <Spinner />}
-      {pending ? "Please wait…" : children}
+      {pending ? busy : children}
     </button>
   );
 }
@@ -84,6 +84,7 @@ function CodeStep({
   body,
   next = "",
   submit,
+  busy,
   resend,
   onBack,
   children,
@@ -94,6 +95,7 @@ function CodeStep({
   body: object;
   next?: string;
   submit: string;
+  busy: string;
   resend: () => Promise<{ data: { challenge: string } } | { error: string }>;
   onBack: () => void;
   children?: React.ReactNode;
@@ -140,15 +142,20 @@ function CodeStep({
         autoFocus
         help="Nothing after a minute? Check your spam folder."
       />
-      <Submit pending={pending}>{submit}</Submit>
+      <Submit pending={pending} busy={busy}>{submit}</Submit>
       <div className="flex justify-between text-sm">
-        <button type="button" onClick={onBack} className="font-semibold text-primary hover:underline">
+        <button
+          type="button"
+          onClick={onBack}
+          disabled={pending}
+          className="font-semibold text-primary hover:underline disabled:text-muted disabled:no-underline"
+        >
           Change email
         </button>
         <button
           type="button"
           onClick={again}
-          disabled={wait > 0}
+          disabled={pending || wait > 0}
           className="font-semibold text-primary hover:underline disabled:text-muted disabled:no-underline"
         >
           {wait > 0 ? `Send again in ${wait}s` : "Send a new code"}
@@ -180,6 +187,7 @@ export function LoginForm({ next = "" }: { next?: string }) {
         body={{ email: sent.email }}
         next={next}
         submit="Sign in"
+        busy="Signing you in…"
         resend={() => ask(sent.email)}
         onBack={() => setSent(null)}
       >
@@ -299,7 +307,7 @@ function SlugField({ value, onChange }: { value: string; onChange: (v: string) =
   );
 }
 
-export function SignupForm({ planId }: { planId?: string }) {
+export function SignupForm({ planId, next = "" }: { planId?: string; next?: string }) {
   const [sent, setSent] = useState<{ body: { email: string }; challenge: string } | null>(null);
   const ask = (body: object) => post<{ challenge: string }>("/auth/signup/code", body);
   const [error, setError] = useState("");
@@ -308,8 +316,8 @@ export function SignupForm({ planId }: { planId?: string }) {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    // Checkboxes repeat a name, which Object.fromEntries would collapse to one.
-    const body = { ...Object.fromEntries(fd), email: String(fd.get("email")).trim(), roles: fd.getAll("roles") };
+    // Keep `roles: []`: the API reads a missing list as every role.
+    const body = { ...Object.fromEntries(fd), email: String(fd.get("email")).trim(), roles: [] };
     setPending(true);
     setError("");
     const r = await ask(body);
@@ -327,7 +335,9 @@ export function SignupForm({ planId }: { planId?: string }) {
         challenge={sent.challenge}
         path="/auth/signup"
         body={sent.body}
+        next={next}
         submit="Create account"
+        busy="Creating your register…"
         resend={() => ask(sent.body)}
         onBack={() => setSent(null)}
       >
@@ -371,70 +381,25 @@ export function SignupForm({ planId }: { planId?: string }) {
         <Field id="email" label="Work email" type="email" required autoComplete="email" />
       </Section>
 
-      <FounderRoles />
-
       <Submit pending={pending}>Continue</Submit>
     </form>
     </>
   );
 }
 
-/** What each certification role does, in one line, for someone choosing their own. */
-const ROLE_BLURB: Partial<Record<Role, string>> = {
-  SALES: "Enquiries, proposals and contracts",
-  APP_REVIEWER: "Reviews applications before contract",
-  SCHEME_MANAGER: "Owns schemes, plans audits, appoints teams",
-  AUDITOR: "Conducts audits and writes reports",
-  TECHNICAL_REVIEWER: "Independently reviews audit outcomes",
-  DECISION_MAKER: "Grants, maintains or withdraws certification",
-};
-
-/**
- * The founder runs the account as Administrator. The certification roles are
- * declared, not assumed: ISO/IEC 17021-1 ties them to competence.
- */
-function FounderRoles() {
-  return (
-    <fieldset>
-      <legend className="text-sm font-semibold text-on-surface">Your roles</legend>
-      <p className="mt-1 text-sm text-muted">
-        You will run the account as administrator. Tick the certification work you also do yourself. You can change
-        this later in Settings, and invite colleagues for the rest.
-      </p>
-      <div className="mt-4 space-y-2">
-        <div className="flex items-center gap-3 rounded-lg border border-primary/40 bg-primary/5 px-3.5 py-2.5">
-          <Check size={16} className="shrink-0 text-primary" aria-hidden />
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold">{ROLES.ADMIN}</span>
-            <span className="block text-xs text-muted">Settings, people, billing. Always yours.</span>
-          </span>
-        </div>
-        {(Object.keys(ROLE_BLURB) as Role[]).map((r) => (
-          <label
-            key={r}
-            className="flex cursor-pointer items-center gap-3 rounded-lg border border-outline-variant px-3.5 py-2.5 transition-colors hover:bg-primary/5 has-[:checked]:border-primary/40 has-[:checked]:bg-primary/5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary"
-          >
-            <input type="checkbox" name="roles" value={r} className="shrink-0 accent-primary" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold">{ROLES[r]}</span>
-              <span className="block text-xs text-muted">{ROLE_BLURB[r]}</span>
-            </span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
 /** Development only: one-click sign-in as someone. The API refuses it outside development. */
 export function DevLoginButton({ userId, children }: { userId: string; children: React.ReactNode }) {
+  const [, action, pending] = useActionState(() => enter("/auth/dev/login", { userId }), null as Result);
   return (
-    <form action={() => enter("/auth/dev/login", { userId }).then(() => {})}>
+    <form action={action}>
       <button
         type="submit"
+        disabled={pending}
+        aria-busy={pending}
         className="flex w-full items-center gap-3 px-1 py-2 text-left text-sm hover:bg-cream-200"
       >
         {children}
+        {pending && <Spinner />}
       </button>
     </form>
   );

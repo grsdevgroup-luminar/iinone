@@ -1,6 +1,8 @@
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
+import { loginPath } from "@/lib/login-path";
+
 /**
  * Server-side calls to the Nest API, carrying the browser's session cookie.
  * The browser itself reaches the API at /api/* through the rewrite in
@@ -39,7 +41,7 @@ const parse = async (res: Response) => (res.status === 204 ? undefined : JSON.pa
 /** For pages: 401 goes to login, 404 is a not-found page, anything else unexpected throws. */
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await call(path, init);
-  if (res.status === 401) redirect("/login");
+  if (res.status === 401) redirect(await loginPath());
   if (res.status === 404) notFound();
   if (!res.ok) throw new Error(`${init.method ?? "GET"} ${path} → ${res.status}: ${await res.text()}`);
   return parse(res);
@@ -93,7 +95,7 @@ export async function send<T = void>(
     console.error(`${method} ${path} unreachable`, e);
     return { error: OFFLINE };
   }
-  if (res.status === 401) redirect("/login");
+  if (res.status === 401) redirect(await loginPath());
   if (!res.ok) return { error: await refusal(res) };
   return { data: await parse(res) };
 }
@@ -112,7 +114,7 @@ export async function sendForm<T = void>(path: string, form: FormData): Promise<
     console.error(`POST ${path} unreachable`, e);
     return { error: OFFLINE };
   }
-  if (res.status === 401) redirect("/login");
+  if (res.status === 401) redirect(await loginPath());
   if (!res.ok) return { error: await refusal(res) };
   return { data: await parse(res) };
 }
