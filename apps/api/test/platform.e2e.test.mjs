@@ -6,6 +6,7 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "../dist/app.module.js";
 import { PrismaService } from "../dist/prisma/prisma.service.js";
 import { setup } from "../dist/setup.js";
+import { captureCodes, login, requestCode, send, signup as signUp } from "./sign-in.mjs";
 
 /**
  * The platform console over HTTP: only an operator gets in, and suspending a
@@ -25,6 +26,7 @@ before(async () => {
   await app.listen(0);
   base = `${await app.getUrl()}/api`;
   db = app.get(PrismaService);
+  captureCodes(app);
 });
 after(async () => {
   await db.$executeRawUnsafe(`DROP SCHEMA "${schema}" CASCADE`);
@@ -40,8 +42,7 @@ const post = (path, body, cookie = "") =>
 const get = (path, cookie = "") => fetch(`${base}${path}`, { headers: { cookie } });
 const cookieOf = (res) => res.headers.getSetCookie()[0].split(";")[0];
 
-const signup = async (bodyName, email) =>
-  cookieOf(await post("/auth/signup", { bodyName, name: bodyName, email, password: "password1" }));
+const signup = async (bodyName, email) => cookieOf(await signUp(base, { bodyName, name: bodyName, email }));
 
 let ops;
 let tenant;
@@ -49,8 +50,10 @@ let tenant;
 test("the operator signs in from the environment, not from an account", async () => {
   process.env.SUPER_ADMIN_EMAIL = "ops@platform.example";
   process.env.SUPER_ADMIN_PASSWORD = "operator-secret";
-  assert.equal((await post("/auth/login", { email: "ops@platform.example", password: "wrong" })).status, 401);
-  const res = await post("/auth/login", { email: " OPS@platform.example", password: "operator-secret" });
+  const mine = await requestCode(base, "ops@platform.example");
+  const wrong = String((Number(mine.code) + 1) % 1e6).padStart(6, "0");
+  assert.equal((await send(base, "/auth/login", { ...mine, code: wrong })).status, 401);
+  const res = await send(base, "/auth/login", { ...mine, email: " OPS@platform.example" });
   assert.equal(res.status, 200);
   assert.equal((await res.json()).home, "/platform");
   ops = cookieOf(res);
@@ -61,13 +64,13 @@ test("the operator signs in from the environment, not from an account", async ()
   assert.equal(me.bodyId, "");
   // Belongs to no body, so no tenant route will take it.
   assert.equal((await get("/settings/body", ops)).status, 403);
-  // Forged or stale tokens get nothing; changing the password revokes the cookie.
+  // Forged or stale tokens get nothing; changing SUPER_ADMIN_PASSWORD revokes the cookie.
   assert.equal((await get("/platform/overview", "session=op.9999999999999.forged")).status, 401);
   process.env.SUPER_ADMIN_PASSWORD = "rotated";
   assert.equal((await get("/platform/overview", ops)).status, 401);
   process.env.SUPER_ADMIN_PASSWORD = "operator-secret";
   // The address cannot be taken by a tenant account either.
-  assert.equal((await post("/auth/signup", { bodyName: "Evil", name: "E", email: "ops@platform.example", password: "password1" })).status, 400);
+  assert.equal((await signUp(base, { bodyName: "Evil", name: "E", email: "ops@platform.example" })).status, 400);
 });
 
 test("only an operator reaches the console", async () => {
@@ -95,15 +98,15 @@ test("suspension signs everyone out and refuses login until reactivated", async 
   assert.equal((await post(`/platform/bodies/${id}/suspend`, { reason: "Unpaid" }, ops)).status, 204);
 
   assert.equal((await get("/auth/me", tenant)).status, 401);
-  const login = await post("/auth/login", { email: "boss@tenant.example", password: "password1" });
-  assert.equal(login.status, 401);
-  assert.match((await login.json()).message, /suspended/);
+  const refused = await login(base, "boss@tenant.example");
+  assert.equal(refused.status, 401);
+  assert.match((await refused.json()).message, /suspended/);
 
   const user = await db.user.findUniqueOrThrow({ where: { email: "boss@tenant.example" } });
   assert.equal((await post(`/platform/users/${user.id}/impersonate`, {}, ops)).status, 400);
 
   assert.equal((await post(`/platform/bodies/${id}/reactivate`, {}, ops)).status, 204);
-  assert.equal((await post("/auth/login", { email: "boss@tenant.example", password: "password1" })).status, 200);
+  assert.equal((await login(base, "boss@tenant.example")).status, 200);
 
   const trail = await db.auditLog.findMany({ where: { bodyId: id, action: { startsWith: "Platform:" } } });
   assert.equal(trail.length, 2);
@@ -121,13 +124,16 @@ test("an operator can sign in as a tenant user", async () => {
 const patch = (path, body, cookie = "") =>
   fetch(`${base}${path}`, { method: "PATCH", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
 
-test("an operator creates a tenant whose founder is invited, not given a password", async () => {
-  const boss = cookieOf(await post("/auth/login", { email: "boss@tenant.example", password: "password1" }));
+test("an operator creates a tenant whose founder is only invited", async () => {
+  const boss = cookieOf(await login(base, "boss@tenant.example"));
   assert.equal((await post("/platform/bodies", { bodyName: "Made By Ops", name: "Founder", email: "f@ops-made.example" }, boss)).status, 403);
   const res = await post("/platform/bodies", { bodyName: "Made By Ops", name: "Founder", email: "f@ops-made.example" }, ops);
   assert.equal(res.status, 201);
-  const { id, url } = await res.json();
-  assert.match(url, /\/set-password\//);
+  const made = await res.json();
+  assert.deepEqual(Object.keys(made), ["id"]);
+  const { id } = made;
+  const invite = await db.emailMessage.findFirstOrThrow({ where: { to: "f@ops-made.example", kind: "AUTH" } });
+  assert.match(invite.bodyHtml, /\/login"/);
   const founder = await db.user.findUniqueOrThrow({ where: { email: "f@ops-made.example" }, omit: { passwordHash: false } });
   assert.equal(founder.bodyId, id);
   assert.equal(founder.passwordHash, null);
@@ -160,8 +166,7 @@ test("pulse, sessions and outbox see across tenants; ending a session signs that
   assert.equal(pulse.bodies, 2);
   assert.ok(pulse.pendingInvites >= 1);
 
-  const login = await post("/auth/login", { email: "boss@tenant.example", password: "password1" });
-  const cookie = cookieOf(login);
+  const cookie = cookieOf(await login(base, "boss@tenant.example"));
   const live = await (await get("/platform/sessions", ops)).json();
   const mine = live.filter((s) => s.user.email === "boss@tenant.example");
   assert.ok(mine.length >= 1);
@@ -171,4 +176,7 @@ test("pulse, sessions and outbox see across tenants; ending a session signs that
   const emails = await (await get("/platform/emails", ops)).json();
   assert.ok(emails.some((m) => m.to === "f@ops-made.example" && m.kind === "AUTH"));
   assert.ok(!("bodyHtml" in emails[0]));
+
+  assert.equal((await login(base, "f@ops-made.example")).status, 200);
+  assert.equal((await (await get("/platform/pulse", ops)).json()).pendingInvites, pulse.pendingInvites - 1);
 });

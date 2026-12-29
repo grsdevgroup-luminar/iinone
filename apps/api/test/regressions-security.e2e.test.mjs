@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
-import { hashPassword } from "@iinone/core/auth";
 import { AppModule } from "../dist/app.module.js";
 import { PrismaService } from "../dist/prisma/prisma.service.js";
 import { setup } from "../dist/setup.js";
+import { captureCodes, login, requestCode, send, signup } from "./sign-in.mjs";
 
 /**
  * Security repros. Every test asserts the SAFE behaviour, so each failure is a bug.
@@ -38,10 +38,10 @@ async function client(name) {
   const email = `c${n}@client${n}.example`;
   const { id: cycleId } = await (await F("POST", "/cycles", { name, contactEmail: email })).json();
   const { organizationId } = await db.certificationCycle.findUniqueOrThrow({ where: { id: cycleId } });
-  await db.user.create({ data: { bodyId, name: `${name} user`, email, roles: "CLIENT", organizationId, passwordHash: await hashPassword("password1") } });
-  const login = await req("POST", "/auth/login", { email, password: "password1" });
-  assert.equal(login.status, 200);
-  return { cycleId, organizationId, cookie: cookieOf(login) };
+  await db.user.create({ data: { bodyId, name: `${name} user`, email, roles: "CLIENT", organizationId } });
+  const res = await login(base, email);
+  assert.equal(res.status, 200);
+  return { cycleId, organizationId, cookie: cookieOf(res) };
 }
 
 async function issuedInvoice(cycleId, unit = 1000) {
@@ -59,7 +59,8 @@ before(async () => {
   await app.listen(0);
   base = `${await app.getUrl()}/api`;
   db = app.get(PrismaService);
-  const res = await req("POST", "/auth/signup", { bodyName: "Sec Cert", name: "Fay", email: "fay@sec.example", password: "password1" });
+  captureCodes(app);
+  const res = await signup(base, { bodyName: "Sec Cert", name: "Fay", email: "fay@sec.example" });
   founder = cookieOf(res);
   ({ bodyId } = await db.user.findUniqueOrThrow({ where: { email: "fay@sec.example" } }));
   ({ slug } = await db.certificationBody.findUniqueOrThrow({ where: { id: bodyId } }));
@@ -72,12 +73,12 @@ after(async () => {
 // ---------------------------------------------------------------- platform takeover
 
 test("CRIT: anyone can sign up with an unclaimed SUPER_ADMIN_EMAIL address and become platform operator", async () => {
-  const res = await req("POST", "/auth/signup", { bodyName: "Evil Co", name: "Mallory", email: "OPS@platform.example ", password: "password1" });
+  const res = await signup(base, { bodyName: "Evil Co", name: "Mallory", email: "OPS@platform.example " });
   assert.equal(res.status, 400, "an unclaimed operator address cannot be signed up for");
 });
 
 test("CRIT: a tenant ADMIN can rename themselves to an operator email and gain /platform (incl. impersonation)", async () => {
-  const res = await req("POST", "/auth/signup", { bodyName: "Rogue Cert", name: "Rex", email: "rex@rogue.example", password: "password1" });
+  const res = await signup(base, { bodyName: "Rogue Cert", name: "Rex", email: "rex@rogue.example" });
   const rex = cookieOf(res);
   const me = await (await req("GET", "/auth/me", undefined, rex)).json();
   const put = await req("PUT", `/settings/people/${me.id}`, { name: "Rex", email: "ops@platform.example", roles: me.roles }, rex);
@@ -209,15 +210,21 @@ test("LOW: impossible dates roll over silently (2026-02-30 → 2026-03-02) and g
 });
 
 test("LOW: an email signup accepts (and trims) can never be used to sign in — LoginDto @IsEmail runs before trim", async () => {
-  const s1 = await req("POST", "/auth/signup", { bodyName: "Intranet Cert", name: "Ivy", email: "ivy@intranet", password: "password1" });
+  const s1 = await signup(base, { bodyName: "Intranet Cert", name: "Ivy", email: "ivy@intranet" });
   assert.equal(s1.status, 201);
-  const l1 = await req("POST", "/auth/login", { email: "ivy@intranet", password: "password1" });
-  const l2 = await req("POST", "/auth/login", { email: " fay@sec.example ", password: "password1" });
+  const l1 = await login(base, "ivy@intranet");
+  const padded = await requestCode(base, "fay@sec.example");
+  const l2 = await send(base, "/auth/login", { ...padded, email: " fay@sec.example " });
   assert.deepEqual([l1.status, l2.status], [200, 200]);
 });
 
 test("LOW: no brute-force limit on /auth/login", async () => {
+  const mine = await requestCode(base, "fay@sec.example");
+  const wrong = String((Number(mine.code) + 1) % 1e6).padStart(6, "0");
+  for (let i = 0; i < 30; i++) assert.equal((await send(base, "/auth/login", { ...mine, code: wrong })).status, 401);
+  assert.equal((await send(base, "/auth/login", mine)).status, 401, "the guessed-at code is dead");
+
   const statuses = [];
-  for (let i = 0; i < 30; i++) statuses.push((await req("POST", "/auth/login", { email: "fay@sec.example", password: `guess${i}xx` })).status);
-  assert.ok(statuses.includes(429), `30 wrong passwords in a row: ${[...new Set(statuses)]}`);
+  for (let i = 0; i < 30; i++) statuses.push((await send(base, "/auth/code", { email: "fay@sec.example" })).status);
+  assert.ok(statuses.includes(429), `30 new codes in a row: ${[...new Set(statuses)]}`);
 });

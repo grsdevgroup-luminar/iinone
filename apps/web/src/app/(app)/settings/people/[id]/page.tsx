@@ -10,7 +10,6 @@ import {
   resendInvite,
   updateUser,
 } from "@/app/settings-actions";
-import { CopyLink } from "@/components/CopyLink";
 import { Checks, Text } from "@/components/SettingsUI";
 import { SaveBar, SettingsForm, Submit } from "@/components/SettingsForm";
 import { ZoneSelect } from "@/components/ZoneSelect";
@@ -30,7 +29,7 @@ const REASONS = {
 export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  const [{ user, organizations, pendingLink }, actor] = await Promise.all([
+  const [{ user, organizations }, actor] = await Promise.all([
     api<Data<SettingsAdminService["person"]>>(`/settings/people/${id}`),
     currentActor(),
   ]);
@@ -44,16 +43,10 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
       <Breadcrumb items={[{ href: "/settings/people", label: "People" }, { label: user.name }]} />
 
       {!user.active && (
-        <Callout tone="warn" title="Invite not accepted yet">
+        <Callout tone="warn" title="Has not signed in yet">
           <p>
-            {user.name} can sign in once they open their invite link.
-            {pendingLink ? " Email isn't set up, so share this link with them directly:" : ""}
+            {user.name} can sign in at any time with {user.email}. We email them a code, so there is no password to set.
           </p>
-          {pendingLink && (
-            <div className="mt-3">
-              <CopyLink url={pendingLink} />
-            </div>
-          )}
           {editable && (
             <SettingsForm action={resendInvite} success="Invite sent" className="mt-3">
               <input type="hidden" name="id" value={user.id} />

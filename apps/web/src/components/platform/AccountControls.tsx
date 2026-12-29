@@ -3,9 +3,8 @@
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { ROLES } from "@iinone/core/domain";
-import { createBody, reactivateBody, resetUser, setRoles, signOutUser, suspendBody, updateBody, type Result } from "@/app/platform-actions";
+import { createBody, reactivateBody, inviteUser, setRoles, signOutUser, suspendBody, updateBody, type Result } from "@/app/platform-actions";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
-import { CopyLink } from "@/components/CopyLink";
 import { useToast } from "@/components/Toast";
 import { Lock, Power, User } from "@/components/icons";
 import { ActionForm, Submit } from "@/components/ActionForm";
@@ -61,12 +60,12 @@ export function SuspendControl({ id, name, suspended }: { id: string; name: stri
   );
 }
 
-/** Reset link, sign out everywhere, sign in as. One row of quiet buttons per person. */
+/** Resend the invite, sign out everywhere, sign in as. One row of quiet buttons per person. */
 export function UserControls({ id, name, canImpersonate }: { id: string; name: string; canImpersonate: boolean }) {
-  const [reset, resetAction, resetting] = useActionState(resetUser, null);
+  const [invite, inviteAction, inviting] = useActionState(inviteUser, null);
   const [out, outAction] = useActionState(signOutUser, null);
   const { confirm, notify } = useToast();
-  useOutcome(reset);
+  useOutcome(invite);
   useOutcome(out);
 
   // Client-side, like login: the new session cookie has to land in this browser, not on the Next server.
@@ -81,10 +80,10 @@ export function UserControls({ id, name, canImpersonate }: { id: string; name: s
   return (
     <div className="flex flex-col items-end gap-2">
       <div className="flex flex-wrap justify-end gap-1.5">
-        <form action={resetAction}>
+        <form action={inviteAction}>
           <input type="hidden" name="id" value={id} />
-          <button className="btn btn-sm btn-quiet" type="submit" disabled={resetting}>
-            Reset link
+          <button className="btn btn-sm btn-quiet" type="submit" disabled={inviting}>
+            Send invite
           </button>
         </form>
         <form action={outAction}>
@@ -100,11 +99,6 @@ export function UserControls({ id, name, canImpersonate }: { id: string; name: s
           </button>
         )}
       </div>
-      {reset?.url && (
-        <div className="w-full max-w-sm">
-          <CopyLink url={reset.url} label="Single-use reset link (also emailed)" />
-        </div>
-      )}
     </div>
   );
 }
@@ -123,14 +117,11 @@ export function CreateTenantForm({ currencies }: { currencies: [string, string][
   const [state, action, pending] = useActionState(createBody, null);
   useOutcome(state);
 
-  if (state?.id && state.url)
+  if (state?.id)
     return (
       <section className="panel pc-created max-w-2xl p-6" aria-live="polite">
         <h2 className="panel-title">Tenant created</h2>
-        <p className="mt-1 text-sm text-muted">The founder has been emailed this invite. It works once; copy it if you are onboarding them yourself.</p>
-        <div className="mt-4">
-          <CopyLink url={state.url} label="Founder invite link" />
-        </div>
+        <p className="mt-1 text-sm text-muted">The founder has been emailed an invite. They sign in with their email address and a code.</p>
         <div className="mt-6 flex gap-2">
           <Link href={`/platform/tenants/${state.id}`} className="btn">
             Open tenant
