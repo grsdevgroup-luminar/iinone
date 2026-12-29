@@ -45,3 +45,30 @@ test("localPath keeps same-site paths and drops anything a browser could send of
   assert.equal(localPath("/portal/c1?x=1"), "/portal/c1?x=1");
   for (const bad of ["//evil.com", "/\\evil.com", "/\t/evil.com", "https://evil.com", "javascript:alert(1)", ""]) assert.equal(localPath(bad), "");
 });
+
+test("authPath carries next and plan between the auth screens, and nothing unsafe or empty", async () => {
+  const { authPath } = await import("./routes.ts");
+  assert.equal(authPath("/login"), "/login");
+  assert.equal(authPath("/signup", { next: "", plan: "" }), "/signup");
+  assert.equal(authPath("/signup", { next: "/cycles/c1?tab=a&b=1", plan: "p1" }), "/signup?next=%2Fcycles%2Fc1%3Ftab%3Da%26b%3D1&plan=p1");
+  assert.equal(authPath("/login", { next: "//evil.com" }), "/login");
+});
+
+test("authPath never sends someone back to an auth screen after signing in", async () => {
+  const { authPath } = await import("./routes.ts");
+  for (const next of ["/login", "/login?next=%2Fwork", "/signup"]) assert.equal(authPath("/login", { next }), "/login");
+  assert.equal(authPath("/login", { next: "/login-history" }), "/login?next=%2Flogin-history");
+});
+
+test("landing returns people to next, but only an operator to the platform console", async () => {
+  const { landing } = await import("./routes.ts");
+  assert.equal(landing("/cycles/c1?tab=a", "/work"), "/cycles/c1?tab=a");
+  assert.equal(landing("", "/work"), "/work");
+  assert.equal(landing("//evil.com", "/portal"), "/portal");
+  assert.equal(landing("/platform/tenants/t1", "/platform"), "/platform/tenants/t1");
+  for (const next of ["/platform", "/platform/users", "/platform?x=1"]) {
+    assert.equal(landing(next, "/work"), "/work");
+    assert.equal(landing(next, "/portal"), "/portal");
+  }
+  assert.equal(landing("/platforms", "/work"), "/platforms");
+});

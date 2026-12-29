@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { loginPath } from "@/lib/login-path";
 import type { Role } from "@iinone/core/domain";
 import type { Entitlement } from "@iinone/core/subscription";
 
@@ -43,6 +44,6 @@ export const sessionActor = cache(async (): Promise<Actor | null> => {
 /** Every screen and action behind the front door starts here. */
 export async function currentActor(): Promise<Actor> {
   const actor = await sessionActor();
-  if (!actor) redirect("/login");
+  if (!actor) redirect(await loginPath());
   return actor;
 }

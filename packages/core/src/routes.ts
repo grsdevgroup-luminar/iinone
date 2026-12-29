@@ -65,3 +65,18 @@ export const signInUrl = (path: string) => `${appUrl()}/login?next=${encodeURICo
  * `/\evil.com` and `/<tab>/evil.com` as `//evil.com`, so a leading "/" is not enough.
  */
 export const localPath = (next: string) => (/^\/(?!\/)[^\\\s]*$/.test(next) ? next : "");
+
+export function authPath(screen: "/login" | "/signup", { next = "", plan = "" }: { next?: string; plan?: string } = {}) {
+  const q = new URLSearchParams();
+  const to = localPath(next);
+  if (to && !/^\/(login|signup)(?![^?#])/.test(to)) q.set("next", to);
+  if (plan) q.set("plan", plan);
+  return q.size ? `${screen}?${q}` : screen;
+}
+
+/** Where to go after sign-in. /platform is a 404 for non-operators, so they go home instead. */
+export function landing(next: string, home: string) {
+  const to = localPath(next);
+  if (/^\/platform(?![^/?#])/.test(to) && home !== "/platform") return home;
+  return to || home;
+}
