@@ -87,7 +87,8 @@ export class AuthService {
 
   /** The only place the code itself exists after it is minted. */
   async deliverCode(email: string, code: string, from: { name: string; footer: string }) {
-    if (process.env.NODE_ENV === "development" && !process.env.RESEND_API_KEY) {
+    // With no transport at all in development, the terminal stands in for an inbox.
+    if (process.env.NODE_ENV === "development" && !process.env.RESEND_API_KEY && !process.env.SMTP_HOST?.trim()) {
       this.logger.warn(`Sign-in code for ${email}: ${code}`);
       return true;
     }

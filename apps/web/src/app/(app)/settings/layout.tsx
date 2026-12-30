@@ -33,7 +33,7 @@ export default async function SettingsLayout({ children }: { children: ReactNode
           {readOnly &&
             (canSignOffTables(actor.roles) ? (
               <Callout tone="info" title="Read only">
-                You can sign off{" "}
+                You can change and sign off the{" "}
                 <Link href="/settings/schemes" className="underline">
                   duration tables
                 </Link>
@@ -41,7 +41,12 @@ export default async function SettingsLayout({ children }: { children: ReactNode
               </Callout>
             ) : (
               <Callout tone="info" title="Read only">
-                Only a Certification Administrator can change settings.
+                Only a Certification Administrator can change settings, and only a Certification Administrator or a
+                Scheme Manager can change the{" "}
+                <Link href="/settings/schemes" className="underline">
+                  duration tables
+                </Link>
+                . You can view them.
               </Callout>
             ))}
           {children}

@@ -11,12 +11,17 @@ import { isStaff } from "./portal.ts";
 export const canEditSettings = (roles: Role[]) => roles.includes("ADMIN");
 
 /**
- * Signing a duration table off against a controlled copy is a technical act,
- * not an administrative one, so the Scheme Manager owns it too — they are the
- * role that holds the standards in the first place.
+ * Changing a duration table or signing it off against a controlled copy sets
+ * the audit time on every proposal the body issues. The Certification
+ * Administrator and the Scheme Manager (who holds the standards) may do it;
+ * everyone else may read the tables.
  */
 export const canSignOffTables = (roles: Role[]) =>
   roles.includes("ADMIN") || roles.includes("SCHEME_MANAGER");
+
+/** Shown to, and returned for, anyone else who tries. */
+export const TABLES_READ_ONLY =
+  "Only a Certification Administrator or a Scheme Manager can change or sign off duration tables. You can view them; ask one of them to make changes.";
 
 const STAFF_ROLES = (Object.keys(ROLES) as Role[]).filter((r) => r !== "CLIENT");
 
