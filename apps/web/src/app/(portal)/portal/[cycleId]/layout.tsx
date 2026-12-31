@@ -9,7 +9,7 @@ import { APPLICATION_KEY } from "@iinone/core/workflow";
 import { totals, statusOf } from "@iinone/core/invoice";
 import { logout } from "@/app/auth-actions";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { CycleSwitcher, PortalNav, type NavBadges } from "@/components/PortalNav";
+import { CycleSwitcher, PortalDock, PortalNav, type NavBadges } from "@/components/PortalNav";
 import { PortalBell } from "@/components/PortalBell";
 import type { Entry } from "@iinone/core/activity";
 import { todayIn } from "@iinone/core/timezone";
@@ -134,22 +134,47 @@ export default async function PortalCycleLayout({
       </aside>
 
       <div>
-        {/* Compact strip for narrow screens: same nav, laid flat — as in the register. */}
-        <header className="no-print sticky top-0 z-20 border-b border-spine-line bg-spine lg:hidden">
+        {/* Narrow screens: a slim bar on top, the nav in a bottom dock. */}
+        <header className="no-print sticky top-0 z-20 border-b border-spine-line bg-spine pt-[env(safe-area-inset-top)] lg:hidden">
           <div className="flex h-14 items-center gap-2 px-4">
-            {brand}
-            <div className="ml-auto flex items-center gap-2">
+            <div className="min-w-0">{brand}</div>
+            <div className="ml-auto">
               <PortalBell id="notif-strip" {...bell} />
-              <ThemeToggle />
-              <div className="w-auto">{signOut}</div>
             </div>
-          </div>
-          <div className="border-t border-spine-line py-2">
-            <PortalNav cycleId={cycle.id} badges={badges} horizontal />
           </div>
         </header>
 
-        <main id="main" tabIndex={-1} className="min-h-dvh px-4 py-6 outline-none sm:px-6 sm:py-8 lg:pl-66 lg:pr-10 xl:pl-70">
+        <PortalDock cycleId={cycle.id} badges={badges}>
+          <div className="mx-4 mt-6 space-y-3 border-t border-spine-line pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            {siblings.length > 1 && (
+              <div>
+                <p className="spine-group mb-2 px-1">Certification</p>
+                <CycleSwitcher
+                  id="cycleId-sheet"
+                  current={cycle.id}
+                  className={`${SPINE_SELECT} h-11`}
+                  cycles={siblings.map((s) => ({
+                    id: s.id,
+                    label: schemesOf(s.schemes) || s.reference,
+                  }))}
+                />
+              </div>
+            )}
+            <div className="flex items-center gap-3 rounded-xl border border-spine-line bg-spine-raised p-3">
+              <span className="portal-avatar bg-mint-300 text-spine" aria-hidden>
+                {initials}
+              </span>
+              <div className="min-w-0 flex-1 leading-tight">
+                <div className="truncate text-sm font-semibold text-spine-ink">{actor.name}</div>
+                <div className="mt-0.5 truncate text-[0.6875rem] text-spine-muted">{cycle.organization.name}</div>
+              </div>
+              <ThemeToggle />
+            </div>
+            {signOut}
+          </div>
+        </PortalDock>
+
+        <main id="main" tabIndex={-1} className="min-h-dvh px-4 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] outline-none sm:px-6 sm:pt-8 lg:pb-8 lg:pl-66 lg:pr-10 xl:pl-70">
           <div className="mx-auto max-w-5xl">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:mb-8">
               <div className="min-w-0">

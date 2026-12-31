@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { currentActor } from "@/lib/session";
 import { logout } from "@/app/auth-actions";
-import { PlatformNav } from "@/components/platform/PlatformNav";
+import { PlatformDock, PlatformNav } from "@/components/platform/PlatformNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Wordmark } from "@/components/Logo";
 import { StatusRail } from "@/components/platform/StatusRail";
@@ -57,25 +57,34 @@ export default async function PlatformLayout({ children }: { children: React.Rea
         </div>
       </aside>
 
-      <header className="sticky top-0 z-20 border-b border-spine-line bg-spine lg:hidden">
+      {/* Narrow screens: a slim bar with search on top, the nav in a bottom dock. */}
+      <header className="sticky top-0 z-20 border-b border-spine-line bg-spine pt-[env(safe-area-inset-top)] lg:hidden">
         <div className="flex h-14 items-center gap-3 px-4">
-          <span className="text-[0.9375rem] font-semibold text-ink">Platform console</span>
-          <div className="hidden sm:block sm:w-64">
+          <span className="shrink-0 text-[0.9375rem] font-semibold text-spine-ink">Platform console</span>
+          <div className="ml-auto min-w-0 w-40 sm:w-64">
             <ConsolePalette />
           </div>
-          <form action={logout} className="ml-auto">
-            <button className="btn btn-sm btn-quiet" type="submit">
-              Sign out
-            </button>
-          </form>
-          <ThemeToggle />
-        </div>
-        <div className="border-t border-spine-line px-3 py-2">
-          <PlatformNav horizontal />
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="min-h-dvh px-4 py-8 outline-none sm:px-6 lg:pl-66 lg:pr-10 xl:pl-70">
+      <PlatformDock>
+        <div className="mx-4 mt-6 space-y-3 border-t border-spine-line pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-spine-line bg-spine-raised p-3">
+            <div className="min-w-0 leading-tight">
+              <div className="truncate text-sm font-semibold text-spine-ink">{actor.name}</div>
+              <div className="mt-0.5 text-[0.6875rem] text-spine-muted">Platform operator</div>
+            </div>
+            <ThemeToggle />
+          </div>
+          <form action={logout}>
+            <button className="btn btn-sm btn-quiet w-full" type="submit">
+              Sign out
+            </button>
+          </form>
+        </div>
+      </PlatformDock>
+
+      <main id="main" tabIndex={-1} className="min-h-dvh px-4 pt-8 pb-[calc(6.5rem+env(safe-area-inset-bottom))] outline-none sm:px-6 lg:pb-8 lg:pl-66 lg:pr-10 xl:pl-70">
         <div className="mx-auto max-w-7xl space-y-8">
           <StatusRail />
           <div className="pc-page">{children}</div>

@@ -5,6 +5,7 @@ import { isClient } from "@iinone/core/portal";
 import { ROLES } from "@iinone/core/domain";
 import { logout } from "@/app/auth-actions";
 import { MainNav } from "@/components/MainNav";
+import { MobileDock } from "@/components/MobileDock";
 import { PlanBanner } from "@/components/PlanBanner";
 import { CommandPalette, CommandTrigger } from "@/components/CommandPalette";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -65,7 +66,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
         {/* The actor card. Who is acting is a first-class fact in this trade. */}
         <div className="mx-3 mb-4 mt-8 space-y-2.5 border-t border-spine-line pt-4">
-          <ActorCard name={actor.name} roles={actor.roles.map((r) => ROLES[r])} />
+          <ActorCard id="actor-roles" name={actor.name} roles={actor.roles.map((r) => ROLES[r])} />
           <form action={logout}>
             <button className="btn btn-sm btn-quiet w-full" type="submit">
               Sign out
@@ -75,29 +76,44 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </aside>
 
-      {/* Compact strip for narrow screens: same nav, laid flat. */}
+      {/*
+        Narrow screens: a slim bar for search and the bell, and a bottom dock
+        for the nav. Theme, sign out and who is acting live in the dock's More
+        sheet, so the bar stays one uncluttered row.
+      */}
       <header className="no-print sticky top-0 z-20 border-b border-spine-line bg-spine lg:hidden">
         <div className="flex h-14 items-center gap-3 px-4">
-          <Link href="/work" className="flex shrink-0 items-center gap-2 outline-offset-4">
+          <Link href="/work" className="flex min-h-11 shrink-0 items-center gap-2 outline-offset-4">
             <Wordmark className="h-6 text-logo-cream" />
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <CommandTrigger />
             <NotificationBell id="notif-strip" {...bell} />
+          </div>
+        </div>
+      </header>
+
+      <MobileDock modules={actor.plan.modules}>
+        <div className="mx-3 mt-6 space-y-2.5 border-t border-spine-line pt-4">
+          <ActorCard id="actor-roles-sheet" name={actor.name} roles={actor.roles.map((r) => ROLES[r])} />
+          <div className="flex items-center gap-2">
             <ThemeToggle />
-            <form action={logout}>
-              <button className="btn btn-sm btn-quiet" type="submit">
+            <form action={logout} className="flex-1">
+              <button className="btn btn-sm btn-quiet w-full" type="submit">
                 Sign out
               </button>
             </form>
           </div>
+          <DevReset className="" />
         </div>
-        <div className="border-t border-spine-line py-2">
-          <MainNav horizontal modules={actor.plan.modules} />
-        </div>
-      </header>
+      </MobileDock>
 
-      <main id="main" tabIndex={-1} className="min-h-dvh px-4 py-6 outline-none sm:px-6 sm:py-8 lg:pl-66 lg:pr-10 xl:pl-70">
+      {/* Below lg the bottom padding clears the floating dock and the iPhone home bar. */}
+      <main
+        id="main"
+        tabIndex={-1}
+        className="min-h-dvh px-4 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] outline-none sm:px-6 sm:pt-8 lg:pb-8 lg:pl-66 lg:pr-10 xl:pl-70"
+      >
         <div className="mx-auto max-w-7xl">
           <PlanBanner plan={actor.plan} />
           {children}
@@ -113,7 +129,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
  * the first; the rest sit behind "+N", which opens the full list on hover or
  * keyboard focus (and is read out in full to screen readers).
  */
-function ActorCard({ name, roles }: { name: string; roles: string[] }) {
+function ActorCard({ id, name, roles }: { id: string; name: string; roles: string[] }) {
   const admin = ROLES.ADMIN as string;
   const lead = roles.includes(admin) ? admin : roles[0];
   const more = roles.length - 1;
@@ -134,14 +150,14 @@ function ActorCard({ name, roles }: { name: string; roles: string[] }) {
         <div className="mt-1 flex items-center gap-1.5">
           <span className="truncate text-[0.6875rem] text-spine-muted">{lead ?? "No role"}</span>
           {more > 0 && (
-            <button type="button" className="actor-more" aria-describedby="actor-roles">
+            <button type="button" className="actor-more" aria-describedby={id}>
               +{more}
             </button>
           )}
         </div>
       </div>
       {more > 0 && (
-        <div id="actor-roles" role="tooltip" className="actor-pop">
+        <div id={id} role="tooltip" className="actor-pop">
           <p className="actor-pop-title">{roles.length} roles</p>
           <ul>
             {roles.map((r) => (
