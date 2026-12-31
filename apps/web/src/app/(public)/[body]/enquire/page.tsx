@@ -47,7 +47,7 @@ export default async function EnquirePage({ params, searchParams }: PageProps<"/
       </header>
 
       <form action={submitEnquiry.bind(null, body.slug)} className="panel">
-        <div className="space-y-5 px-6 py-6">
+        <div className="space-y-5 px-4 py-5 sm:px-6 sm:py-6">
           {e && (
             <Callout tone="danger">{String(e)}</Callout>
           )}
@@ -138,9 +138,9 @@ export default async function EnquirePage({ params, searchParams }: PageProps<"/
               {Object.entries(SCHEME_NAMES).map(([id, label]) => (
                 <label
                   key={id}
-                  className="flex cursor-pointer items-center gap-2 rounded-md border border-outline-variant bg-surface px-3 py-1.5 text-sm transition-colors hover:bg-primary/10"
+                  className="flex cursor-pointer items-center gap-2 rounded-md border border-outline-variant bg-surface px-3 py-1.5 text-sm transition-colors hover:bg-primary/10 pointer-coarse:min-h-11"
                 >
-                  <input type="checkbox" name="standards" value={id} className="accent-primary" />
+                  <input type="checkbox" name="standards" value={id} className="accent-primary pointer-coarse:h-5 pointer-coarse:w-5" />
                   {label}
                 </label>
               ))}
@@ -174,8 +174,9 @@ export default async function EnquirePage({ params, searchParams }: PageProps<"/
           </div>
         </div>
 
-        <div className="flex items-center gap-3 border-t border-outline-variant bg-surface-container-low px-6 py-4">
-          <Submit className="btn btn-lg" busyText="Sending…">
+        {/* On a phone the button takes the full width and the note sits under it. */}
+        <div className="flex flex-col gap-2 border-t border-outline-variant bg-surface-container-low px-4 py-4 sm:flex-row sm:items-center sm:gap-3 sm:px-6">
+          <Submit className="btn btn-lg w-full sm:w-auto" busyText="Sending…">
             Send the enquiry
           </Submit>
           <p className="help">We use these details only to answer you.</p>

@@ -92,7 +92,7 @@ export function TemplateBench() {
                 <button
                   type="button"
                   onClick={() => setChosen(chosen.filter((id) => id !== f.id))}
-                  className="shrink-0 rounded-xs p-0.5 text-outline transition-colors hover:bg-error-container hover:text-error"
+                  className="shrink-0 rounded-xs p-0.5 text-outline transition-colors hover:bg-error-container hover:text-error pointer-coarse:-my-3 pointer-coarse:p-[15px]"
                   aria-label={`Remove ${f.label} from the template`}
                 >
                   <X size={14} />
@@ -110,7 +110,7 @@ export function TemplateBench() {
                 key={f.id}
                 type="button"
                 onClick={() => setChosen([...chosen, f.id])}
-                className="inline-flex items-center gap-1 rounded-md border border-outline-variant px-2 py-1 text-[0.6875rem] font-semibold text-muted transition-colors hover:border-primary hover:bg-forest-100 hover:text-primary"
+                className="inline-flex items-center gap-1 rounded-md border border-outline-variant px-2 py-1 text-[0.6875rem] font-semibold text-muted transition-colors hover:border-primary hover:bg-forest-100 hover:text-primary pointer-coarse:min-h-11 pointer-coarse:px-3 pointer-coarse:text-xs"
               >
                 <Plus size={11} aria-hidden />
                 {f.label}

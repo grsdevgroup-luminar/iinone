@@ -207,7 +207,7 @@ export function RetypeStage() {
               type="button"
               onClick={() => flip(on as boolean)}
               aria-pressed={filed === on}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ${
+              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors duration-200 pointer-coarse:min-h-11 ${
                 filed === on
                   ? "bg-primary text-on-primary"
                   : "text-muted hover:bg-charcoal-100 hover:text-ink"

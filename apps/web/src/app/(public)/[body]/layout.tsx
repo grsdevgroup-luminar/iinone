@@ -21,7 +21,7 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
         Skip to content
       </a>
       <header className="border-b border-outline-variant bg-surface-container">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-6 py-4">
+        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 outline-offset-4">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-spine font-display text-[0.6875rem] font-bold tracking-tight text-mint-300">
               IIN
@@ -36,22 +36,23 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-6 py-10 outline-none">
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 outline-none sm:px-6 sm:py-10">
         {children}
       </main>
 
-      <footer className="border-t border-outline-variant px-6 py-6">
+      <footer className="border-t border-outline-variant px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
           <p className="stamp whitespace-normal">
             {issuer.legalName || issuer.name}
             {issuer.registrations && ` · ${issuer.registrations}`}
           </p>
           {issuer.contact && <p className="stamp whitespace-normal">{issuer.contact}</p>}
-          <span className="flex gap-4">
-            <Link href={`/${body}/verify`} className="stamp hover:text-ink">
+          {/* On touch the links grow to a 44px row, so a thumb can't miss them. */}
+          <span className="flex flex-wrap gap-x-4">
+            <Link href={`/${body}/verify`} className="stamp hover:text-ink pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
               Verify a certificate
             </Link>
-            <Link href={`/${body}/feedback`} className="stamp hover:text-ink">
+            <Link href={`/${body}/feedback`} className="stamp hover:text-ink pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
               Appeals and complaints
             </Link>
           </span>
