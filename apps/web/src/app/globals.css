@@ -1677,16 +1677,212 @@ html {
   }
 
   /* ==========================================================================
+     Mobile dock — the spine, folded into a thumb's reach (below lg)
+     ==========================================================================
+     A floating bar of four destinations plus More. Built from the spine's own
+     tokens, so it follows the spine wherever a theme takes it.
+  */
+  .mobile-dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+    width: min(100% - 1.5rem, 30rem);
+    padding: 0.375rem;
+    translate: -50% 0;
+    border: 1px solid var(--color-spine-line);
+    border-radius: 1.375rem;
+    background: color-mix(in oklab, var(--color-spine) 92%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.55);
+  }
+  .dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1875rem;
+    min-height: 3.25rem;
+    padding: 0.25rem 0.125rem;
+    border-radius: 1rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--color-spine-muted);
+    transition: color 150ms var(--ease-standard), background-color 150ms var(--ease-standard);
+  }
+  .dock-item > span:last-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dock-item:hover {
+    color: var(--color-spine-ink);
+  }
+  .dock-item[aria-current="page"],
+  .dock-item[data-active] {
+    color: var(--dock-active, var(--color-mint-300));
+    background: var(--color-spine-raised);
+  }
+  .dock-item:focus-visible {
+    outline: 2px solid var(--color-mint-300);
+    outline-offset: 1px;
+  }
+
+  /* The More sheet: a native modal dialog laid along the bottom edge. */
+  .more-sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 85dvh;
+    margin: auto 0 0;
+    padding: 0.5rem 0 calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-top: 1px solid var(--color-spine-line);
+    border-radius: 1.375rem 1.375rem 0 0;
+    background: var(--color-spine);
+    color: var(--color-spine-ink);
+  }
+  .more-sheet::backdrop {
+    background: rgb(4 7 14 / 0.55);
+  }
+  .more-sheet[open] {
+    animation: more-sheet-up 240ms var(--ease-standard);
+  }
+  @keyframes more-sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .more-sheet[open] {
+      animation: none;
+    }
+  }
+  /* The page behind a modal sheet does not scroll under the finger. */
+  html:has(.more-sheet[open]) {
+    overflow: hidden;
+  }
+  .more-sheet-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 0.75rem 0.75rem 1.5rem;
+  }
+  .more-sheet-grip {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2.25rem;
+    height: 0.25rem;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: var(--color-spine-line);
+  }
+  .more-sheet-close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    color: var(--color-spine-muted);
+  }
+  .more-sheet-close:hover,
+  .more-sheet-close:focus-visible {
+    color: var(--color-spine-ink);
+    background: var(--color-spine-raised);
+  }
+  /* What is waiting, pinned to a dock icon's corner. */
+  .dock-badge {
+    position: absolute;
+    top: -0.375rem;
+    left: calc(100% - 0.5rem);
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding: 0 0.3125rem;
+    border-radius: 999px;
+    background: var(--color-pen-amber);
+    color: var(--color-spine);
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1.125rem;
+    text-align: center;
+    box-shadow: 0 0 0 2px var(--color-spine);
+  }
+  /* A link in the sheet: a tile, two to a row. */
+  .sheet-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-spine-line);
+    border-radius: 0.875rem;
+    background: var(--color-spine-raised);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-spine-ink);
+  }
+  .sheet-link svg {
+    flex-shrink: 0;
+    color: var(--color-spine-muted);
+  }
+  .sheet-link[aria-current="page"] {
+    border-color: color-mix(in oklab, var(--dock-active, var(--color-mint-300)) 55%, transparent);
+    color: var(--dock-active, var(--color-mint-300));
+    font-weight: 600;
+  }
+  .sheet-link[aria-current="page"] svg {
+    color: var(--dock-active, var(--color-mint-300));
+  }
+  .sheet-link:focus-visible {
+    outline: 2px solid var(--dock-active, var(--color-mint-300));
+    outline-offset: 1px;
+  }
+
+  /* ==========================================================================
      Document tabs — a record's sections, ruled like a file's index
      ========================================================================== */
   .doc-tabs {
     display: flex;
     gap: 0.25rem;
     overflow-x: auto;
+    scrollbar-width: none;
     border-bottom: 1px solid var(--color-outline-variant);
+  }
+  /* A record's tabs run edge to edge on a phone, so they read as a strip that
+     scrolls rather than a row cut off at the page margin. Matches main's px. */
+  @media (width < 64rem) {
+    .doc-tabs-bleed {
+      margin-inline: -1rem;
+      padding-inline: 1rem;
+      scroll-padding-inline: 1rem;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    .doc-tabs-bleed {
+      margin-inline: -1.5rem;
+      padding-inline: 1.5rem;
+      scroll-padding-inline: 1.5rem;
+    }
+  }
+  /* Fade the ends of a row that scrolls sideways: there is more to see. */
+  @media (width < 64rem) {
+    .scroll-fade {
+      mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1.5rem), transparent);
+    }
   }
   .doc-tab {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
     white-space: nowrap;
     padding: 0.625rem 0.875rem;
     margin-bottom: -1px;
@@ -2801,6 +2997,16 @@ html {
     cursor: pointer;
     transition: border-color 150ms var(--ease-standard), color 150ms var(--ease-standard);
   }
+  /* The top bar's search and bell take a whole fingertip on a touch screen. */
+  @media (pointer: coarse) {
+    .bell {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    .command-trigger {
+      min-height: 2.75rem;
+    }
+  }
   .bell:hover {
     border-color: var(--color-charcoal-600);
     color: var(--color-spine-ink);
@@ -3620,6 +3826,8 @@ html {
     --color-spine-ink: var(--color-ink);
     --color-spine-muted: var(--color-muted);
     --color-spine-line: var(--color-outline-variant);
+    /* Mint is for the dark spine; on the console's light one it is too faint. */
+    --dock-active: var(--color-primary);
   }
   .pc-console .desk {
     box-shadow: inset 0 0 0 1px var(--color-outline-variant);

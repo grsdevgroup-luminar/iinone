@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -14,6 +14,7 @@ import {
   Scales,
   ShieldCheck,
 } from "@/components/icons";
+import { DockLink, DockShell, SheetLink } from "@/components/DockShell";
 
 /**
  * The portal's nav, scoped to one certification: a client navigates within
@@ -34,37 +35,42 @@ const SECTIONS = [
 /** Counts shown as pills, so a client sees what is waiting without navigating. */
 export type NavBadges = Partial<Record<(typeof SECTIONS)[number]["slug"], number>>;
 
-export function PortalNav({
-  cycleId,
-  badges = {},
-  horizontal = false,
-}: {
-  cycleId: string;
-  badges?: NavBadges;
-  horizontal?: boolean;
-}) {
+/** Which section a path belongs to, and each section's href, for one cycle. */
+function usePortalSections(cycleId: string) {
   const pathname = usePathname();
   const base = `/portal/${cycleId}`;
-  const activeRef = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    if (horizontal) activeRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [pathname, horizontal]);
-
   const hrefOf = (slug: string) => (slug ? `${base}/${slug}` : base);
   const isActive = (slug: string) =>
     slug ? pathname.startsWith(`${base}/${slug}`) : pathname === base;
+  return { hrefOf, isActive };
+}
+
+/**
+ * The portal nav: the desktop sidebar, and (as `sheet`) the tiles in the
+ * mobile More sheet.
+ */
+export function PortalNav({
+  cycleId,
+  badges = {},
+  sheet = false,
+}: {
+  cycleId: string;
+  badges?: NavBadges;
+  sheet?: boolean;
+}) {
+  const { hrefOf, isActive } = usePortalSections(cycleId);
+
+  if (sheet)
+    return (
+      <nav aria-label="Your certification" className="grid grid-cols-2 gap-2 px-4">
+        {SECTIONS.map(({ slug, label, icon }) => (
+          <SheetLink key={slug} href={hrefOf(slug)} label={label} icon={icon} active={isActive(slug)} badge={badges[slug]} />
+        ))}
+      </nav>
+    );
 
   return (
-    <nav
-      aria-label="Your certification"
-      // Narrow screens get one scrolling row; the edges fade so it reads as
-      // more to see, and the current item is scrolled into view.
-      className={
-        horizontal
-          ? "flex items-center gap-1 overflow-x-auto px-3 [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-24px),transparent)] [scrollbar-width:none]"
-          : "flex flex-col gap-0.5 px-3"
-      }
-    >
+    <nav aria-label="Your certification" className="flex flex-col gap-0.5 px-3">
       {SECTIONS.map(({ slug, label, icon: Icon }) => {
         const count = badges[slug];
         return (
@@ -72,10 +78,9 @@ export function PortalNav({
             key={slug}
             href={hrefOf(slug)}
             aria-current={isActive(slug) ? "page" : undefined}
-            ref={isActive(slug) ? activeRef : undefined}
-            className={`spine-link ${horizontal ? "shrink-0 whitespace-nowrap" : ""}`}
+            className="spine-link"
           >
-            <Icon size={horizontal ? 18 : 22} aria-hidden />
+            <Icon size={22} aria-hidden />
             {label}
             {count ? (
               <span className="ml-auto rounded-full bg-pen-amber px-1.5 py-px text-[0.6875rem] font-bold text-spine">
@@ -90,24 +95,74 @@ export function PortalNav({
   );
 }
 
+/**
+ * The portal on a phone. The dock holds home plus the three sections that can
+ * be waiting on the client (so their badges are always in view); the rest of
+ * the sections, the certification switcher and sign out sit under More.
+ */
+const DOCK: { slug: (typeof SECTIONS)[number]["slug"]; label: string }[] = [
+  { slug: "", label: "Overview" },
+  { slug: "application", label: "Application" },
+  { slug: "findings", label: "Findings" },
+  { slug: "invoices", label: "Invoices" },
+];
+
+export function PortalDock({
+  cycleId,
+  badges = {},
+  children,
+}: {
+  cycleId: string;
+  badges?: NavBadges;
+  children?: ReactNode;
+}) {
+  const { hrefOf, isActive } = usePortalSections(cycleId);
+  const inDock = new Set<string>(DOCK.map((d) => d.slug));
+  const rest = SECTIONS.filter((s) => !inDock.has(s.slug));
+  const moreBadge = rest.reduce((n, s) => n + (badges[s.slug] ?? 0), 0);
+
+  return (
+    <DockShell
+      label="Your certification"
+      moreActive={rest.some((s) => isActive(s.slug))}
+      moreBadge={moreBadge || undefined}
+      dock={DOCK.map(({ slug, label }) => (
+        <DockLink
+          key={slug}
+          href={hrefOf(slug)}
+          label={label}
+          icon={SECTIONS.find((s) => s.slug === slug)!.icon}
+          active={isActive(slug)}
+          badge={badges[slug]}
+        />
+      ))}
+    >
+      <PortalNav cycleId={cycleId} badges={badges} sheet />
+      {children}
+    </DockShell>
+  );
+}
+
 /** A client with more than one certification switches between them here. */
 export function CycleSwitcher({
   cycles,
   current,
   className,
+  id = "cycleId",
 }: {
   cycles: { id: string; label: string }[];
   current: string;
   className: string;
+  id?: string;
 }) {
   const router = useRouter();
   return (
     <>
-      <label className="sr-only" htmlFor="cycleId">
+      <label className="sr-only" htmlFor={id}>
         Certification
       </label>
       <select
-        id="cycleId"
+        id={id}
         defaultValue={current}
         onChange={(e) => router.push(`/portal/${e.currentTarget.value}`)}
         className={className}

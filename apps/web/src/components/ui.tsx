@@ -148,7 +148,7 @@ export function Breadcrumb({ items }: { items: { href?: string; label: string }[
             {item.href ? (
               <Link
                 href={item.href}
-                className="rounded-xs px-1 py-0.5 font-medium text-muted transition-colors hover:bg-charcoal-100 hover:text-ink"
+                className="rounded-xs px-1 py-0.5 font-medium text-muted transition-colors hover:bg-charcoal-100 hover:text-ink pointer-coarse:-my-3 pointer-coarse:py-3.5"
               >
                 {item.label}
               </Link>

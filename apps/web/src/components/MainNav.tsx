@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SheetLink } from "@/components/DockShell";
 import type { ModuleKey } from "@iinone/core/subscription";
 import {
   AddressBook,
@@ -82,7 +81,18 @@ const ALL_GROUPS: { label: string; links: NavLink[] }[] = [
   },
 ];
 
-function useActiveHref() {
+/** The groups the body's plan includes: a link for a module it lacks is hidden. */
+function groupsFor(modules: string[]) {
+  return ALL_GROUPS.map((g) => ({ ...g, links: g.links.filter((l) => !l.module || modules.includes(l.module)) }));
+}
+
+/** Every link the body's plan includes, in sidebar order. The mobile dock picks from these. */
+export function navLinks(modules: string[]): NavLink[] {
+  return groupsFor(modules).flatMap((g) => g.links);
+}
+
+/** The href of the link the current page belongs to, or "" for none. */
+export function useActiveHref() {
   const pathname = usePathname();
   // Longest matching prefix wins, so /cycles beats /register.
   let best = "";
@@ -94,51 +104,32 @@ function useActiveHref() {
   return best;
 }
 
-/** The spine's nav. `horizontal` is the compact mobile strip. */
-export function MainNav({ horizontal = false, modules }: { horizontal?: boolean; modules: string[] }) {
+/**
+ * The grouped nav: the desktop sidebar, and (as `sheet`) the mobile More
+ * sheet, where the links tile two to a row so the whole menu fits a phone
+ * screen. On narrow screens the four most-used links also sit in the bottom
+ * dock (MobileDock).
+ */
+export function MainNav({ modules, sheet = false }: { modules: string[]; sheet?: boolean }) {
   const active = useActiveHref();
-  const GROUPS = ALL_GROUPS.map((g) => ({ ...g, links: g.links.filter((l) => !l.module || modules.includes(l.module)) }));
-  const activeRef = useRef<HTMLAnchorElement>(null);
-  // The strip scrolls sideways; keep the current section in view.
-  useEffect(() => {
-    if (horizontal) activeRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [active, horizontal]);
-
-  if (horizontal)
-    return (
-      <nav className="flex items-center gap-1 overflow-x-auto px-3 [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-24px),transparent)] [scrollbar-width:none]">
-        {GROUPS.flatMap((g) => g.links).map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            ref={active === href ? activeRef : undefined}
-            aria-current={active === href ? "page" : undefined}
-            className="spine-link shrink-0 whitespace-nowrap"
-          >
-            <Icon size={18} aria-hidden />
-            {label}
-          </Link>
-        ))}
-      </nav>
-    );
+  const GROUPS = groupsFor(modules);
 
   return (
-    <nav className="flex flex-col gap-6 px-3">
+    <nav aria-label={sheet ? "All sections" : undefined} className={sheet ? "flex flex-col gap-5 px-4" : "flex flex-col gap-6 px-3"}>
       {GROUPS.map((group) => (
         <div key={group.label}>
-          <p className="spine-group mb-2">{group.label}</p>
-          <div className="flex flex-col gap-0.5">
-            {group.links.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active === href ? "page" : undefined}
-                className="spine-link"
-              >
-                <Icon size={22} aria-hidden />
-                {label}
-              </Link>
-            ))}
+          <p className={sheet ? "spine-group mb-2 px-1" : "spine-group mb-2"}>{group.label}</p>
+          <div className={sheet ? "grid grid-cols-2 gap-2" : "flex flex-col gap-0.5"}>
+            {group.links.map(({ href, label, icon: Icon }) =>
+              sheet ? (
+                <SheetLink key={href} href={href} label={label} icon={Icon} active={active === href} />
+              ) : (
+                <Link key={href} href={href} aria-current={active === href ? "page" : undefined} className="spine-link">
+                  <Icon size={22} aria-hidden />
+                  {label}
+                </Link>
+              ),
+            )}
           </div>
         </div>
       ))}
