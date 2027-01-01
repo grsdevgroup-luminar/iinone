@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   // capped at 1 MB by default. The extra room is the multipart overhead.
   experimental: {
     serverActions: { bodySizeLimit: "11mb" },
+    // With a proxy, Next truncates bodies at 10 MB by default. Keep equal to bodySizeLimit.
+    proxyClientMaxBodySize: "11mb",
   },
   // Emails sent before sign-in went passwordless still link to these.
   async redirects() {

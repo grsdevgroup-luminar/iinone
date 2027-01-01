@@ -104,7 +104,13 @@ export default async function AprPage({ params }: PageProps<"/cycles/[id]">) {
                 v{latest.version}
                 {latest.approvedBy && ` · ${latest.approvedBy.name} · ${fmtDateIn(latest.approvedAt, actor.zone)}`}
               </span>
-              {latest.status === "DRAFT" && <ApproveApr aprId={latest.id} />}
+              {/* The API refuses anyone else; offering them the button only invites the refusal. */}
+              {latest.status === "DRAFT" &&
+                (actor.roles.includes("SCHEME_MANAGER") ? (
+                  <ApproveApr aprId={latest.id} />
+                ) : (
+                  <span className="text-xs text-muted">Awaiting Scheme Manager approval</span>
+                ))}
             </>
           )
         }

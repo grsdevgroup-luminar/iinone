@@ -813,6 +813,16 @@ html {
   .input::placeholder {
     color: var(--color-charcoal-500);
   }
+  /* Locked fields (a disabled input, or any input in a disabled fieldset) must not look editable. */
+  .input:disabled {
+    background: var(--color-charcoal-100);
+    border-color: var(--color-charcoal-200);
+    color: var(--color-charcoal-600);
+    cursor: not-allowed;
+  }
+  .input:disabled:hover {
+    border-color: var(--color-charcoal-200);
+  }
   select.input {
     cursor: pointer;
   }
@@ -835,6 +845,25 @@ html {
   }
   textarea.input-dense {
     min-height: 4rem;
+  }
+
+  /*
+    On touch, after the definitions above so it wins on source order: iOS
+    Safari zooms the whole page into any text field under 16px, and a finger
+    needs 44px. (The earlier pointer-coarse block sets .input-dense to 44px,
+    but sits before .input-dense itself and so never applied.)
+  */
+  @media (pointer: coarse) {
+    .input,
+    .input-dense,
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+    select,
+    textarea {
+      font-size: 1rem;
+    }
+    .input-dense {
+      min-height: 2.75rem;
+    }
   }
 
   /* Label sits above the field, not inside it — the fields are dense here. */
@@ -4077,6 +4106,18 @@ html {
   .site-foot-link:hover::after,
   .site-foot-link:focus-visible::after {
     transform: scaleX(1);
+  }
+  /* On touch: a 44px row to tap, with the hover twin and underline moved in step. */
+  @media (pointer: coarse) {
+    .site-foot-link {
+      padding-block: 0.75rem;
+    }
+    .site-foot-link::before {
+      inset: 0.75rem 0;
+    }
+    .site-foot-link::after {
+      bottom: calc(0.75rem - 3px);
+    }
   }
 
   /* Icon ring: outline at rest, a primary disc rises from the bottom on hover. */

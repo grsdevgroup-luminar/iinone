@@ -21,7 +21,7 @@ export default async function SchemesPage() {
       {unverified > 0 && (
         <Callout tone="warn" title={`${unverified} of ${ids.length} tables need sign-off`}>
           Proposals using an unverified table carry a warning.
-          {!canSignOffTables(actor.roles) && " Scheme managers and administrators can sign off."}
+          {!canSignOffTables(actor.roles) && " Only a Certification Administrator or a Scheme Manager can sign them off."}
         </Callout>
       )}
 

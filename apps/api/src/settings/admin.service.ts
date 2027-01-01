@@ -6,7 +6,7 @@ import { computeAudit } from "@iinone/core/manday";
 import { validateBands } from "@iinone/core/manday/resolve";
 import { TABLES } from "@iinone/core/manday/tables";
 import type { AuditInput } from "@iinone/core/manday/types";
-import { canEditSettings, canSignOffTables, deleteBlockedBy } from "@iinone/core/settings-access";
+import { canEditSettings, canSignOffTables, deleteBlockedBy, TABLES_READ_ONLY } from "@iinone/core/settings-access";
 import { isValidZone } from "@iinone/core/timezone";
 import { refuseOperatorEmail, type Actor } from "../auth/auth.guard.js";
 import { AuthService } from "../auth/auth.service.js";
@@ -74,7 +74,7 @@ export class SettingsAdminService {
   }
 
   private tables(actor: Actor) {
-    if (!canSignOffTables(actor.roles)) throw new ForbiddenException("Not permitted: scheme managers and administrators only.");
+    if (!canSignOffTables(actor.roles)) throw new ForbiddenException(TABLES_READ_ONLY);
     return this.prisma.scoped(actor.bodyId);
   }
 

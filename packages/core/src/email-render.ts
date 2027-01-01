@@ -98,9 +98,9 @@ const shell = (
       ${
         cta
           ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:30px 0 8px"><tr><td style="border-radius:12px;background:#4f46e5;background-image:linear-gradient(120deg,#4f46e5,#7c3aed);box-shadow:0 10px 24px -8px rgba(79,70,229,.6)">
-  <a class="ii-cta" href="${esc(cta.url)}" style="display:inline-block;padding:15px 30px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;border-radius:12px">${esc(cta.label)} &rarr;</a>
+  <a class="ii-cta" href="${esc(cta.url)}" target="_blank" rel="noopener" style="display:inline-block;padding:15px 30px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;border-radius:12px">${esc(cta.label)} &rarr;</a>
 </td></tr></table>
-<p style="margin:10px 0 0;font-size:12px;color:#9ca3af;line-height:1.5;word-break:break-all">Button not working? Paste this link into your browser:<br><a href="${esc(cta.url)}" style="color:#6366f1">${esc(cta.url)}</a></p>`
+<p style="margin:10px 0 0;font-size:12px;color:#9ca3af;line-height:1.5;word-break:break-all">Button not working? Paste this link into your browser:<br><a href="${esc(cta.url)}" target="_blank" rel="noopener" style="color:#6366f1">${esc(cta.url)}</a></p>`
           : ""
       }
     </td></tr>
